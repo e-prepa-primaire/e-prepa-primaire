@@ -552,9 +552,8 @@ function changeDisciplineCahier(v){
   if(v!=='Mathématiques'){ setDebutCahier('Rappel'); }
 }
 function setDebutCahier(v){
-<tr><td style="text-align:left">Champ disciplinaire :</td><td><input data-k="c_champ" value="${P("c_champ")}" readonly style="background:#f0f0f0"></td></tr>
-    <tr><td style="text-align:left">Discipline :</td><td><input data-k="c_discipline" value="${P("c_discipline")}" readonly style="background:#f0f0f0"></td></tr>
-    <tr><td style="text-align:left">Matière :</td><td><input data-k="c_matiere" value="${P("c_matiere")}" placeholder="Lecture / Calcul..." oninput="majChampDiscipline(this.value)"></td></tr>
+496.	let l=document.getElementById('label-debut'); if(l) l.textContent=v;
+497.	let h=document.getElementById('hidden-debut'); if(h) h.value=v;
 }
 function getJourFrancais(dateStr){
   if(!dateStr) return "";
