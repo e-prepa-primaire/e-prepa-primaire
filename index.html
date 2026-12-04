@@ -661,19 +661,10 @@ function onDateCahier(dateStr){
 }
 
 function choisirLeconJour(horaire, texte, duree){
-  let t = texte.toLowerCase();
-  let discipline = "";
-  if(t.includes("math")||t.includes("arith")||t.includes("géométr")||t.includes("système métrique")||t.includes("calcul")) discipline="Mathématiques";
-  else if(t.includes("a.p.e")||t.includes("ape")) discipline="APE";
-  else if(t.includes("e.c.p")||t.includes("ecp")||t.includes("citoyen")) discipline="ECP";
-  else if(t.includes("chant")||t.includes("poésie")||t.includes("récitation")) discipline="Chant / Poésie";
-  else if(t.includes("eps")||t.includes("sport")) discipline="EPS";
-  else discipline="Français";
-  let sel = document.querySelector('#content select[data-k="c_discipline"]');
-  if(sel){ sel.value = discipline; changeDisciplineCahier(discipline); }
   let mat = document.querySelector('#content input[data-k="c_matiere"]');
   if(mat) mat.value = texte;
-  let d = parseInt((duree||"").replace(/[^0-9]/g,"")||"0");
+  majChampDiscipline(texte);
+let d = parseInt((duree||"").replace(/[^0-9]/g,"")||"0");
   if(d>0){
     let durees = document.querySelectorAll('.duree-cahier');
     if(durees.length>=7){
