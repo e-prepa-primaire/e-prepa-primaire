@@ -510,6 +510,42 @@ function calcTotalCahier(){
   document.querySelectorAll('.duree-cahier').forEach(i=>{ total += Number(i.value||0); });
   let el=document.getElementById('total-cahier'); if(el) el.textContent=total;
 }
+// LIAISON OFFICIELLE - Répartition mensuelle - Ne plus modifier à la main
+// Matière -> Champ disciplinaire + Discipline
+function liaisonMatiere(texte){
+  let t=(texte||"").toLowerCase();
+  let LC="LANGUE ET COMMUNICATION";
+  let MST="MATHEMATIQUES SCIENCES ET TECHNOLOGIE";
+  let SHS="SCIENCES HUMAINES ET SOCIALES";
+  let EPS="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
+  if(t.includes("svt")||t.includes("sciences de la vie")||t.includes("tp sciences")||t.includes("sciences")) return {champ:MST,discipline:"Exercices d'observation"};
+  if(t.includes("exercices sensoriels")) return {champ:MST,discipline:"Exercices sensoriels"};
+  if(t.includes("tic")||t.includes("exercices maths")) return {champ:MST,discipline:"Technologie de l'Information et de la Communication dans l'Education (TICE)"};
+  if(t.includes("arith")||t.includes("système métrique")||t.includes("géométr")||t.includes("calcul")||t.includes("math")) return {champ:MST,discipline:"Mathématiques"};
+  if(t.includes("e.c.p")||t.includes("ecp")||t.includes("citoyen")) return {champ:SHS,discipline:"Éducation à la Citoyenneté et au Patriotisme (ECP)"};
+  if(t.includes("histoire")) return {champ:SHS,discipline:"Histoire"};
+  if(t.includes("géographie")||t.includes("geographie")) return {champ:SHS,discipline:"Géographie"};
+  if(t.includes("animation sportive")||t.includes("eps")||t.includes("sport")) return {champ:EPS,discipline:"Education Physique et Sportive"};
+  if(t.includes("chant")||t.includes("poésie")||t.includes("poesie")||t.includes("récitation")||t.includes("recitation")||t.includes("dessin")||t.includes("danse")||t.includes("théâtre")||t.includes("art culinaire")) return {champ:EPS,discipline:"Art et Culture"};
+  if(t.includes("app")||t.includes("métiers")||t.includes("metiers")||t.includes("activités pratiques")||t.includes("a.p.p")) return {champ:EPS,discipline:"Activités Pratiques de Productions"};
+  if(t.includes("élocution")||t.includes("elocution")||t.includes("expression orale")) return {champ:LC,discipline:"Expression orale"};
+  if(t.includes("rédaction")||t.includes("redaction")||t.includes("compte rendu")||t.includes("dictée")||t.includes("dictee")||t.includes("expression écrite")||t.includes("expression ecrite")) return {champ:LC,discipline:"Expression écrite"};
+  if(t.includes("lecture")||t.includes("étude de texte")||t.includes("etude de texte")) return {champ:LC,discipline:"Lecture"};
+  if(t.includes("anglais")) return {champ:LC,discipline:"Anglais"};
+  if(t.includes("écriture")||t.includes("ecriture")) return {champ:LC,discipline:"Ecriture"};
+  if(t.includes("vocabulaire")) { if(t.includes("théorique")||t.includes("theorique")) return {champ:LC,discipline:"Vocabulaire théorique"}; if(t.includes("usuel")) return {champ:LC,discipline:"Vocabulaire usuel"}; return {champ:LC,discipline:"Vocabulaire"}; }
+  if(t.includes("grammaire")) return {champ:LC,discipline:"Grammaire"};
+  if(t.includes("conjugaison")) return {champ:LC,discipline:"Conjugaison"};
+  if(t.includes("orthographe")) return {champ:LC,discipline:"Orthographe"};
+  return {champ:"",discipline:""};
+}
+function majChampDiscipline(matiere){
+  let l=liaisonMatiere(matiere);
+  let c=document.querySelector('#content input[data-k="c_champ"]');
+  let d=document.querySelector('#content input[data-k="c_discipline"]');
+  if(c) c.value=l.champ;
+  if(d){ d.value=l.discipline; changeDisciplineCahier(l.discipline); }
+}
 function changeDisciplineCahier(v){
   let box=document.getElementById('box-maths-cahier');
   if(box) box.style.display = (v==='Mathématiques') ? 'block' : 'none';
