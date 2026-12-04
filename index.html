@@ -552,8 +552,8 @@ function changeDisciplineCahier(v){
   if(v!=='Mathématiques'){ setDebutCahier('Rappel'); }
 }
 function setDebutCahier(v){
-496.	let l=document.getElementById('label-debut'); if(l) l.textContent=v;
-497.	let h=document.getElementById('hidden-debut'); if(h) h.value=v;
+let l=document.getElementById('label-debut'); if(l) l.textContent=v;
+let h=document.getElementById('hidden-debut'); if(h) h.value=v;
 }
 function getJourFrancais(dateStr){
   if(!dateStr) return "";
