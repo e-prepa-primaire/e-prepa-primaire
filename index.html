@@ -563,22 +563,21 @@ function majChampDiscipline(matiere){
     let uniques=[];
     choix.forEach(x=>{ if(!uniques.find(u=>u.discipline===x.discipline)) uniques.push(x); });
     if(uniques.length===1 && uniques[0].discipline!==""){
-      if(ligne) ligne.style.display="none";
-      if(box) box.innerHTML="";
       remplir({champ:uniques[0].champ, discipline:uniques[0].discipline});
-      return;
+    } else {
+      if(c) c.value="";
+      if(d){ d.value=""; changeDisciplineCahier(""); }
     }
-    if(c) c.value="";
-    if(d){ d.value=""; changeDisciplineCahier(""); }
     if(ligne) ligne.style.display="";
     if(box){
       box.innerHTML="";
-      uniques.forEach(x=>{
+      parts.forEach(p=>{
+        let l=liaisonMatiere(p);
         let b=document.createElement("button");
         b.type="button";
-        b.textContent=x.option + " → " + (x.discipline||x.option);
+        b.textContent=p + " → " + (l.discipline||p);
         b.style.cssText="padding:8px 10px;border-radius:8px;border:1px solid #1a73e8;background:#e8f0fe;font-weight:bold;cursor:pointer";
-        b.onclick=function(){ choisirOptionSlash(x.option); };
+        b.setAttribute("onclick","choisirOptionSlash('"+p.replace(/'/g,"\\'")+"')");
         box.appendChild(b);
       });
     }
@@ -591,8 +590,14 @@ function majChampDiscipline(matiere){
 }
 function choisirOptionSlash(option){
   let mat=document.querySelector('#content input[data-k="c_matiere"]');
-  if(mat) mat.value=option;
-  majChampDiscipline(option);
+  if(mat){ mat.value=option; }
+  let l=liaisonMatiere(option);
+  let c=document.querySelector('#content input[data-k="c_champ"]');
+  let d=document.querySelector('#content input[data-k="c_discipline"]');
+  if(c) c.value=l.champ;
+  if(d){ d.value=l.discipline; changeDisciplineCahier(l.discipline); }
+  let ligne=document.getElementById('ligne-choix-slash');
+  if(ligne) ligne.style.display="none";
 }
 function changeDisciplineCahier(v){
   let box=document.getElementById('box-maths-cahier');
