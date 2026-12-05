@@ -455,6 +455,7 @@ if(curRub=="cahier"){
     <tr><td style="text-align:left">Champ disciplinaire :</td><td><input data-k="c_champ" value="${P("c_champ")}" readonly style="background:#f0f0f0"></td></tr>
     <tr><td style="text-align:left">Discipline :</td><td><input data-k="c_discipline" value="${P("c_discipline")}" readonly style="background:#f0f0f0"></td></tr>
     <tr><td style="text-align:left">Matière :</td><td><input data-k="c_matiere" value="${P("c_matiere")}" placeholder="Lecture / Calcul..." oninput="majChampDiscipline(this.value)"></td></tr>
+    <tr id="ligne-choix-slash" style="display:none"><td style="text-align:left">Choisis une seule :</td><td><div id="box-choix-slash" style="display:flex;flex-wrap:wrap;gap:6px"></div></td></tr>
     <tr><td style="text-align:left">Thème :</td><td>${inp("c_theme","...")}</td></tr>
     <tr><td style="text-align:left">Titre :</td><td>${inp("c_titre","Titre de la leçon")}</td></tr>
     <tr><td style="text-align:left">Objectifs :</td><td>${ta("c_objectifs",2,"À l'issue de la séance, l'apprenant.e doit être capable de...")}</td></tr>
