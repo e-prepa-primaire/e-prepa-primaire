@@ -537,11 +537,53 @@ function liaisonMatiere(texte){
   return {champ:"",discipline:""};
 }
 function majChampDiscipline(matiere){
-  let l=liaisonMatiere(matiere);
   let c=document.querySelector('#content input[data-k="c_champ"]');
   let d=document.querySelector('#content input[data-k="c_discipline"]');
-  if(c) c.value=l.champ;
-  if(d){ d.value=l.discipline; changeDisciplineCahier(l.discipline); }
+  let ligne=document.getElementById('ligne-choix-slash');
+  let box=document.getElementById('box-choix-slash');
+  function remplir(l){
+    if(c) c.value=l.champ;
+    if(d){ d.value=l.discipline; changeDisciplineCahier(l.discipline); }
+  }
+  if((matiere||"").includes("/")){
+    let parts=(matiere||"").split("/").map(s=>s.trim()).filter(Boolean);
+    let choix=parts.map(p=>{
+      let l=liaisonMatiere(p);
+      return {option:p, discipline:l.discipline, champ:l.champ};
+    });
+    let uniques=[];
+    choix.forEach(x=>{ if(!uniques.find(u=>u.discipline===x.discipline)) uniques.push(x); });
+    if(uniques.length===1 && uniques[0].discipline!==""){
+      if(ligne) ligne.style.display="none";
+      if(box) box.innerHTML="";
+      remplir({champ:uniques[0].champ, discipline:uniques[0].discipline});
+      return;
+    }
+    if(c) c.value="";
+    if(d){ d.value=""; changeDisciplineCahier(""); }
+    if(ligne) ligne.style.display="";
+    if(box){
+      box.innerHTML="";
+      uniques.forEach(x=>{
+        let b=document.createElement("button");
+        b.type="button";
+        b.textContent=x.option + " → " + (x.discipline||x.option);
+        b.style.cssText="padding:8px 10px;border-radius:8px;border:1px solid #1a73e8;background:#e8f0fe;font-weight:bold;cursor:pointer";
+        b.onclick=function(){ choisirOptionSlash(x.option); };
+        box.appendChild(b);
+      });
+    }
+    return;
+  }
+  if(ligne) ligne.style.display="none";
+  if(box) box.innerHTML="";
+  let l=liaisonMatiere(matiere);
+  remplir(l);
+}
+function choisirOptionSlash(option){
+  let mat=document.querySelector('#content input[data-k="c_matiere"]');
+  if(mat) mat.value=option;
+  majChampDiscipline(option);
 }
 function changeDisciplineCahier(v){
   let box=document.getElementById('box-maths-cahier');
