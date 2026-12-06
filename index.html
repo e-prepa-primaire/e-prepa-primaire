@@ -545,6 +545,35 @@ function liaisonMatiere(texte){
   if(a("a.p.e")||a("ape")||a("a.s")||a("animation sportive")||a("activités physiques")||mot("eps")||a("sport")) return {champ:EPS,discipline:"EPS"};
   return {champ:"",discipline:""};
 }
+function majEffectifCahier(){
+  let inpEff=document.getElementById('input-effectif-cahier');
+  if(!inpEff) return;
+  let g=0, f=0, total=0;
+  try{
+    // La liste est stockée par classe + rubrique "liste"
+    let raw=localStorage.getItem("eprepa5_"+curCls+"_liste");
+    if(!raw) raw=localStorage.getItem("eprepa5_"+curCls+"_liste_data");
+    if(raw){
+      let data=JSON.parse(raw);
+      // data contient les cases xIcJ : c1 = Nom, c2 = Sexe M/F
+      for(let i=0;i<200;i++){
+        let nom=(data["x"+i+"c1"]||"").toString().trim();
+        let sexe=(data["x"+i+"c2"]||"").toString().trim().toUpperCase();
+        if(!nom) continue;
+        total++;
+        if(sexe==="M"||sexe==="G") g++;
+        if(sexe==="F") f++;
+      }
+    }
+  }catch(e){}
+  // Si la liste est vide, on garde ce qui est déjà affiché, on n'efface pas
+  if(total===0) return;
+  let txt="G:"+g+" F:"+f+" Total:"+total;
+  inpEff.value=txt;
+  // On le sauvegarde aussi dans le cahier
+  let c=document.querySelector('#content input[data-k="c_effectif"]');
+  if(c) c.value=txt;
+}
 function majChampDiscipline(matiere){
   let c=document.querySelector('#content input[data-k="c_champ"]');
   let d=document.querySelector('#content input[data-k="c_discipline"]');
