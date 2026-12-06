@@ -480,6 +480,7 @@ if(curRub=="cahier"){
   <table><tr><th>Étapes / Durée</th><th>Rôle de l'enseignant.e</th><th>Activités des apprenant.e.s</th><th>Obs.</th></tr>${rowsHtml}</table>
   `;
   calcTotalCahier();
+  majEffectifCahier();
   return;
 }
 let extra=parseInt(localStorage.getItem("eprepa5_"+curCls+"_"+curRub+"_extra")||"0");
