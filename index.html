@@ -182,7 +182,43 @@ let curCls="CP1",curRub="repartition";
 function key(){return "eprepa5_"+curCls+"_"+curRub}
 function load(){try{let v=JSON.parse(localStorage.getItem(key()));if(v&&!Array.isArray(v))return v;return {}}catch(e){return {}}}
 function addLigne(){let k="eprepa5_"+curCls+"_"+curRub+"_extra";let n=parseInt(localStorage.getItem(k)||"0")+1;localStorage.setItem(k,n);renderContent();}
-function save(){let d={};document.querySelectorAll("#content input[data-k], #content textarea[data-k], #content select[data-k]").forEach(i=>{if(i.type=="checkbox")d[i.dataset.k]=i.checked?"1":"";else d[i.dataset.k]=i.value});localStorage.setItem(key(),JSON.stringify(d));alert("Enregistré ! ✅")}
+function save(){
+  let d={};
+  document.querySelectorAll("#content input[data-k], #content textarea[data-k], #content select[data-k]").forEach(i=>{if(i.type=="checkbox")d[i.dataset.k]=i.checked?"1":"";else d[i.dataset.k]=i.value});
+  // --- TRI ALPHABÉTIQUE DE LA LISTE ---
+  if(curRub=="liste"){
+    let lignes={};
+    Object.keys(d).forEach(k=>{
+      let m=k.match(/^x(\d+)(.*)$/);
+      if(!m) return;
+      let idx=parseInt(m[1]);
+      if(!lignes[idx]) lignes[idx]={};
+      lignes[idx][m[2]]=d[k];
+    });
+    let liste=[];
+    Object.keys(lignes).forEach(idx=>{
+      let r=lignes[idx];
+      let nom=(r["c1"]||"").toString().trim();
+      let aQuelqueChose = nom!=="" || (r["c2"]||"")!=="" || (r["c3"]||"")!=="";
+      if(aQuelqueChose) liste.push(r);
+    });
+    liste.sort((a,b)=>{
+      let na=(a["c1"]||"").toString().trim().toUpperCase();
+      let nb=(b["c1"]||"").toString().trim().toUpperCase();
+      return na.localeCompare(nb,"fr",{sensitivity:"base"});
+    });
+    let nd={};
+    liste.forEach((r,ni)=>{
+      Object.keys(r).forEach(suf=>{
+        nd["x"+ni+suf]=r[suf];
+      });
+    });
+    d=nd;
+  }
+  localStorage.setItem(key(),JSON.stringify(d));
+  alert("Enregistré ! ✅");
+  renderContent();
+}
 function setCls(c){curCls=c;renderClasses();renderRubs();renderContent()}
 function getElevesFull(classe){
   try{
