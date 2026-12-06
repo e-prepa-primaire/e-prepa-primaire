@@ -103,13 +103,12 @@ p{font-size:7px!important;margin:1px 0}
       <label>Ton nom complet</label>
       <input id="acc_nomDir" placeholder="Ex : OUEDRAOGO Harouna">
       <label>Nom de ton école</label>
-      <input id="acc_ecoleDir" placeholder="Ex : École de Zambo">
-      <div id="zoneCodeDir"></div>
-      <div class="petit">Tu crées ton Code École une fois, et tu le donnes à tous tes enseignants.</div>
-    </div>
-
-    <button class="btnVert" onclick="entrerAppli()">Entrer dans mon espace ➜</button>
-    <button class="btnGris" onclick="document.getElementById('ecranAccueil').style.display='none'">Continuer sans profil (ancien mode)</button>
+<div id="zoneCodeDir" style="display:none">
+  <label>Nom de ton école</label>
+  <input id="nomEcoleDir" placeholder="Ex: Ecole de Zambo">
+  <div class="petit">Modèle obligatoire : ECOLE - NOM ABRÉGÉ (3 à 6 lettres) - 4 chiffres.<br>Si ton école a plus de 6 lettres, prends les 6 premières. Ex: Karpala → KARPAL</div>
+</div>
+      <button class="btnGris" onclick="document.getElementById('ecranAccueil').style.display='none'">Continuer sans profil (ancien mode)</button>
   </div>
 </div>
 <header><h1>e-Prepa Primaire</h1><p>CP1 CP2 CE1 CE2 CM1 CM2 - Modèle Burkina</p></header>
@@ -118,58 +117,60 @@ p{font-size:7px!important;margin:1px 0}
 // --- MORCEAU 1 : PROFILS + CODE ECOLE ---
 let profilActuel = null;
 try{ profilActuel = JSON.parse(localStorage.getItem('eprepa5_profil')||'null'); }catch(e){ profilActuel=null; }
-
-function choisirProfil(p){
-  profilActuel = {profil:p};
-  document.getElementById('choixEns').classList.toggle('actif', p=='Enseignant');
-  document.getElementById('choixDir').classList.toggle('actif', p=='Directeur');
-  document.getElementById('formEns').style.display = p=='Enseignant' ? 'block' : 'none';
-  document.getElementById('formDir').style.display = p=='Directeur' ? 'block' : 'none';
-  if(p=='Directeur'){
-    // Si directeur a déjà un code, on l'affiche, sinon on propose de créer
-    let ancien = null;
-    try{ ancien = JSON.parse(localStorage.getItem('eprepa5_profil')||'null'); }catch(e){}
-    if(ancien && ancien.codeEcole){
-      document.getElementById('zoneCodeDir').innerHTML = `<label>Ton Code École</label><div class="codeBox"><div class="codeBig">${ancien.codeEcole}</div><div class="petit">Donne ce code à tes enseignants</div></div>`;
-    } else {
-      document.getElementById('zoneCodeDir').innerHTML = `<button type="button" class="btnGris" onclick="creerCodeEcole()">+ Créer mon Code École</button><div id="nouveauCode"></div>`;
-    }
-  }
+function normaliserEcole(nom){
+  if(!nom) return '';
+  let n = nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  n = n.toUpperCase().trim().replace(/\s+/g, ' ');
+  return n;
 }
-function creerCodeEcole(){
-  let box = document.getElementById('nouveauCode');
-  // Si un code est déjà créé, on ne le change plus
-  if(box && box.dataset.code){
-    alert('Ton code est déjà créé : ' + box.dataset.code + '\nNe le change plus, donne celui-là à tes enseignants.');
-    return;
-  }
-  let n = Math.floor(1000 + Math.random()*9000);
-  let code = 'ECOLE-OUAGA-' + n;
-  box.innerHTML = `<div class="codeBox"><div class="codeBig">${code}</div><div class="petit">Note ce code et donne-le à tes enseignants. Il ne changera plus.</div></div>`;
-  box.dataset.code = code;
+function abregerEcole(nomNorm){
+  let mots = nomNorm.split(' ').filter(function(w){ return ['ECOLE','DE','DU','DES','LA','LE','LES','PRIMAIRE','PUBLIQUE'].indexOf(w)===-1; });
+  let mot = mots.length ? mots[0] : nomNorm.replace(/[^A-Z]/g,'');
+  return mot.replace(/[^A-Z]/g,'').substring(0,6);
+}
+function validerCode(code, nomNorm){
+  code = (code||'').toUpperCase().trim();
+  let m = code.match(/^ECOLE-([A-Z]{3,6})-([0-9]{4})$/);
+  if(!m) return {ok:false, msg:'Code refusé. Modèle : ECOLE-NOM-4CHIFFRES. Ex: ECOLE-ZAMBO-2026'};
+  let attendu = abregerEcole(nomNorm);
+  if(m[1] !== attendu) return {ok:false, msg:'Code refusé. Pour ' + nomNorm + ', ton code doit être : ECOLE-' + attendu + '-XXXX'};
+  return {ok:true, code:code};
+}
+function choisirProfil(p){
+  profilActuel = p;
+  document.querySelectorAll('.choixProf').forEach(function(b){ b.classList.toggle('actif', b.dataset.profil===p); });
+  document.getElementById('formEns').style.display = p==='enseignant' ? 'block' : 'none';
+  document.getElementById('formDir').style.display = p==='directeur' ? 'block' : 'none';
+  document.getElementById('zoneCodeDir').style.display = p==='directeur' ? 'block' : 'none';
 }
 function entrerAppli(){
-  if(!profilActuel || !profilActuel.profil){ alert('Choisis d\'abord : Enseignant ou Directeur'); return; }
-  if(profilActuel.profil=='Enseignant'){
-    let nom = document.getElementById('acc_nomEns').value.trim();
-    let classe = document.getElementById('acc_classeEns').value;
-    let code = document.getElementById('acc_codeEns').value.trim().toUpperCase();
-    if(!nom || !classe || !code){ alert('Remplis : Nom + Classe + Code École'); return; }
-    profilActuel = {profil:'Enseignant', nom:nom, classe:classe, codeEcole:code};
+  if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
+  let nom, ecole, code, classe='';
+  if(profilActuel==='directeur'){
+    nom = document.getElementById('nomUserDir').value.trim();
+    ecole = normaliserEcole(document.getElementById('nomEcoleDir').value);
+    code = document.getElementById('codeEcoleDir').value;
+    if(!nom){ alert('Mets ton nom'); return; }
+    if(ecole.length < 3){ alert('Mets le nom de ton école'); return; }
+    let v = validerCode(code, ecole);
+    if(!v.ok){ alert(v.msg); return; }
+    code = v.code;
   } else {
-    let nom = document.getElementById('acc_nomDir').value.trim();
-    let ecole = document.getElementById('acc_ecoleDir').value.trim();
-    let ancien = null;
-    try{ ancien = JSON.parse(localStorage.getItem('eprepa5_profil')||'null'); }catch(e){}
-    let code = (ancien && ancien.codeEcole) ? ancien.codeEcole : (document.getElementById('nouveauCode')?.dataset?.code || '');
-    if(!nom || !ecole || !code){ alert('Remplis : Nom + École, puis clique sur Créer mon Code École'); return; }
-    profilActuel = {profil:'Directeur', nom:nom, ecole:ecole, codeEcole:code};
+    nom = document.getElementById('nomUserEns').value.trim();
+    ecole = normaliserEcole(document.getElementById('nomEcoleEns').value);
+    code = document.getElementById('codeEcoleEns').value;
+    classe = document.getElementById('classeEns').value;
+    if(!nom){ alert('Mets ton nom'); return; }
+    if(ecole.length < 3){ alert('Mets le nom de ton école'); return; }
+    if(!classe){ alert('Choisis ta classe'); return; }
+    let v = validerCode(code, ecole);
+    if(!v.ok){ alert(v.msg); return; }
+    code = v.code;
   }
-  localStorage.setItem('eprepa5_profil', JSON.stringify(profilActuel));
+  let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe};
+  localStorage.setItem('profilEPrepa', JSON.stringify(data));
   document.getElementById('ecranAccueil').style.display='none';
-  alert('Bienvenue ' + profilActuel.nom + ' ✅\nProfil : ' + profilActuel.profil + '\nCode École : ' + profilActuel.codeEcole);
-  // Si enseignant, on met sa classe par défaut
-  if(profilActuel.profil=='Enseignant' && typeof setCls=='function'){ setCls(profilActuel.classe); }
+  alert('Bienvenue ' + nom.toUpperCase() + ' !\n' + ecole + '\nCode Ecole : ' + code);
 }
 // Si profil déjà enregistré, on ne montre pas l'écran
 if(profilActuel && profilActuel.profil){
