@@ -1,21 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>e-Prepa Primaire</title>
-/* --- MORCEAU 1 : ACCUEIL PROFILS + CODE ECOLE --- */
-#ecranAccueil{position:fixed;inset:0;background:#0f3b2e;z-index:9999;overflow-y:auto;padding:20px 14px;color:#fff}
-#ecranAccueil .boite{max-width:520px;margin:0 auto;background:#fff;color:#222;border-radius:16px;padding:20px}
-#ecranAccueil h1{font-size:22px;text-align:center;margin:0 0 4px}
-#ecranAccueil .sous{text-align:center;color:#666;font-size:13px;margin-bottom:16px}
-#ecranAccueil .profils{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-#ecranAccueil .choixProf{border:2px solid #ddd;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;background:#f9f9f9;font-weight:700}
-#ecranAccueil .choixProf.actif{border-color:#0f3b2e;background:#e8f5e9}
-#ecranAccueil label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
-#ecranAccueil input,#ecranAccueil select{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;font-size:15px;box-sizing:border-box}
-#ecranAccueil .btnVert{width:100%;padding:13px;background:#0f3b2e;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:800;margin-top:16px}
-#ecranAccueil .btnGris{width:100%;padding:10px;background:#eee;border:0;border-radius:12px;margin-top:8px}
-#ecranAccueil .codeBox{background:#fff3cd;border:1px dashed #c9a100;border-radius:10px;padding:12px;text-align:center;margin-top:10px}
-#ecranAccueil .codeBig{font-size:22px;font-weight:900;letter-spacing:1px}
-#ecranAccueil .petit{font-size:12px;color:#666;text-align:center;margin-top:8px}
 <style>
 *{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f2f6ff;color:#222}
 header{background:#1a56db;color:#fff;padding:18px;text-align:center}h1{margin:0;font-size:22px}
@@ -71,6 +56,21 @@ p{font-size:7px!important;margin:1px 0}
 .plan-page table{break-inside:auto!important}
 .plan-page tr{break-inside:avoid!important}
 }
+/* --- MORCEAU 1 : ACCUEIL PROFILS + CODE ECOLE --- */
+#ecranAccueil{position:fixed;inset:0;background:#0f3b2e;z-index:9999;overflow-y:auto;padding:20px 14px;color:#fff}
+#ecranAccueil .boite{max-width:520px;margin:0 auto;background:#fff;color:#222;border-radius:16px;padding:20px}
+#ecranAccueil h1{font-size:22px;text-align:center;margin:0 0 4px}
+#ecranAccueil .sous{text-align:center;color:#666;font-size:13px;margin-bottom:16px}
+#ecranAccueil .profils{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+#ecranAccueil .choixProf{border:2px solid #ddd;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;background:#f9f9f9;font-weight:700}
+#ecranAccueil .choixProf.actif{border-color:#0f3b2e;background:#e8f5e9}
+#ecranAccueil label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+#ecranAccueil input,#ecranAccueil select{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;font-size:15px;box-sizing:border-box}
+#ecranAccueil .btnVert{width:100%;padding:13px;background:#0f3b2e;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:800;margin-top:16px}
+#ecranAccueil .btnGris{width:100%;padding:10px;background:#eee;border:0;border-radius:12px;margin-top:8px}
+#ecranAccueil .codeBox{background:#fff3cd;border:1px dashed #c9a100;border-radius:10px;padding:12px;text-align:center;margin-top:10px}
+#ecranAccueil .codeBig{font-size:22px;font-weight:900;letter-spacing:1px}
+#ecranAccueil .petit{font-size:12px;color:#666;text-align:center;margin-top:8px}
 </style></head><body>
 <header><h1>e-Prepa Primaire</h1><p>CP1 CP2 CE1 CE2 CM1 CM2 - Modèle Burkina</p></header>
 <div class="wrap"><div class="top no-print" id="classes"></div><div id="rubriques" class="no-print"></div><div id="content"></div></div>
