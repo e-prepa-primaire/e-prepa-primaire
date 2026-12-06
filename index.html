@@ -137,10 +137,16 @@ function choisirProfil(p){
   }
 }
 function creerCodeEcole(){
+  let box = document.getElementById('nouveauCode');
+  // Si un code est déjà créé, on ne le change plus
+  if(box && box.dataset.code){
+    alert('Ton code est déjà créé : ' + box.dataset.code + '\nNe le change plus, donne celui-là à tes enseignants.');
+    return;
+  }
   let n = Math.floor(1000 + Math.random()*9000);
   let code = 'ECOLE-OUAGA-' + n;
-  document.getElementById('nouveauCode').innerHTML = `<div class="codeBox"><div class="codeBig">${code}</div><div class="petit">Note ce code et donne-le à tes enseignants</div></div>`;
-  document.getElementById('nouveauCode').dataset.code = code;
+  box.innerHTML = `<div class="codeBox"><div class="codeBig">${code}</div><div class="petit">Note ce code et donne-le à tes enseignants. Il ne changera plus.</div></div>`;
+  box.dataset.code = code;
 }
 function entrerAppli(){
   if(!profilActuel || !profilActuel.profil){ alert('Choisis d\'abord : Enseignant ou Directeur'); return; }
