@@ -72,6 +72,46 @@ p{font-size:7px!important;margin:1px 0}
 #ecranAccueil .codeBig{font-size:22px;font-weight:900;letter-spacing:1px}
 #ecranAccueil .petit{font-size:12px;color:#666;text-align:center;margin-top:8px}
 </style></head><body>
+<!-- MORCEAU 1 : ECRAN ACCUEIL -->
+<div id="ecranAccueil">
+  <div class="boite">
+    <h1>📚 E-PREPA</h1>
+    <div class="sous">Choisis ton profil pour entrer</div>
+
+    <div class="profils">
+      <div class="choixProf" id="choixEns" onclick="choisirProfil('Enseignant')">👨🏾‍🏫<br>Enseignant</div>
+      <div class="choixProf" id="choixDir" onclick="choisirProfil('Directeur')">👔<br>Directeur d'école</div>
+    </div>
+
+    <!-- FORM ENSEIGNANT -->
+    <div id="formEns" style="display:none">
+      <label>Ton nom complet</label>
+      <input id="acc_nomEns" placeholder="Ex : Harouna Ouédraogo">
+      <label>Ta classe</label>
+      <select id="acc_classeEns">
+        <option value="">-- Choisir --</option>
+        <option>CP1</option><option>CP2</option><option>CE1</option>
+        <option>CE2</option><option>CM1</option><option>CM2</option>
+      </select>
+      <label>Code École (donné par ton directeur)</label>
+      <input id="acc_codeEns" placeholder="Ex : ECOLE-OUAGA-4821" style="text-transform:uppercase">
+      <div class="petit">Demande le Code École à ton directeur, une seule fois.</div>
+    </div>
+
+    <!-- FORM DIRECTEUR -->
+    <div id="formDir" style="display:none">
+      <label>Ton nom complet</label>
+      <input id="acc_nomDir" placeholder="Ex : Monsieur le Directeur">
+      <label>Nom de ton école</label>
+      <input id="acc_ecoleDir" placeholder="Ex : École de Karpala">
+      <div id="zoneCodeDir"></div>
+      <div class="petit">Tu crées ton Code École une fois, et tu le donnes à tous tes enseignants.</div>
+    </div>
+
+    <button class="btnVert" onclick="entrerAppli()">Entrer dans mon espace ➜</button>
+    <button class="btnGris" onclick="document.getElementById('ecranAccueil').style.display='none'">Continuer sans profil (ancien mode)</button>
+  </div>
+</div>
 <header><h1>e-Prepa Primaire</h1><p>CP1 CP2 CE1 CE2 CM1 CM2 - Modèle Burkina</p></header>
 <div class="wrap"><div class="top no-print" id="classes"></div><div id="rubriques" class="no-print"></div><div id="content"></div></div>
 <script>
