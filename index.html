@@ -77,38 +77,35 @@ p{font-size:7px!important;margin:1px 0}
   <div class="boite">
     <h1>📚 E-PREPA</h1>
     <div class="sous">Choisis ton profil pour entrer</div>
-
     <div class="profils">
-      <div class="choixProf" id="choixEns" onclick="choisirProfil('Enseignant')">👨🏾‍🏫<br>Enseignant</div>
-      <div class="choixProf" id="choixDir" onclick="choisirProfil('Directeur')">👔<br>Directeur d'école</div>
+      <div class="choixProf" data-profil="enseignant" onclick="choisirProfil('enseignant')">👨🏾‍🏫<br>Enseignant</div>
+      <div class="choixProf" data-profil="directeur" onclick="choisirProfil('directeur')">👔<br>Directeur d'école</div>
     </div>
-
-    <!-- FORM ENSEIGNANT -->
     <div id="formEns" style="display:none">
       <label>Ton nom complet</label>
-      <input id="acc_nomEns" placeholder="Ex : Harouna Ouédraogo">
+      <input id="nomUserEns" placeholder="Ex : Harouna Ouédraogo">
+      <label>Nom de ton école</label>
+      <input id="nomEcoleEns" placeholder="Ex : Ecole de Zambo">
       <label>Ta classe</label>
-      <select id="acc_classeEns">
+      <select id="classeEns">
         <option value="">-- Choisir --</option>
         <option>CP1</option><option>CP2</option><option>CE1</option>
         <option>CE2</option><option>CM1</option><option>CM2</option>
       </select>
       <label>Code École (donné par ton directeur)</label>
-      <input id="acc_codeEns" placeholder="Ex : ECOLE-OUAGA-4821" style="text-transform:uppercase">
-      <div class="petit">Demande le Code École à ton directeur, une seule fois.</div>
+      <input id="codeEcoleEns" placeholder="Ex : ECOLE-ZAMBO-2026" style="text-transform:uppercase">
     </div>
-
-    <!-- FORM DIRECTEUR -->
     <div id="formDir" style="display:none">
       <label>Ton nom complet</label>
-      <input id="acc_nomDir" placeholder="Ex : OUEDRAOGO Harouna">
+      <input id="nomUserDir" placeholder="Ex : OUEDRAOGO Harouna">
       <label>Nom de ton école</label>
-<div id="zoneCodeDir" style="display:none">
-  <label>Nom de ton école</label>
-  <input id="nomEcoleDir" placeholder="Ex: Ecole de Zambo">
-  <div class="petit">Modèle obligatoire : ECOLE - NOM ABRÉGÉ (3 à 6 lettres) - 4 chiffres.<br>Si ton école a plus de 6 lettres, prends les 6 premières. Ex: Karpala → KARPAL</div>
-</div>
-      <button class="btnGris" onclick="document.getElementById('ecranAccueil').style.display='none'">Continuer sans profil (ancien mode)</button>
+      <input id="nomEcoleDir" placeholder="Ex : Ecole de Zambo">
+      <label>Crée ton Code École toi-même</label>
+      <input id="codeEcoleDir" placeholder="Ex : ECOLE-ZAMBO-2026" style="text-transform:uppercase">
+      <div class="petit">Modèle : ECOLE - NOM ABRÉGÉ (3 à 6 lettres) - 4 chiffres.<br>Ex: Karpala → KARPAL</div>
+    </div>
+    <button class="btnVert" onclick="entrerAppli()">Entrer dans l'appli</button>
+    <button class="btnGris" onclick="document.getElementById('ecranAccueil').style.display='none'">Continuer sans profil (ancien mode)</button>
   </div>
 </div>
 <header><h1>e-Prepa Primaire</h1><p>CP1 CP2 CE1 CE2 CM1 CM2 - Modèle Burkina</p></header>
@@ -116,7 +113,6 @@ p{font-size:7px!important;margin:1px 0}
 <script>
 // --- MORCEAU 1 : PROFILS + CODE ECOLE ---
 let profilActuel = null;
-try{ profilActuel = JSON.parse(localStorage.getItem('eprepa5_profil')||'null'); }catch(e){ profilActuel=null; }
 function normaliserEcole(nom){
   if(!nom) return '';
   let n = nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -141,7 +137,6 @@ function choisirProfil(p){
   document.querySelectorAll('.choixProf').forEach(function(b){ b.classList.toggle('actif', b.dataset.profil===p); });
   document.getElementById('formEns').style.display = p==='enseignant' ? 'block' : 'none';
   document.getElementById('formDir').style.display = p==='directeur' ? 'block' : 'none';
-  document.getElementById('zoneCodeDir').style.display = p==='directeur' ? 'block' : 'none';
 }
 function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
@@ -172,8 +167,6 @@ function entrerAppli(){
   document.getElementById('ecranAccueil').style.display='none';
   alert('Bienvenue ' + nom.toUpperCase() + ' !\n' + ecole + '\nCode Ecole : ' + code);
 }
-// Si profil déjà enregistré, on ne montre pas l'écran
-if(profilActuel && profilActuel.profil){
   setTimeout(()=>{ let e=document.getElementById('ecranAccueil'); if(e) e.style.display='none'; }, 100);
 }
 const classes=["CP1","CP2","CE1","CE2","CM1","CM2"];
