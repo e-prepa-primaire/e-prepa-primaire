@@ -141,15 +141,47 @@ function choisirProfil(p){
   document.getElementById('formEns').style.display = p==='enseignant' ? 'block' : 'none';
   document.getElementById('formDir').style.display = p==='directeur' ? 'block' : 'none';
 }
+function normaliserWhats(w){
+  if(!w) return '';
+  let d = w.replace(/[^0-9+]/g,'');
+  if(d.startsWith('00226')) d = '+' + d.slice(2);
+  if(d.startsWith('226') && d.length===11) d = '+' + d;
+  if(/^[0-9]{8}$/.test(d)) d = '+226' + d;
+  return d;
+}
+function validerWhats(w){
+  let n = normaliserWhats(w);
+  if(!/^\+226[0-9]{8}$/.test(n)) return {ok:false, msg:'Mets un numéro WhatsApp valide. Format : +226 70 00 00 00'};
+  return {ok:true, num:n};
+}
+function getProfil(){
+  try{ return JSON.parse(localStorage.getItem('profilEPrepa')||'null'); }catch(e){ return null; }
+}
+function getPersonnel(code){
+  try{ return JSON.parse(localStorage.getItem('eprepa_personnel_'+code)||'[]'); }catch(e){ return []; }
+}
+function savePersonnel(code, liste){
+  localStorage.setItem('eprepa_personnel_'+code, JSON.stringify(liste));
+}
+function getWhatsDirecteur(){
+  let p = getProfil();
+  if(p && p.profil==='directeur') return p.whats || '';
+  let pers = getPersonnel(p ? p.code : '');
+  let d = pers.find(x=>x.profil==='directeur');
+  return d ? d.whats : '';
+}
 function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
-  let nom, ecole, code, classe='';
+  let nom, ecole, code, classe='', whats='';
   if(profilActuel==='directeur'){
     nom = document.getElementById('nomUserDir').value.trim();
     ecole = normaliserEcole(document.getElementById('nomEcoleDir').value);
     code = document.getElementById('codeEcoleDir').value;
+    let vw = validerWhats(document.getElementById('whatsDir').value);
     if(!nom){ alert('Mets ton nom'); return; }
     if(ecole.length < 3){ alert('Mets le nom de ton école'); return; }
+    if(!vw.ok){ alert(vw.msg); return; }
+    whats = vw.num;
     let v = validerCode(code, ecole);
     if(!v.ok){ alert(v.msg); return; }
     code = v.code;
@@ -158,19 +190,154 @@ function entrerAppli(){
     ecole = normaliserEcole(document.getElementById('nomEcoleEns').value);
     code = document.getElementById('codeEcoleEns').value;
     classe = document.getElementById('classeEns').value;
+    let vw = validerWhats(document.getElementById('whatsEns').value);
     if(!nom){ alert('Mets ton nom'); return; }
     if(ecole.length < 3){ alert('Mets le nom de ton école'); return; }
     if(!classe){ alert('Choisis ta classe'); return; }
+    if(!vw.ok){ alert(vw.msg); return; }
+    whats = vw.num;
     let v = validerCode(code, ecole);
     if(!v.ok){ alert(v.msg); return; }
     code = v.code;
   }
-  let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe};
+  let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe, whats:whats};
   localStorage.setItem('profilEPrepa', JSON.stringify(data));
+  // Enregistrer dans le personnel de l'école
+  let pers = getPersonnel(code);
+  pers = pers.filter(x=>!(x.nom===data.nom && x.profil===data.profil));
+  pers.push(data);
+  savePersonnel(code, pers);
   document.getElementById('ecranAccueil').style.display='none';
-  alert('Bienvenue ' + nom.toUpperCase() + ' !\n' + ecole + '\nCode Ecole : ' + code);
+  alert('Bienvenue ' + nom.toUpperCase() + ' !\n' + ecole + '\nCode Ecole : ' + code + '\nWhatsApp : ' + whats);
+  demarrerApp();
 }
-const classes=["CP1","CP2","CE1","CE2","CM1","CM2"];
+
+// --- MENUS DIRECTEUR / ENSEIGNANT ---
+let vueDir = 'dashboard';
+let vueEns = 'dashboard';
+let classeVisitee = 'CP1';
+
+function waLink(num, msg){
+  let n = (num||'').replace(/[^0-9]/g,'');
+  return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg||'Bonjour');
+}
+function compterPersonnel(code){
+  let pers = getPersonnel(code).filter(x=>x.profil==='enseignant');
+  // H/F : on ne connait pas le sexe ici, on compte Total. Le directeur pourra corriger.
+  return {total: pers.length, pers: pers};
+}
+function demarrerApp(){
+  let p = getProfil();
+  if(!p){ renderClasses(); renderRubs(); renderContent(); return; }
+  if(p.profil==='directeur'){ renderMenuDirecteur(); }
+  else { renderMenuEnseignant(); }
+}
+function renderMenuDirecteur(){
+  let p = getProfil();
+  let c = compterPersonnel(p.code);
+  let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+    + '<button class="btn '+(vueDir==='dashboard'?'active':'')+'" onclick="vueDir=\'dashboard\';renderMenuDirecteur()">🏠 Tableau de bord</button>'
+    + '<button class="btn '+(vueDir==='visiter'?'active':'')+'" onclick="vueDir=\'visiter\';renderMenuDirecteur()">👀 Visiter une classe</button>'
+    + '<button class="btn '+(vueDir==='personnel'?'active':'')+'" onclick="vueDir=\'personnel\';renderMenuDirecteur()">👨‍🏫 Mon personnel</button>'
+    + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
+    + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
+    + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
+    + '</div>';
+  document.getElementById('classes').innerHTML = menu;
+  document.getElementById('rubriques').innerHTML = '';
+  let h = '';
+  if(vueDir==='dashboard'){
+    h = '<h2>🏠 Tableau de bord Directeur</h2>'
+      + '<div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Code École : <b>'+p.code+'</b><br>WhatsApp : <b>'+p.whats+'</b> — <a href="'+waLink(p.whats,'Bonjour')+'" target="_blank">📲 Tester mon WhatsApp</a><br><br>Nombre de classes : 6 (CP1 à CM2)<br>Nombre d\'enseignants entrés : <b>'+c.total+'</b></div>'
+      + '<p style="color:#666">Astuce : donne ton Code École à tes enseignants. Ils apparaîtront dans Mon personnel.</p>';
+  }
+  if(vueDir==='visiter'){
+    h = '<h2>👀 Visiter une classe (lecture seule)</h2><p>Choisis une classe pour contrôler le travail :</p>'
+      + classes.map(cl=>'<button class="btn cls '+(cl===classeVisitee?'active':'')+'" onclick="classeVisitee=\''+cl+'\';curCls=\''+cl+'\';curRub=\'repartition\';renderMenuDirecteur();renderClasses();renderRubs();renderContent();window.scrollTo(0,0)">'+cl+'</button>').join(' ')
+      + '<div style="margin-top:12px;background:#fff3cd;padding:10px;border-radius:10px">Tu visites <b>'+classeVisitee+'</b> en lecture seule. Pour modifier, demande à l\'enseignant de la classe.</div>';
+    document.getElementById('content').innerHTML = h;
+    return;
+  }
+  if(vueDir==='personnel'){
+    h = '<h2>👨‍🏫 Mon personnel</h2><p>Total enseignants entrés : <b>'+c.total+'</b></p>';
+    if(!c.pers.length) h += '<p>Aucun enseignant entré pour le moment avec le code <b>'+p.code+'</b>.</p>';
+    else h += '<table><tr><th>Nom</th><th>Classe</th><th>WhatsApp</th><th>Action</th></tr>' + c.pers.map(e=>'<tr><td style="text-align:left">'+e.nom+'</td><td>'+(e.classe||'-')+'</td><td>'+(e.whats||'-')+'</td><td><a href="'+waLink(e.whats,'Bonjour '+e.nom+', c\'est votre directeur '+p.nom)+'" target="_blank">📲 Contacter</a></td></tr>').join('') + '</table>';
+  }
+  if(vueDir==='code'){
+    h = '<h2>🔑 Mon Code École</h2><div style="background:#fff3cd;padding:18px;border-radius:12px;text-align:center"><div style="font-size:26px;font-weight:900">'+p.code+'</div><p>École : '+p.ecole+'</p>'
+      + '<button class="btn" onclick="navigator.clipboard.writeText(\''+p.code+'\');alert(\'Code copié : '+p.code+'\')">📋 Copier le code</button> '
+      + '<a href="'+waLink('', 'Bonjour, voici notre Code École E-PREPA : '+p.code+' pour '+p.ecole)+'" target="_blank"><button class="btn">📲 Envoyer sur WhatsApp</button></a></div>';
+  }
+  if(vueDir==='docs'){
+    let docs = ['Registre matricule des élèves','Registre / Cahier d\'appel','Cahier de réunion / Conseil des maîtres','Cahier de visite / Supervision','Planning annuel / Calendrier scolaire','Liste du personnel + Emploi du temps général','Inventaire du matériel','Statistiques de l\'école','Rapports mensuels / trimestriels'];
+    h = '<h2>📚 Mes documents</h2><p>Documents à tenir et à mettre à jour :</p>' + docs.map((d,i)=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(i+1)+'. '+d+'</b><br><textarea data-doc="'+d+'" placeholder="Notes / mise à jour..." style="width:100%;min-height:50px;margin-top:6px">'+(localStorage.getItem('doc_dir_'+d)||'')+'</textarea><br><button class="btn" onclick="let t=this.previousElementSibling.previousElementSibling;localStorage.setItem(\'doc_dir_\'+t.dataset.doc, t.value);alert(\'Enregistré !\')">Enregistrer</button> <button class="btn" onclick="window.print()">Imprimer</button></div>').join('');
+  }
+  if(vueDir==='inbox'){
+    let msgs = [];
+    try{ msgs = JSON.parse(localStorage.getItem('inbox_'+p.code)||'[]'); }catch(e){ msgs=[]; }
+    h = '<h2>📩 Boîte de réception</h2><p>Fichiers envoyés par tes enseignants / encadreurs.</p>';
+    if(!msgs.length) h += '<p>Aucun message pour le moment.</p>';
+    else h += msgs.map(m=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.from+'</b> — '+m.date+'<br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small></div>').join('');
+  }
+  document.getElementById('content').innerHTML = h;
+}
+function renderMenuEnseignant(){
+  let p = getProfil();
+  let whatsDir = getWhatsDirecteur();
+  let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+    + '<button class="btn '+(vueEns==='dashboard'?'active':'')+'" onclick="vueEns=\'dashboard\';renderMenuEnseignant()">🏠 Mon tableau de bord</button>'
+    + '<button class="btn '+(vueEns==='classe'?'active':'')+'" onclick="vueEns=\'classe\';curCls=p.classe;renderMenuEnseignant()">📚 Ma classe</button>'
+    + '<button class="btn '+(vueEns==='eleves'?'active':'')+'" onclick="vueEns=\'eleves\';curCls=p.classe;curRub=\'liste\';renderMenuEnseignant()">👨‍🎓 Mes élèves</button>'
+    + '<button class="btn '+(vueEns==='docs'?'active':'')+'" onclick="vueEns=\'docs\';renderMenuEnseignant()">📄 Mes documents</button>'
+    + '<button class="btn '+(vueEns==='envoyer'?'active':'')+'" onclick="vueEns=\'envoyer\';renderMenuEnseignant()">📩 Envoyer au Directeur</button>'
+    + '<button class="btn '+(vueEns==='code'?'active':'')+'" onclick="vueEns=\'code\';renderMenuEnseignant()">🔑 Mon Code École</button>'
+    + '</div>';
+  document.getElementById('classes').innerHTML = menu;
+  if(vueEns==='dashboard'){
+    document.getElementById('rubriques').innerHTML = '';
+    document.getElementById('content').innerHTML = '<h2>🏠 Mon tableau de bord</h2><div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Ma classe : <b>'+p.classe+'</b><br>Code École : <b>'+p.code+'</b><br>Mon WhatsApp : <b>'+p.whats+'</b><br>WhatsApp Directeur : <b>'+(whatsDir||'Non enregistré')+'</b> '+(whatsDir?'<a href="'+waLink(whatsDir,'Bonjour Monsieur le Directeur')+'" target="_blank">📲 Contacter le Directeur</a>':'')+'</div>';
+    return;
+  }
+  if(vueEns==='classe'){
+    document.getElementById('rubriques').innerHTML = '';
+    // Affiche les boutons de classe + rubriques classiques, mais verrouillé sur SA classe
+    curCls = p.classe; renderClasses(); renderRubs(); renderContent();
+    return;
+  }
+  if(vueEns==='eleves'){
+    document.getElementById('rubriques').innerHTML = '';
+    curCls = p.classe; curRub = 'liste'; renderContent();
+    return;
+  }
+  if(vueEns==='docs'){
+    document.getElementById('rubriques').innerHTML = '';
+    let docs = ['Cahier de préparation','Cahier d\'appel','Cahier de notes','Fiches de leçons','Cahier de devoirs'];
+    document.getElementById('content').innerHTML = '<h2>📄 Mes documents</h2>' + docs.map((d,i)=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(i+1)+'. '+d+'</b><br><textarea data-doc="'+d+'" placeholder="Notes..." style="width:100%;min-height:50px;margin-top:6px">'+(localStorage.getItem('doc_ens_'+p.classe+'_'+d)||'')+'</textarea><br><button class="btn" onclick="let t=this.previousElementSibling.previousElementSibling;localStorage.setItem(\'doc_ens_\'+curCls+\'_\'+t.dataset.doc, t.value);alert(\'Enregistré !\')">Enregistrer</button></div>').join('');
+    return;
+  }
+  if(vueEns==='envoyer'){
+    document.getElementById('rubriques').innerHTML = '';
+    document.getElementById('content').innerHTML = '<h2>📩 Envoyer au Directeur</h2><label>Ton message</label><textarea id="msgDir" placeholder="Ex : Voici ma préparation de la semaine..." style="width:100%;min-height:90px"></textarea><br><label>Nom du fichier (optionnel)</label><input id="fichDir" placeholder="Ex : Cahier-CP1-semaine-12.pdf" style="width:100%;padding:10px"><br><br><button class="btn" onclick="envoyerAuDirecteur()">📩 Envoyer</button>';
+    return;
+  }
+  if(vueEns==='code'){
+    document.getElementById('rubriques').innerHTML = '';
+    document.getElementById('content').innerHTML = '<h2>🔑 Mon Code École</h2><div style="background:#fff3cd;padding:18px;border-radius:12px;text-align:center"><div style="font-size:26px;font-weight:900">'+p.code+'</div><p>'+p.ecole+' — Classe '+p.classe+'</p><button class="btn" onclick="navigator.clipboard.writeText(\''+p.code+'\');alert(\'Code copié\')">📋 Copier</button></div>';
+    return;
+  }
+}
+function envoyerAuDirecteur(){
+  let p = getProfil();
+  let texte = document.getElementById('msgDir').value.trim();
+  let fich = document.getElementById('fichDir').value.trim();
+  if(!texte){ alert('Écris ton message'); return; }
+  let msgs = [];
+  try{ msgs = JSON.parse(localStorage.getItem('inbox_'+p.code)||'[]'); }catch(e){ msgs=[]; }
+  msgs.push({from: p.nom+' ('+p.classe+') — '+p.whats, date: new Date().toLocaleString('fr-FR'), texte: texte, fichier: fich});
+  localStorage.setItem('inbox_'+p.code, JSON.stringify(msgs));
+  alert('Envoyé au Directeur ! ✅');
+  vueEns='dashboard'; renderMenuEnseignant();
+}
 const mois=["Octobre","Novembre","Décembre","Janvier","Février","Mars","Avril","Mai"];
 const L="LANGUE ET COMMUNICATION",M="MATHEMATIQUES SCIENCES ET TECHNOLOGIE",S="SCIENCES HUMAINES ET SOCIALES",E="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
 const rep={
