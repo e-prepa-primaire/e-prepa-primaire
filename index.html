@@ -1102,5 +1102,15 @@ let h=(titre,obj,keys)=>`<h3>${titre}</h3><table><tr><th>${titre}</th><th>Effect
 let el=document.getElementById("recapListe");if(!el)return;
 el.innerHTML=`<div class="recap-page"><h3>Récapitulatif - ${curCls} - au 31 décembre ${anneeRef}</h3><table><tr><th>Total</th><th>Garçons (M)</th><th>Filles (F)</th></tr><tr><td>${total}</td><td>${m}</td><td>${f}</td></tr></table>${h("Par âge",ages,ageKeys)}${h("Par classe redoublée",redoub,["CP1","CP2","CE1","CE2","CM1","CM2","Néant"].filter(k=>redoub[k]))}${h("Par profession des parents",prof,Object.keys(prof))}${h("Par religion",rel,Object.keys(rel))}<p>Titulaire : ________ &nbsp;&nbsp; Directeur : ________ &nbsp;&nbsp; Visa CCEB : ________</p></div>`;
 }
-renderClasses();renderRubs();renderContent();
+// Démarrage : si déjà connecté, afficher le bon menu, sinon ancien mode
+(function(){
+  let p = null;
+  try{ p = JSON.parse(localStorage.getItem('profilEPrepa')||'null'); }catch(e){}
+  if(p){
+    let e = document.getElementById('ecranAccueil'); if(e) e.style.display='none';
+    demarrerApp();
+  } else {
+    renderClasses();renderRubs();renderContent();
+  }
+})();
 </script></body></html>
