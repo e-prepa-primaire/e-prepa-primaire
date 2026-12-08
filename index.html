@@ -345,7 +345,7 @@ function renderMenuEnseignant(){
   document.getElementById('classes').innerHTML = menu;
   if(vueEns==='dashboard'){
     document.getElementById('rubriques').innerHTML = '';
-    document.getElementById('content').innerHTML = '<h2>🏠 Mon tableau de bord</h2><div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Ma classe : <b>'+p.classe+'</b><br>Code École : <b>'+p.code+'</b><br>Mon WhatsApp : <b>'+p.whats+'</b><br>WhatsApp Directeur : <b>'+(whatsDir||'Non enregistré')+'</b> '+(whatsDir?'<a href="'+waLink(whatsDir,'Bonjour Monsieur le Directeur')+'" target="_blank">📲 Contacter le Directeur</a>':'')+'</div>';
+    document.getElementById('content').innerHTML = '<h2>🏠 Mon tableau de bord</h2><div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Ma classe : <b>'+p.classe+'</b><br>Code École : <b>'+p.code+'</b><br>Mon WhatsApp : <b>'+p.whats+'</b><br>WhatsApp Directeur : <span id="whatsDirAffiche"><b>'+(whatsDir||'Chargement...')+'</b></span> '+(whatsDir?'<a href="'+waLink(whatsDir,'Bonjour Monsieur le Directeur')+'" target="_blank">📲 Contacter le Directeur</a>':'')+'</div>';
     return;
   }
   if(vueEns==='classe'){
