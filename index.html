@@ -333,6 +333,7 @@ function renderMenuDirecteur(){
 function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
+    chargerWhatsDirecteurFirebase();
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueEns==='dashboard'?'active':'')+'" onclick="vueEns=\'dashboard\';renderMenuEnseignant()">🏠 Mon tableau de bord</button>'
     + '<button class="btn '+(vueEns==='classe'?'active':'')+'" onclick="vueEns=\'classe\';curCls=getProfil().classe;renderMenuEnseignant()">📚 Ma classe</button>'
