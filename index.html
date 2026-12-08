@@ -1111,5 +1111,27 @@ el.innerHTML=`<div class="recap-page"><h3>Récapitulatif - ${curCls} - au 31 dé
   }
 })();
 </script>
+<!-- ===== FIREBASE - e-prepa-primaire - NE PAS SUPPRIMER LE RESTE ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCj6CdNjLfvWwBqV5veHytddhltcUr0lrI",
+    authDomain: "e-prepa-primaire.firebaseapp.com",
+    projectId: "e-prepa-primaire",
+    storageBucket: "e-prepa-primaire.firebasestorage.app",
+    messagingSenderId: "158518653320",
+    appId: "1:158518653320:web:14937c8e72a772e66bca3d",
+    measurementId: "G-S1JFHQ3S4B"
+  };
+
+  // Initialise Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const auth = firebase.auth();
+  console.log("Firebase connecté ✅ e-prepa-primaire");
+</script>
+<!-- ===== FIN FIREBASE ===== -->
 </body>
 </html>
