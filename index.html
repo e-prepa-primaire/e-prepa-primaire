@@ -373,12 +373,9 @@ function renderMenuDirecteur(){
     h = '<h2>📚 Mes documents</h2><p>Documents à tenir et à mettre à jour :</p>' + docs.map((d,i)=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(i+1)+'. '+d+'</b><br><textarea data-doc="'+d+'" placeholder="Notes / mise à jour..." style="width:100%;min-height:50px;margin-top:6px">'+(localStorage.getItem('doc_dir_'+d)||'')+'</textarea><br><button class="btn" onclick="let t=this.previousElementSibling.previousElementSibling;localStorage.setItem(\'doc_dir_\'+t.dataset.doc, t.value);alert(\'Enregistré !\')">Enregistrer</button> <button class="btn" onclick="window.print()">Imprimer</button></div>').join('');
   }
   if(vueDir==='inbox'){
-    let msgs = [];
-    try{ msgs = JSON.parse(localStorage.getItem('inbox_'+p.code)||'[]'); }catch(e){ msgs=[]; }
-    h = '<h2>📩 Boîte de réception</h2><p>Fichiers envoyés par tes enseignants / encadreurs.</p>';
-    if(!msgs.length) h += '<p>Aucun message pour le moment.</p>';
-    else h += msgs.map(m=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.from+'</b> — '+m.date+'<br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small></div>').join('');
-  }
+  h = '<h2>📩 Boîte de réception</h2><p>Messages envoyés par tes enseignants, même depuis leurs téléphones.</p><div id="listeInbox"><p>Chargement depuis Firebase...</p></div>';
+  setTimeout(()=>chargerInboxFirebase(), 100);
+}
   if(vueDir==='dashboard'){ setTimeout(()=>chargerPersonnelEcole(), 100); }
   document.getElementById('content').innerHTML = h;
 }
