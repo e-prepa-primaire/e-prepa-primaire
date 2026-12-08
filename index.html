@@ -371,6 +371,7 @@ function renderMenuDirecteur(){
     if(!msgs.length) h += '<p>Aucun message pour le moment.</p>';
     else h += msgs.map(m=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.from+'</b> — '+m.date+'<br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small></div>').join('');
   }
+  if(vueDir==='dashboard'){ setTimeout(()=>chargerPersonnelFirebase(), 100); }
   document.getElementById('content').innerHTML = h;
 }
 function renderMenuEnseignant(){
