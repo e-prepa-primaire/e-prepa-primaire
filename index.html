@@ -379,7 +379,12 @@ function renderMenuDirecteur(){
   if(vueDir==='dashboard'){ setTimeout(()=>chargerPersonnelEcole(), 100); }
   document.getElementById('content').innerHTML = h;
 }
-function renderMenuEnseignant(){
+function seDeconnecter(){
+  localStorage.clear();
+  sessionStorage.clear();
+  location.reload();
+}
+  function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
     chargerWhatsDirecteurFirebase();
@@ -391,8 +396,9 @@ function renderMenuEnseignant(){
     + '<button class="btn '+(vueEns==='envoyer'?'active':'')+'" onclick="vueEns=\'envoyer\';renderMenuEnseignant()">📩 Envoyer au Directeur</button>'
     + '<button class="btn '+(vueEns==='envoyes'?'active':'')+'" onclick="vueEns=\'envoyes\';renderMenuEnseignant()">📤 Envoyés</button>'
     + '<button class="btn '+(vueEns==='code'?'active':'')+'" onclick="vueEns=\'code\';renderMenuEnseignant()">🔑 Mon Code École</button>'
+    + '<button class="btn" onclick="seDeconnecter()" style="background:#ff4444;color:white">🚪 Déconnexion</button>'
     + '</div>';
-  document.getElementById('classes').innerHTML = menu;
+    document.getElementById('classes').innerHTML = menu;
   if(vueEns==='dashboard'){
     document.getElementById('rubriques').innerHTML = '';
     document.getElementById('content').innerHTML = '<h2>🏠 Mon tableau de bord</h2><div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Ma classe : <b>'+p.classe+'</b><br>Code École : <b>'+p.code+'</b><br>Mon WhatsApp : <b>'+p.whats+'</b><br>WhatsApp Directeur : <span id="whatsDirAffiche"><b>'+(whatsDir||'Chargement...')+'</b></span> '+(whatsDir?'<a href="'+waLink(whatsDir,'Bonjour Monsieur le Directeur')+'" target="_blank">📲 Contacter le Directeur</a>':'')+'</div>';
