@@ -425,17 +425,64 @@ function renderMenuEnseignant(){
     return;
   }
 }
-function envoyerAuDirecteur(){
+async function envoyerAuDirecteur(){
   let p = getProfil();
   let texte = document.getElementById('msgDir').value.trim();
   let fich = document.getElementById('fichDir').value.trim();
   if(!texte){ alert('Écris ton message'); return; }
-  let msgs = [];
-  try{ msgs = JSON.parse(localStorage.getItem('inbox_'+p.code)||'[]'); }catch(e){ msgs=[]; }
-  msgs.push({from: p.nom+' ('+p.classe+') — '+p.whats, date: new Date().toLocaleString('fr-FR'), texte: texte, fichier: fich});
-  localStorage.setItem('inbox_'+p.code, JSON.stringify(msgs));
-  alert('Envoyé au Directeur ! ✅');
-  vueEns='dashboard'; renderMenuEnseignant();
+  try{
+    await db.collection("messages_directeur").add({
+      code: p.code,
+      fromNom: p.nom,
+      fromClasse: p.classe || '',
+      fromWhats: p.whats || '',
+      texte: texte,
+      fichier: fich,
+      date: new Date().toISOString(),
+      dateAffichee: new Date().toLocaleString('fr-FR'),
+      lu: false
+    });
+    document.getElementById('msgDir').value = '';
+    document.getElementById('fichDir').value = '';
+    alert('Message envoyé au Directeur ✅');
+    vueEns = 'envoyes'; renderMenuEnseignant();
+  }catch(e){ alert('Erreur de connexion. Vérifie ta connexion.'); }
+}
+
+// NOUVEAU : Directeur - charger la boîte depuis Firebase
+async function chargerInboxFirebase(){
+  let p = getProfil();
+  if(!p || p.profil!=='directeur') return;
+  try{
+    let snap = await db.collection("messages_directeur").where("code","==",p.code).orderBy("date","desc").get();
+    let zone = document.getElementById('listeInbox');
+    if(!zone) return;
+    if(snap.empty){ zone.innerHTML = '<p>Aucun message pour le moment.</p>'; return; }
+    let html = '';
+    snap.forEach(doc=>{
+      let m = doc.data();
+      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.fromNom+' ('+m.fromClasse+') — '+m.fromWhats+'</b> — '+m.dateAffichee+'<br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small><br><a href="'+waLink(m.fromWhats,'Bonjour '+m.fromNom+', j\'ai bien reçu : '+m.texte)+'" target="_blank">📲 Répondre sur WhatsApp</a></div>';
+    });
+    zone.innerHTML = html;
+  }catch(e){ console.log("Inbox:", e); }
+}
+
+// NOUVEAU : Enseignant - voir ses messages envoyés
+async function chargerMessagesEnvoyesFirebase(){
+  let p = getProfil();
+  if(!p) return;
+  try{
+    let snap = await db.collection("messages_directeur").where("code","==",p.code).where("fromWhats","==",p.whats).orderBy("date","desc").get();
+    let zone = document.getElementById('listeEnvoyes');
+    if(!zone) return;
+    if(snap.empty){ zone.innerHTML = '<p>Aucun message envoyé pour le moment.</p>'; return; }
+    let html = '';
+    snap.forEach(doc=>{
+      let m = doc.data();
+      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>À : Directeur — '+m.dateAffichee+'</b><br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small></div>';
+    });
+    zone.innerHTML = html;
+  }catch(e){ console.log("Envoyés:", e); }
 }
 const mois=["Octobre","Novembre","Décembre","Janvier","Février","Mars","Avril","Mai"];
 const L="LANGUE ET COMMUNICATION",M="MATHEMATIQUES SCIENCES ET TECHNOLOGIE",S="SCIENCES HUMAINES ET SOCIALES",E="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
