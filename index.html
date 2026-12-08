@@ -202,33 +202,40 @@ function entrerAppli(){
   }
   let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe, whats:whats};
   localStorage.setItem('profilEPrepa', JSON.stringify(data));
-// ===== CORRECTION FIREBASE - Ne plus écraser =====
-let idUnique = (code + "_" + data.nom).toUpperCase().replace(/ /g, "_");
-db.collection("utilisateurs").doc(idUnique).set({
-  profil: data.profil,
-  nom: data.nom,
-  ecole: data.ecole,
-  code: data.code,
-  classe: data.classe,
-  whats: data.whats,
-  idUnique: idUnique,
-  date: new Date().toISOString()
-}).then(() => { console.log("Profil sauvé sans écraser ✅ : " + idUnique); });
-// Enregistrer aussi en local en secours
+// ===== CORRECTION BURKINA - Clé = Code + Téléphone =====
+let telPropre = String(data.whats).replace(/[^0-9]/g, "").slice(-8);
+let idUnique = (code + "_" + telPropre).toUpperCase();
+db.collection("utilisateurs").doc(idUnique).get().then(doc => {
+  let ancien = doc.exists ? doc.data() : {};
+  let roles = ancien.roles || [];
+  if(!roles.includes(data.profil)) roles.push(data.profil);
+
+  db.collection("utilisateurs").doc(idUnique).set({
+    nom: data.nom,
+    ecole: data.ecole,
+    code: data.code,
+    whats: data.whats,
+    idUnique: idUnique,
+    roles: roles,
+    profil: roles.includes("directeur") ? "directeur" : data.profil,
+    classe: data.classe || ancien.classe || "",
+    classeDirecteur: data.profil === "enseignant" ? data.classe : (ancien.classeDirecteur || ""),
+    date: new Date().toISOString()
+  }).then(() => console.log("Sauvé sans écraser ✅ : " + idUnique + " Roles: " + roles));
+});
+// Secours local - clé = téléphone, pas nom
 let pers = getPersonnel(code);
-pers = pers.filter(x => !(x.nom === data.nom && x.profil === data.profil));
+pers = pers.filter(x => !(x.whats === data.whats));
 pers.push(data);
 savePersonnel(code, pers);
   document.getElementById('ecranAccueil').style.display='none';
   alert('Bienvenue ' + nom.toUpperCase() + ' !\n' + ecole + '\nCode Ecole : ' + code + '\nWhatsApp : ' + whats);
   demarrerApp();
 }
-
 // --- MENUS DIRECTEUR / ENSEIGNANT ---
 let vueDir = 'dashboard';
 let vueEns = 'dashboard';
 let classeVisitee = 'CP1';
-
 function waLink(num, msg){
   let n = (num||'').replace(/[^0-9]/g,'');
   return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg||'Bonjour');
