@@ -1133,5 +1133,60 @@ el.innerHTML=`<div class="recap-page"><h3>Récapitulatif - ${curCls} - au 31 dé
   console.log("Firebase connecté ✅ e-prepa-primaire");
 </script>
 <!-- ===== FIN FIREBASE ===== -->
+<script>
+// ===== SYNC FIREBASE - Mon personnel + Messages Directeur =====
+// 1. Enregistrer un enseignant dans Firebase (au lieu de localStorage)
+async function enregistrerEnseignantFirebase(nom, classe, ecole, codeEcole) {
+  try {
+    await db.collection("personnel").add({
+      nom: nom,
+      classe: classe,
+      ecole: ecole,
+      codeEcole: codeEcole,
+      date: new Date().toISOString()
+    });
+    console.log("Enseignant enregistré dans Firebase ✅");
+    return true;
+  } catch(e) {
+    console.log("Erreur Firebase:", e);
+    alert("Erreur de connexion. Vérifie ta connexion internet.");
+    return false;
+  }
+}
+
+// 2. Charger le personnel pour le Directeur
+async function chargerPersonnelFirebase() {
+  try {
+    const snap = await db.collection("personnel").orderBy("date", "desc").get();
+    const liste = [];
+    snap.forEach(doc => liste.push(doc.data()));
+    return liste;
+  } catch(e) {
+    console.log("Erreur chargement:", e);
+    return [];
+  }
+}
+
+// 3. Envoyer un message au Directeur via Firebase
+async function envoyerMessageDirecteurFirebase(nom, classe, message) {
+  try {
+    await db.collection("messages_directeur").add({
+      nom: nom,
+      classe: classe,
+      message: message,
+      date: new Date().toISOString(),
+      lu: false
+    });
+    console.log("Message envoyé au Directeur ✅");
+    return true;
+  } catch(e) {
+    console.log("Erreur message:", e);
+    return false;
+  }
+}
+
+// 4. Pour tester tout de suite : affiche le personnel dans la console
+chargerPersonnelFirebase().then(liste => console.log("Personnel Firebase:", liste));
+</script>
 </body>
 </html>
