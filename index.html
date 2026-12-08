@@ -417,6 +417,12 @@ function renderMenuEnseignant(){
     document.getElementById('content').innerHTML = '<h2>📩 Envoyer au Directeur</h2><label>Ton message</label><textarea id="msgDir" placeholder="Ex : Voici ma préparation de la semaine..." style="width:100%;min-height:90px"></textarea><br><label>Nom du fichier (optionnel)</label><input id="fichDir" placeholder="Ex : Cahier-CP1-semaine-12.pdf" style="width:100%;padding:10px"><br><br><button class="btn" onclick="envoyerAuDirecteur()">📩 Envoyer</button>';
     return;
   }
+  if(vueEns==='envoyes'){
+  document.getElementById('rubriques').innerHTML = '';
+  document.getElementById('content').innerHTML = '<h2>📤 Messages envoyés</h2><p>Ce que tu as envoyé à ton Directeur.</p><div id="listeEnvoyes"><p>Chargement...</p></div>';
+  setTimeout(()=>chargerMessagesEnvoyesFirebase(), 100);
+  return;
+}
   if(vueEns==='code'){
     document.getElementById('rubriques').innerHTML = '';
     document.getElementById('content').innerHTML = '<h2>🔑 Mon Code École</h2><div style="background:#fff3cd;padding:18px;border-radius:12px;text-align:center"><div style="font-size:26px;font-weight:900">'+p.code+'</div><p>'+p.ecole+' — Classe '+p.classe+'</p><button class="btn" onclick="navigator.clipboard.writeText(\''+p.code+'\');alert(\'Code copié\')">📋 Copier</button></div>';
