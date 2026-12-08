@@ -286,8 +286,8 @@ function renderMenuEnseignant(){
   let whatsDir = getWhatsDirecteur();
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueEns==='dashboard'?'active':'')+'" onclick="vueEns=\'dashboard\';renderMenuEnseignant()">🏠 Mon tableau de bord</button>'
-    + '<button class="btn '+(vueEns==='classe'?'active':'')+'" onclick="vueEns=\'classe\';curCls=p.classe;renderMenuEnseignant()">📚 Ma classe</button>'
-    + '<button class="btn '+(vueEns==='eleves'?'active':'')+'" onclick="vueEns=\'eleves\';curCls=p.classe;curRub=\'liste\';renderMenuEnseignant()">👨‍🎓 Mes élèves</button>'
+    + '<button class="btn '+(vueEns==='classe'?'active':'')+'" onclick="vueEns=\'classe\';curCls=getProfil().classe;renderMenuEnseignant()">📚 Ma classe</button>'
+    + '<button class="btn '+(vueEns==='eleves'?'active':'')+'" onclick="vueEns=\'eleves\';curCls=getProfil().classe;curRub=\'liste\';renderMenuEnseignant()">👨‍🎓 Mes élèves</button>'
     + '<button class="btn '+(vueEns==='docs'?'active':'')+'" onclick="vueEns=\'docs\';renderMenuEnseignant()">📄 Mes documents</button>'
     + '<button class="btn '+(vueEns==='envoyer'?'active':'')+'" onclick="vueEns=\'envoyer\';renderMenuEnseignant()">📩 Envoyer au Directeur</button>'
     + '<button class="btn '+(vueEns==='code'?'active':'')+'" onclick="vueEns=\'code\';renderMenuEnseignant()">🔑 Mon Code École</button>'
