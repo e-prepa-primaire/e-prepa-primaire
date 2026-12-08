@@ -202,11 +202,23 @@ function entrerAppli(){
   }
   let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe, whats:whats};
   localStorage.setItem('profilEPrepa', JSON.stringify(data));
-  // Enregistrer dans le personnel de l'école
-  let pers = getPersonnel(code);
-  pers = pers.filter(x=>!(x.nom===data.nom && x.profil===data.profil));
-  pers.push(data);
-  savePersonnel(code, pers);
+// ===== CORRECTION FIREBASE - Ne plus écraser =====
+let idUnique = (code + "_" + data.nom).toUpperCase().replace(/ /g, "_");
+db.collection("utilisateurs").doc(idUnique).set({
+  profil: data.profil,
+  nom: data.nom,
+  ecole: data.ecole,
+  code: data.code,
+  classe: data.classe,
+  whats: data.whats,
+  idUnique: idUnique,
+  date: new Date().toISOString()
+}).then(() => { console.log("Profil sauvé sans écraser ✅ : " + idUnique); });
+// Enregistrer aussi en local en secours
+let pers = getPersonnel(code);
+pers = pers.filter(x => !(x.nom === data.nom && x.profil === data.profil));
+pers.push(data);
+savePersonnel(code, pers);
   document.getElementById('ecranAccueil').style.display='none';
   alert('Bienvenue ' + nom.toUpperCase() + ' !\n' + ecole + '\nCode Ecole : ' + code + '\nWhatsApp : ' + whats);
   demarrerApp();
