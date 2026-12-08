@@ -348,10 +348,13 @@ function renderMenuDirecteur(){
     return;
   }
   if(vueDir==='personnel'){
-    h = '<h2>👨‍🏫 Mon personnel</h2><p>Total enseignants entrés : <b>'+c.total+'</b></p>';
-    if(!c.pers.length) h += '<p>Aucun enseignant entré pour le moment avec le code <b>'+p.code+'</b>.</p>';
-    else h += '<table><tr><th>Nom</th><th>Classe</th><th>WhatsApp</th><th>Action</th></tr>' + c.pers.map(e=>'<tr><td style="text-align:left">'+e.nom+'</td><td>'+(e.classe||'-')+'</td><td>'+(e.whats||'-')+'</td><td><a href="'+waLink(e.whats,'Bonjour '+e.nom+', c\'est votre directeur '+p.nom)+'" target="_blank">📲 Contacter</a></td></tr>').join('') + '</table>';
-  }
+  h = '<h2>👨‍🏫 Mon personnel</h2><p>Total enseignants entrés : <b id="totalPersonnel">'+c.total+'</b></p><div id="listePersonnel">';
+  if(!c.pers.length) h += '<p>Chargement depuis Firebase...</p>';
+  else h += '<table><tr><th>Nom</th><th>Classe</th><th>WhatsApp</th><th>Action</th></tr>' + c.pers.map(e=>'<tr><td style="text-align:left">'+e.nom+'</td><td>'+(e.classe||'-')+'</td><td>'+(e.whats||'-')+'</td><td><a href="'+waLink(e.whats,'Bonjour '+e.nom+', c\'est votre directeur '+p.nom)+'" target="_blank">📲 Contacter</a></td></tr>').join('') + '</table>';
+  h += '</div>';
+  // On va chercher le vrai personnel dans Firebase après l'affichage
+  setTimeout(()=>chargerPersonnelFirebase(), 100);
+}
   if(vueDir==='code'){
     h = '<h2>🔑 Mon Code École</h2><div style="background:#fff3cd;padding:18px;border-radius:12px;text-align:center"><div style="font-size:26px;font-weight:900">'+p.code+'</div><p>École : '+p.ecole+'</p>'
       + '<button class="btn" onclick="navigator.clipboard.writeText(\''+p.code+'\');alert(\'Code copié : '+p.code+'\')">📋 Copier le code</button> '
