@@ -337,7 +337,7 @@ function renderMenuDirecteur(){
   let h = '';
   if(vueDir==='dashboard'){
     h = '<h2>🏠 Tableau de bord Directeur</h2>'
-      + '<div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Code École : <b>'+p.code+'</b><br>WhatsApp : <b>'+p.whats+'</b> — <a href="'+waLink(p.whats,'Bonjour')+'" target="_blank">📲 Tester mon WhatsApp</a><br><br>Nombre de classes : 6 (CP1 à CM2)<br>Nombre d\'enseignants entrés : <b>'+c.total+'</b></div>'
+      + '<div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Code École : <b>'+p.code+'</b><br>WhatsApp : <b>'+p.whats+'</b> — <a href="'+waLink(p.whats,'Bonjour')+'" target="_blank">📲 Tester mon WhatsApp</a><br><br>Nombre de classes : 6 (CP1 à CM2)<br>Nombre d\'enseignants entrés : <b id="totalPersonnel">'+c.total+'</b></div>'
       + '<p style="color:#666">Astuce : donne ton Code École à tes enseignants. Ils apparaîtront dans Mon personnel.</p>';
   }
   if(vueDir==='visiter'){
