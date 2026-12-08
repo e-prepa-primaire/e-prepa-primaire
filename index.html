@@ -389,6 +389,7 @@ function renderMenuEnseignant(){
     + '<button class="btn '+(vueEns==='eleves'?'active':'')+'" onclick="vueEns=\'eleves\';curCls=getProfil().classe;curRub=\'liste\';renderMenuEnseignant()">👨‍🎓 Mes élèves</button>'
     + '<button class="btn '+(vueEns==='docs'?'active':'')+'" onclick="vueEns=\'docs\';renderMenuEnseignant()">📄 Mes documents</button>'
     + '<button class="btn '+(vueEns==='envoyer'?'active':'')+'" onclick="vueEns=\'envoyer\';renderMenuEnseignant()">📩 Envoyer au Directeur</button>'
+    + '<button class="btn '+(vueEns==='envoyes'?'active':'')+'" onclick="vueEns=\'envoyes\';renderMenuEnseignant()">📤 Envoyés</button>'
     + '<button class="btn '+(vueEns==='code'?'active':'')+'" onclick="vueEns=\'code\';renderMenuEnseignant()">🔑 Mon Code École</button>'
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
