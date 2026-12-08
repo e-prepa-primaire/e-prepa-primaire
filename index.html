@@ -299,14 +299,11 @@ function renderMenuEnseignant(){
     return;
   }
   if(vueEns==='classe'){
-    document.getElementById('rubriques').innerHTML = '';
-    // Affiche les boutons de classe + rubriques classiques, mais verrouillé sur SA classe
-    curCls = p.classe; renderClasses(); renderRubs(); renderContent();
+    curCls = p.classe; curRub = 'repartition'; renderRubs(); renderContent();
     return;
   }
   if(vueEns==='eleves'){
-    document.getElementById('rubriques').innerHTML = '';
-    curCls = p.classe; curRub = 'liste'; renderContent();
+    curCls = p.classe; curRub = 'liste'; renderRubs(); renderContent();
     return;
   }
   if(vueEns==='docs'){
