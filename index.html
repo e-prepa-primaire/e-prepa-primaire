@@ -339,6 +339,7 @@ function renderMenuDirecteur(){
     + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
     + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
     + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
+    + '<button class="btn" onclick="seDeconnecter()" style="background:#ff4444;color:white">🚪 Déconnexion</button>'
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
   document.getElementById('rubriques').innerHTML = '';
