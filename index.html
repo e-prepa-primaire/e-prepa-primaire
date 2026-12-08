@@ -164,11 +164,41 @@ function savePersonnel(code, liste){
   localStorage.setItem('eprepa_personnel_'+code, JSON.stringify(liste));
 }
 function getWhatsDirecteur(){
+  // 1. Si je suis Directeur, c'est mon propre numéro
   let p = getProfil();
   if(p && p.profil==='directeur') return p.whats || '';
+  // 2. Sinon on regarde le cache (si on l'a déjà chargé depuis Firebase)
+  let cache = localStorage.getItem('whatsDirecteur_'+(p?p.code:''));
+  if(cache) return cache;
+  // 3. Sinon secours local
   let pers = getPersonnel(p ? p.code : '');
   let d = pers.find(x=>x.profil==='directeur');
   return d ? d.whats : '';
+}
+
+// NOUVEAU : Va chercher le vrai WhatsApp du Directeur dans Firebase
+async function chargerWhatsDirecteurFirebase(){
+  let p = getProfil();
+  if(!p || p.profil==='directeur' || !p.code) return;
+  try{
+    // On cherche dans "utilisateurs" : même code, rôle directeur
+    let snap = await db.collection("utilisateurs").where("code","==",p.code).get();
+    let whatsDir = '';
+    snap.forEach(doc=>{
+      let d = doc.data();
+      let roles = d.roles || [d.profil];
+      if(roles.includes("directeur") || d.profil==="directeur"){
+        whatsDir = d.whats;
+      }
+    });
+    if(whatsDir){
+      // On le garde en cache pour la prochaine fois, même sans internet
+      localStorage.setItem('whatsDirecteur_'+p.code, whatsDir);
+      // On met à jour l'affichage tout de suite, sans recharger
+      let el = document.getElementById('whatsDirAffiche');
+      if(el) el.innerHTML = '<b>'+whatsDir+'</b> <a href="https://wa.me/'+whatsDir.replace(/[^0-9]/g,'')+'" target="_blank">📲 Contacter le Directeur</a>';
+    }
+  }catch(e){ console.log("Pas de WhatsApp Directeur:", e); }
 }
 function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
