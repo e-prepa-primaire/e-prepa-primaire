@@ -251,6 +251,7 @@ dateIntegration = document.getElementById('dateIntegrationEns').value;
 if(matricule && !/^\d{5,6}[A-Z]$/.test(matricule)){ alert('Matricule invalide. Ex : 54 915 Y ou 263 537 E'); return; }
 if(matricule.length === 6){ matricule = matricule.slice(0,2)+' '+matricule.slice(2,5)+' '+matricule.slice(5); }
 if(matricule.length === 7){ matricule = matricule.slice(0,3)+' '+matricule.slice(3,6)+' '+matricule.slice(6); } 
+}
 let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
     localStorage.setItem('profilEPrepa', JSON.stringify(data));
 // ===== CORRECTION BURKINA - Clé = Code + Téléphone =====
