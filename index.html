@@ -120,6 +120,30 @@ p{font-size:7px!important;margin:1px 0}
       <input id="codeEcoleDir" placeholder="Ex : ECOLE-ZAMBO-2026" style="text-transform:uppercase">
       <label>Numéro WhatsApp (obligatoire)</label>
       <input id="whatsDir" placeholder="Ex : +226 70 00 00 00" inputmode="tel"><div class="petit">Modèle : ECOLE - NOM ABRÉGÉ (3 à 6 lettres) - 4 chiffres.<br>Ex: Karpala → KARPAL</div>
+   <label>Nº matricule</label>
+<input id="matriculeDir" placeholder="Ex : 54 915 Y">
+<label>Date de naissance</label>
+<input id="dateNaissanceDir" type="date">
+<label>Sexe</label>
+<select id="sexeDir">
+<option value="">-- Choisir --</option>
+<option value="Homme">Homme</option>
+<option value="Femme">Femme</option>
+</select>
+<label>Date de prise de service à l'école</label>
+<input id="datePriseServiceDir" type="date">
+<label>Date d'intégration</label>
+<input id="dateIntegrationDir" type="date">
+<label>Es-tu titulaire d'une classe ?</label>
+<select id="titulaireDir" onchange="document.getElementById('classeDir').style.display=this.value==='oui'?'block':'none'">
+<option value="non">Non, je suis seulement Directeur</option>
+<option value="oui">Oui, je suis aussi titulaire</option>
+</select>
+<select id="classeDir" style="display:none">
+<option value="">-- Choisir ta classe --</option>
+<option>CP1</option><option>CP2</option><option>CE1</option>
+<option>CE2</option><option>CM1</option><option>CM2</option>
+</select> 
     </div>
     <button class="btnVert" onclick="entrerAppli()">Entrer dans l'appli</button>
     <button class="btnGris" onclick="document.getElementById('ecranAccueil').style.display='none'">Continuer sans profil (ancien mode)</button>
