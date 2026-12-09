@@ -213,7 +213,6 @@ function getWhatsDirecteur(){
   let d = pers.find(x=>x.profil==='directeur');
   return d ? d.whats : '';
 }
-
 // NOUVEAU : Va chercher le vrai WhatsApp du Directeur dans Firebase
 async function chargerWhatsDirecteurFirebase(){
   let p = getProfil();
@@ -253,6 +252,16 @@ function entrerAppli(){
     let v = validerCode(code, ecole);
     if(!v.ok){ alert(v.msg); return; }
     code = v.code;
+    matricule = document.getElementById('matriculeDir').value.trim().toUpperCase().replace(/\s+/g,'');
+dateNaissance = document.getElementById('dateNaissanceDir').value;
+sexe = document.getElementById('sexeDir').value;
+datePriseService = document.getElementById('datePriseServiceDir').value;
+dateIntegration = document.getElementById('dateIntegrationDir').value;
+if(matricule && !/^\d{5,6}[A-Z]$/.test(matricule)){ alert('Matricule invalide. Ex : 54 915 Y ou 263 537 E'); return; }
+if(matricule.length === 6){ matricule = matricule.slice(0,2)+' '+matricule.slice(2,5)+' '+matricule.slice(5); }
+if(matricule.length === 7){ matricule = matricule.slice(0,3)+' '+matricule.slice(3,6)+' '+matricule.slice(6); }
+classe = document.getElementById('titulaireDir').value==='oui' ? document.getElementById('classeDir').value : '';
+if(document.getElementById('titulaireDir').value==='oui' && !classe){ alert('Choisis ta classe de titulaire'); return; }
   } else {
     nom = document.getElementById('nomUserEns').value.trim();
     ecole = normaliserEcole(document.getElementById('nomEcoleEns').value);
@@ -355,11 +364,9 @@ liste = liste.filter(d=>{
     // Tri par classe CP1 -> CM2
     let ordre = {CP1:1,CP2:2,CE1:3,CE2:4,CM1:5,CM2:6};
     liste.sort((a,b)=>(ordre[a.classe]||99)-(ordre[b.classe]||99));
-
     // 1. Mettre à jour le compteur sur le tableau de bord
     let elTotal = document.getElementById('totalPersonnel');
     if(elTotal) elTotal.textContent = liste.length;
-
     // 2. Mettre à jour la liste dans Mon personnel
     let zone = document.getElementById('listePersonnel');
     if(zone){
