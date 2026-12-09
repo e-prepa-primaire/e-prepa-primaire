@@ -335,6 +335,7 @@ function compterPersonnel(code){
   return {total: pers.length, pers: pers};
 }
 // NOUVEAU : Charger le personnel depuis Firebase, pas depuis le téléphone
+function fmtDate(d){ if(!d) return '-'; let p = String(d).split('-'); if(p.length===3) return p[2]+'/'+p[1]+'/'+p[0]; return d; }
 async function chargerPersonnelEcole(){
   let p = getProfil();
   if(!p || p.profil!=='directeur') return;
