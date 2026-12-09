@@ -350,7 +350,7 @@ async function chargerPersonnelEcole(){
         liste.push(d);
       } else if(roles.includes("directeur") && d.classeDirecteur){
         // Directeur titulaire : on l'affiche avec sa classe de titulaire
-        liste.push({nom: d.nom, whats: d.whats, classe: d.classeDirecteur + " (Directeur titulaire)", profil: "directeur"});
+      liste.push({nom: d.nom, whats: d.whats, classe: d.classeDirecteur + " (Directeur titulaire)", profil: "directeur", matricule: d.matricule || "", sexe: d.sexe || "", datePriseService: d.datePriseService || "", dateIntegration: d.dateIntegration || ""}); 
       }
     });
     // On enlève les doublons : même nom + même WhatsApp + même classe = 1 seule personne
