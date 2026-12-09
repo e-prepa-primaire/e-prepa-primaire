@@ -1405,6 +1405,16 @@ async function envoyerMessageDirecteurFirebase(nom, classe, message) {
 
 // 4. Pour tester tout de suite : affiche le personnel dans la console
 chargerPersonnelFirebase().then(liste => console.log("Personnel Firebase:", liste));
+function harmoniserDates(){
+  document.querySelectorAll('td').forEach(td=>{
+    let t = td.textContent.trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(t)){
+      let p = t.split('-');
+      td.textContent = p[2]+'/'+p[1]+'/'+p[0];
+    }
+  });
+}
+setInterval(harmoniserDates, 500);
 </script>
 </body>
 </html>
