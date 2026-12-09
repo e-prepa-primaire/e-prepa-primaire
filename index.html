@@ -251,6 +251,7 @@ dateIntegration = document.getElementById('dateIntegrationEns').value;
 if(matricule && !/^\d{5,6}[A-Z]$/.test(matricule)){ alert('Matricule invalide. Ex : 54 915 Y ou 263 537 E'); return; }
 if(matricule.length === 6){ matricule = matricule.slice(0,2)+' '+matricule.slice(2,5)+' '+matricule.slice(5); }
 if(matricule.length === 7){ matricule = matricule.slice(0,3)+' '+matricule.slice(3,6)+' '+matricule.slice(6); } 
+, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration
   }
   let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe, whats:whats};
   localStorage.setItem('profilEPrepa', JSON.stringify(data));
@@ -271,6 +272,11 @@ db.collection("utilisateurs").doc(idUnique).get().then(doc => {
     roles: roles,
     profil: roles.includes("directeur") ? "directeur" : data.profil,
     classe: data.classe || ancien.classe || "",
+    matricule: data.matricule || ancien.matricule || "",
+dateNaissance: data.dateNaissance || ancien.dateNaissance || "",
+sexe: data.sexe || ancien.sexe || "",
+datePriseService: data.datePriseService || ancien.datePriseService || "",
+dateIntegration: data.dateIntegration || ancien.dateIntegration || "",
     classeDirecteur: data.profil === "enseignant" ? data.classe : (ancien.classeDirecteur || ""),
     date: new Date().toISOString()
   }).then(() => console.log("Sauvé sans écraser ✅ : " + idUnique + " Roles: " + roles));
