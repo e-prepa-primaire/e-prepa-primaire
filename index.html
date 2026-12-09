@@ -308,7 +308,7 @@ dateNaissance: data.dateNaissance || ancien.dateNaissance || "",
 sexe: data.sexe || ancien.sexe || "",
 datePriseService: data.datePriseService || ancien.datePriseService || "",
 dateIntegration: data.dateIntegration || ancien.dateIntegration || "",
-    classeDirecteur: data.profil === "enseignant" ? data.classe : (ancien.classeDirecteur || ""),
+classeDirecteur: data.profil === "enseignant" ? data.classe : (data.classe || ancien.classeDirecteur || ""),  
     date: new Date().toISOString()
   }).then(() => console.log("Sauvé sans écraser ✅ : " + idUnique + " Roles: " + roles));
 });
