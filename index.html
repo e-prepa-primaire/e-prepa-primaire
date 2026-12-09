@@ -216,7 +216,7 @@ async function chargerWhatsDirecteurFirebase(){
 }
 function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
-  let nom, ecole, code, classe='', whats='';
+  let nom, ecole, code, classe='', whats='', matricule='', dateNaissance='', sexe='', datePriseService='', dateIntegration='';
   if(profilActuel==='directeur'){
     nom = document.getElementById('nomUserDir').value.trim();
     ecole = normaliserEcole(document.getElementById('nomEcoleDir').value);
@@ -243,6 +243,14 @@ function entrerAppli(){
     let v = validerCode(code, ecole);
     if(!v.ok){ alert(v.msg); return; }
     code = v.code;
+   matricule = document.getElementById('matriculeEns').value.trim().toUpperCase().replace(/\s+/g,'');
+dateNaissance = document.getElementById('dateNaissanceEns').value;
+sexe = document.getElementById('sexeEns').value;
+datePriseService = document.getElementById('datePriseServiceEns').value;
+dateIntegration = document.getElementById('dateIntegrationEns').value;
+if(matricule && !/^\d{5,6}[A-Z]$/.test(matricule)){ alert('Matricule invalide. Ex : 54 915 Y ou 263 537 E'); return; }
+if(matricule.length === 6){ matricule = matricule.slice(0,2)+' '+matricule.slice(2,5)+' '+matricule.slice(5); }
+if(matricule.length === 7){ matricule = matricule.slice(0,3)+' '+matricule.slice(3,6)+' '+matricule.slice(6); } 
   }
   let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole:ecole, code:code, classe:classe, whats:whats};
   localStorage.setItem('profilEPrepa', JSON.stringify(data));
