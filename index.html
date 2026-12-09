@@ -416,8 +416,8 @@ function renderMenuDirecteur(){
   if(vueDir==='personnel'){
   h = '<h2>👨‍🏫 Mon personnel</h2><p>Total enseignants entrés : <b id="totalPersonnel">'+c.total+'</b></p><div id="listePersonnel">';
   if(!c.pers.length) h += '<p>Chargement depuis Firebase...</p>';
-  else h += '<table><tr><th>Nom</th><th>Classe</th><th>WhatsApp</th><th>Action</th></tr>' + c.pers.map(e=>'<tr><td style="text-align:left">'+e.nom+'</td><td>'+(e.classe||'-')+'</td><td>'+(e.whats||'-')+'</td><td><a href="'+waLink(e.whats,'Bonjour '+e.nom+', c\'est votre directeur '+p.nom)+'" target="_blank">📲 Contacter</a></td></tr>').join('') + '</table>';
-  h += '</div>';
+  else h += '<div style="overflow-x:auto"><table><tr><th>Matricule</th><th>Nom et prénom(s)</th><th>Sexe</th><th>Classe</th><th>Prise de service</th><th>Intégration</th><th>WhatsApp</th><th>Action</th></tr>' + c.pers.map(e=>'<tr><td>'+(e.matricule||'-')+'</td><td style="text-align:left">'+e.nom+'</td><td>'+(e.sexe||'-')+'</td><td>'+(e.classe||'-')+'</td><td>'+(e.datePriseService||'-')+'</td><td>'+(e.dateIntegration||'-')+'</td><td>'+(e.whats||'-')+'</td><td><a href="'+waLink(e.whats,'Bonjour '+e.nom+', c\'est votre directeur '+p.nom)+'" target="_blank">📲 Contacter</a></td></tr>').join('') + '</table></div>';
+    h += '</div>';
   // On va chercher le vrai personnel dans Firebase après l'affichage
   setTimeout(()=>chargerPersonnelEcole(), 100);
   }
