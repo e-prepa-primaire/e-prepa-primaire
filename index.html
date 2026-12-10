@@ -1415,6 +1415,44 @@ function harmoniserDates(){
   });
 }
 setInterval(harmoniserDates, 500);
+function surveillerDates(){
+  let couples = [
+    ['datePriseServiceEns','dateIntegrationEns','msgDatesEns'],
+    ['datePriseServiceDir','dateIntegrationDir','msgDatesDir']
+  ];
+  let erreur = false;
+  couples.forEach(c=>{
+    let priseEl = document.getElementById(c[0]);
+    let integEl = document.getElementById(c[1]);
+    if(!priseEl || !integEl) return;
+    let msg = document.getElementById(c[2]);
+    if(!msg){
+      msg = document.createElement('p');
+      msg.id = c[2];
+      msg.style.color = 'red';
+      msg.style.fontWeight = 'bold';
+      integEl.after(msg);
+    }
+    if(priseEl.value && integEl.value && integEl.value > priseEl.value){
+      msg.textContent = "⚠️ Attention : l'intégration ne peut pas être après la prise de service. Corrige avant de valider.";
+      integEl.style.border = "2px solid red";
+      erreur = true;
+    } else {
+      msg.textContent = "";
+      integEl.style.border = "";
+    }
+  });
+
+  // Bloque tous les boutons Valider / Enregistrer / Ajouter tant que c'est faux
+  document.querySelectorAll('button').forEach(b=>{
+    let t = b.textContent.toLowerCase();
+    if(t.includes('valider') || t.includes('enregistrer') || t.includes('ajouter') || t.includes('entrer dans')){
+      b.disabled = erreur;
+      b.style.opacity = erreur ? "0.5" : "1";
+    }
+  });
+}
+setInterval(surveillerDates, 500);
 </script>
 </body>
 </html>
