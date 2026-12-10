@@ -1415,35 +1415,93 @@ function harmoniserDates(){
   });
 }
 setInterval(harmoniserDates, 500);
+function calculerAge(naissance, reference){
+  let n = new Date(naissance);
+  let r = new Date(reference);
+  let age = r.getFullYear() - n.getFullYear();
+  let m = r.getMonth() - n.getMonth();
+  if(m < 0 || (m === 0 && r.getDate() < n.getDate())) age--;
+  return age;
+}
+
 function surveillerDates(){
-  let couples = [
-    ['datePriseServiceEns','dateIntegrationEns','msgDatesEns'],
-    ['datePriseServiceDir','dateIntegrationDir','msgDatesDir']
+  let profils = [
+    ['dateNaissanceEns','datePriseServiceEns','dateIntegrationEns','msgDatesEns'],
+    ['dateNaissanceDir','datePriseServiceDir','dateIntegrationDir','msgDatesDir']
   ];
   let erreur = false;
-  couples.forEach(c=>{
-    let priseEl = document.getElementById(c[0]);
-    let integEl = document.getElementById(c[1]);
-    if(!priseEl || !integEl) return;
-    let msg = document.getElementById(c[2]);
+
+  profils.forEach(p=>{
+    let naissEl = document.getElementById(p[0]);
+    let priseEl = document.getElementById(p[1]);
+    let integEl = document.getElementById(p[2]);
+    if(!priseEl || !integEl || !naissEl) return;
+
+    let msg = document.getElementById(p[3]);
     if(!msg){
       msg = document.createElement('p');
-      msg.id = c[2];
+      msg.id = p[3];
       msg.style.color = 'red';
       msg.style.fontWeight = 'bold';
       integEl.after(msg);
     }
-    if(priseEl.value && integEl.value && integEl.value > priseEl.value){
-      msg.textContent = "⚠️ Attention : l'intégration ne peut pas être après la prise de service. Corrige avant de valider.";
-      integEl.style.border = "2px solid red";
-      erreur = true;
-    } else {
-      msg.textContent = "";
-      integEl.style.border = "";
+
+    let message = "";
+    // On remet les bordures normales
+    naissEl.style.border = "";
+    integEl.style.border = "";
+
+    if(naissEl.value && integEl.value && priseEl.value){
+
+      // Règle 1 : Naissance après intégration
+      if(naissEl.value > integEl.value){
+        message = "⚠️ Impossible : date de naissance après la date d'intégration.";
+        naissEl.style.border = "2px solid red";
+        erreur = true;
+      }
+      // Règle 1 bis : Naissance après prise de service
+      else if(naissEl.value > priseEl.value){
+        message = "⚠️ Impossible : date de naissance après la prise de service.";
+        naissEl.style.border = "2px solid red";
+        erreur = true;
+      }
+      // Règle 2 et 3 : Intégration après prise
+      else if(integEl.value > priseEl.value){
+        message = "⚠️ Attention : l'intégration ne peut pas être après la prise de service.";
+        integEl.style.border = "2px solid red";
+        erreur = true;
+      }
+      else {
+        let ageInteg = calculerAge(naissEl.value, integEl.value);
+        let ageAujourdhui = calculerAge(naissEl.value, new Date().toISOString().split('T')[0]);
+
+        // Règle 2 : Moins de 18 ans à l'intégration
+        if(ageInteg < 18){
+          message = "⛔ ACCÈS REFUSÉ : seulement "+ageInteg+" ans à l'intégration. Il faut avoir au moins 18 ans pour entrer dans la Fonction Publique.";
+          naissEl.style.border = "2px solid red";
+          integEl.style.border = "2px solid red";
+          erreur = true;
+        }
+        // Règle 3 : Plus de 60 ans à l'intégration
+        else if(ageInteg > 60){
+          message = "⛔ ACCÈS REFUSÉ : "+ageInteg+" ans à l'intégration. À plus de 60 ans, c'est la retraite.";
+          naissEl.style.border = "2px solid red";
+          integEl.style.border = "2px solid red";
+          erreur = true;
+        }
+        // Règle 3 bis : Plus de 60 ans aujourd'hui
+        else if(ageAujourdhui > 60){
+          message = "⛔ ACCÈS REFUSÉ : "+ageAujourdhui+" ans aujourd'hui. À plus de 60 ans, c'est la retraite.";
+          naissEl.style.border = "2px solid red";
+          erreur = true;
+        }
+      }
     }
+
+    msg.textContent = message;
   });
 
-  // Bloque tous les boutons Valider / Enregistrer / Ajouter tant que c'est faux
+  // Bloque les boutons tant qu'il y a une erreur
   document.querySelectorAll('button').forEach(b=>{
     let t = b.textContent.toLowerCase();
     if(t.includes('valider') || t.includes('enregistrer') || t.includes('ajouter') || t.includes('entrer dans')){
