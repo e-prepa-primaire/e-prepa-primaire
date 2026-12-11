@@ -293,7 +293,7 @@ async function verifierBlocages(profil, code, matricule, dateNaissance, classe, 
   }
   return true;
 }
-function entrerAppli(){
+async function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
   let nom, ecole, code, classe='', whats='', matricule='', dateNaissance='', sexe='', datePriseService='', dateIntegration='';
   if(profilActuel==='directeur'){
@@ -341,7 +341,21 @@ if(matricule && !/^\d{5,6}[A-Z]$/.test(matricule)){ alert('Matricule invalide. E
 if(matricule.length === 6){ matricule = matricule.slice(0,2)+' '+matricule.slice(2,5)+' '+matricule.slice(5); }
 if(matricule.length === 7){ matricule = matricule.slice(0,3)+' '+matricule.slice(3,6)+' '+matricule.slice(6); } 
 }
-let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
+// On récupère le statut
+let statut = "";
+if(profilActuel === "directeur"){
+  statut = document.getElementById('statutDir') ? document.getElementById('statutDir').value : "";
+  if(document.getElementById('titulaireDir').value === 'oui' && !statut){ alert('Choisis ton statut : Titulaire 1, Titulaire 2, Suppléant 1 ou 2'); return; }
+} else {
+  statut = document.getElementById('statutEns') ? document.getElementById('statutEns').value : "";
+  if(!statut){ alert('Choisis ton statut : Titulaire 1, Titulaire 2, Suppléant 1 ou 2'); return; }
+}
+// Vérification blocages avant de sauver
+let telPropreCheck = String(whats).replace(/[^0-9]/g, "").slice(-8);
+let idUniqueCheck = (code + "_" + telPropreCheck).toUpperCase();
+let okBloc = await verifierBlocages(profilActuel, code, matricule, dateNaissance, classe, statut, idUniqueCheck);
+if(!okBloc) return;
+let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, statut:statut, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
     localStorage.setItem('profilEPrepa', JSON.stringify(data));
 // ===== CORRECTION BURKINA - Clé = Code + Téléphone =====
 let telPropre = String(data.whats).replace(/[^0-9]/g, "").slice(-8);
@@ -365,6 +379,7 @@ sexe: data.sexe || ancien.sexe || "",
 datePriseService: data.datePriseService || ancien.datePriseService || "",
 dateIntegration: data.dateIntegration || ancien.dateIntegration || "",
 classeDirecteur: data.profil === "enseignant" ? data.classe : (data.classe || ancien.classeDirecteur || ""),  
+statut: data.statut || ancien.statut || "",
     date: new Date().toISOString()
   }).then(() => console.log("Sauvé sans écraser ✅ : " + idUnique + " Roles: " + roles));
 });
