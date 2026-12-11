@@ -253,11 +253,13 @@ async function chargerWhatsDirecteurFirebase(){
     }
   }catch(e){ console.log("Pas de WhatsApp Directeur:", e); }
 }
-// ===== BLOCAGES OBLIGATOIRES - 1 école / 1 matricule / 1 poste =====
+// ===== BLOCAGES V2 - Gère les anciens comptes sans statut =====
 async function verifierBlocages(profil, code, matricule, dateNaissance, classe, statut, idUnique){
   let snap = await db.collection("utilisateurs").where("code","==",code).get();
   let liste = [];
   snap.forEach(doc=>{ let d = doc.data(); d._id = doc.id; liste.push(d); });
+
+  let matPropre = (matricule||"").replace(/\s+/g,'').toUpperCase();
 
   // 1. 1 école = 1 directeur
   if(profil === "directeur"){
@@ -268,23 +270,30 @@ async function verifierBlocages(profil, code, matricule, dateNaissance, classe, 
     }
   }
 
-  // 2. 1 matricule = 1 personne
-  if(matricule){
-    let doublonMat = liste.find(d => (d.matricule||"").replace(/\s+/g,'') === matricule.replace(/\s+/g,'') && d._id !== idUnique);
+  // 2. 1 matricule = 1 personne - on check matricule + matriculeDir + matriculeEns
+  if(matPropre){
+    let doublonMat = liste.find(d => {
+      if(d._id === idUnique) return false;
+      let m1 = (d.matricule||"").replace(/\s+/g,'').toUpperCase();
+      let m2 = (d.matriculeDir||"").replace(/\s+/g,'').toUpperCase();
+      let m3 = (d.matriculeEns||"").replace(/\s+/g,'').toUpperCase();
+      return m1 === matPropre || m2 === matPropre || m3 === matPropre;
+    });
     if(doublonMat){
-      alert("⛔ BLOCAGE : Matricule " + matricule + " déjà utilisé par " + doublonMat.nom + " (" + doublonMat.classe + " / " + (doublonMat.statut||"") + ")");
+      alert("⛔ BLOCAGE : Matricule " + matricule + " déjà utilisé par " + doublonMat.nom);
       return false;
     }
   }
 
-  // 3. 1 école = 1 classe = 1 poste (Titulaire 1, Titulaire 2, Suppléant 1, Suppléant 2)
-  // Le directeur titulaire compte comme un enseignant pour sa classe
+  // 3. 1 école = 1 classe = 1 poste
   if(classe && statut){
     let doublonPoste = liste.find(d => {
       if(d._id === idUnique) return false;
-      let saClasse = d.classe || d.classeDirecteur || "";
-      // Le directeur est stocké en classeDirecteur, l'enseignant en classe
-      return saClasse === classe && (d.statut||"") === statut;
+      // On récupère la classe partout où elle peut être : classe, classeDir, classeEns, classeDirecteur
+      let saClasse = d.classe || d.classeDirecteur || d.classeDir || d.classeEns || "";
+      // Si ancien compte sans statut, on considère qu'il est Titulaire 1 par défaut
+      let sonStatut = d.statut || d.statutDir || d.statutEns || "Titulaire 1";
+      return saClasse === classe && sonStatut === statut;
     });
     if(doublonPoste){
       alert("⛔ BLOCAGE : " + statut + " de " + classe + " déjà pris dans cette école par " + doublonPoste.nom);
