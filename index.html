@@ -253,6 +253,46 @@ async function chargerWhatsDirecteurFirebase(){
     }
   }catch(e){ console.log("Pas de WhatsApp Directeur:", e); }
 }
+// ===== BLOCAGES OBLIGATOIRES - 1 école / 1 matricule / 1 poste =====
+async function verifierBlocages(profil, code, matricule, dateNaissance, classe, statut, idUnique){
+  let snap = await db.collection("utilisateurs").where("code","==",code).get();
+  let liste = [];
+  snap.forEach(doc=>{ let d = doc.data(); d._id = doc.id; liste.push(d); });
+
+  // 1. 1 école = 1 directeur
+  if(profil === "directeur"){
+    let autreDir = liste.find(d => (d.roles||[d.profil]).includes("directeur") && d._id !== idUnique);
+    if(autreDir){
+      alert("⛔ BLOCAGE : Cette école a déjà un directeur : " + autreDir.nom);
+      return false;
+    }
+  }
+
+  // 2. 1 matricule = 1 personne
+  if(matricule){
+    let doublonMat = liste.find(d => (d.matricule||"").replace(/\s+/g,'') === matricule.replace(/\s+/g,'') && d._id !== idUnique);
+    if(doublonMat){
+      alert("⛔ BLOCAGE : Matricule " + matricule + " déjà utilisé par " + doublonMat.nom + " (" + doublonMat.classe + " / " + (doublonMat.statut||"") + ")");
+      return false;
+    }
+  }
+
+  // 3. 1 école = 1 classe = 1 poste (Titulaire 1, Titulaire 2, Suppléant 1, Suppléant 2)
+  // Le directeur titulaire compte comme un enseignant pour sa classe
+  if(classe && statut){
+    let doublonPoste = liste.find(d => {
+      if(d._id === idUnique) return false;
+      let saClasse = d.classe || d.classeDirecteur || "";
+      // Le directeur est stocké en classeDirecteur, l'enseignant en classe
+      return saClasse === classe && (d.statut||"") === statut;
+    });
+    if(doublonPoste){
+      alert("⛔ BLOCAGE : " + statut + " de " + classe + " déjà pris dans cette école par " + doublonPoste.nom);
+      return false;
+    }
+  }
+  return true;
+}
 function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
   let nom, ecole, code, classe='', whats='', matricule='', dateNaissance='', sexe='', datePriseService='', dateIntegration='';
