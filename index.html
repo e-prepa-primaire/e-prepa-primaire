@@ -363,6 +363,17 @@ if(profilActuel === "directeur"){
 let telPropreCheck = String(whats).replace(/[^0-9]/g, "").slice(-8);
 let idUniqueCheck = (code + "_" + telPropreCheck).toUpperCase();
 let okBloc = await verifierBlocages(profilActuel, code, matricule, dateNaissance, classe, statut, idUniqueCheck);
+// ===== VERROUILLAGE : Si ce compte existe déjà, rien ne doit changer =====
+let docExistant = await db.collection("utilisateurs").doc(idUniqueCheck).get();
+if(docExistant.exists){
+  let a = docExistant.data();
+  let nomPropre = nom.toUpperCase().trim();
+  // On compare : Nom + Matricule + Date de naissance doivent être identiques
+  if(a.nom !== nomPropre || (a.matricule||"").replace(/\s+/g,'') !== matricule.replace(/\s+/g,'') || (a.dateNaissance||"") !== dateNaissance){
+    alert("⛔ BLOCAGE SÉCURITÉ : Ce compte existe déjà.\n\nDans nos dossiers tu es : " + a.nom + "\nMatricule : " + a.matricule + "\n\nSi c'est bien toi et tu veux modifier, utilise le bouton 'Modifier mes infos' en bas, avec ton Matricule + ta Date de naissance.");
+    return;
+  }
+}
 if(!okBloc) return;
 let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, statut:statut, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
     localStorage.setItem('profilEPrepa', JSON.stringify(data));
