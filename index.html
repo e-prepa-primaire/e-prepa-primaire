@@ -407,6 +407,7 @@ if(docExistant.exists){
   }
 }
 if(!okBloc) return;
+if(docExistant.exists && !window.autoriserModification){
 let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, statut:statut, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
     localStorage.setItem('profilEPrepa', JSON.stringify(data));
 // ===== CORRECTION BURKINA - Clé = Code + Téléphone =====
