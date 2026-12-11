@@ -394,7 +394,6 @@ if(profilActuel === "directeur"){
 let telPropreCheck = String(whats).replace(/[^0-9]/g, "").slice(-8);
 let idUniqueCheck = (code + "_" + telPropreCheck).toUpperCase();
 let okBloc = await verifierBlocages(profilActuel, code, matricule, dateNaissance, classe, statut, idUniqueCheck);
-let okBloc = await verifierBlocages(profilActuel, code, matricule, dateNaissance, classe, statut, idUniqueCheck);
 if(!okBloc) return;
 
 // ===== VERROUILLAGE : Si ce compte existe déjà, rien ne doit changer =====
