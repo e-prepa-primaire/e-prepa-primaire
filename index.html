@@ -395,7 +395,7 @@ let telPropreCheck = String(whats).replace(/[^0-9]/g, "").slice(-8);
 let idUniqueCheck = (code + "_" + telPropreCheck).toUpperCase();
 let okBloc = await verifierBlocages(profilActuel, code, matricule, dateNaissance, classe, statut, idUniqueCheck);
 if(!okBloc) return;
-}
+
 // ===== VERROUILLAGE : Si ce compte existe déjà, rien ne doit changer =====
 let docExistant = await db.collection("utilisateurs").doc(idUniqueCheck).get();
 if(docExistant.exists && !window.autoriserModification){
@@ -563,9 +563,13 @@ function renderMenuDirecteur(){
   document.getElementById('content').innerHTML = h;
 }
 function seDeconnecter(){
-  localStorage.clear();
-  sessionStorage.clear();
-  location.reload();
+  localStorage.removeItem('profilEPrepa');
+  profilActuel = null;
+  window.autoriserModification = false;
+  document.getElementById('ecranAccueil').style.display = 'block';
+  document.getElementById('formEns').style.display = 'none';
+  document.getElementById('formDir').style.display = 'none';
+  document.querySelectorAll('.choixProf').forEach(function(b){ b.classList.remove('actif'); });
 }
   function renderMenuEnseignant(){
   let p = getProfil();
