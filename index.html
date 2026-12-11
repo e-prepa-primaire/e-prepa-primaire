@@ -303,6 +303,37 @@ async function verifierBlocages(profil, code, matricule, dateNaissance, classe, 
   }
   return true;
 }
+async function demanderModification(){
+  if(!profilActuel){ alert('Choisis d’abord : Enseignant ou Directeur'); return; }
+  // 1. On demande les renseignements capitaux
+  let matVerif = prompt("🔒 Pour modifier, mets ton Nº MATRICULE (comme au 1er jour) :").toUpperCase().replace(/\s+/g,'');
+  if(!matVerif) return;
+  let naissVerif = prompt("🔒 Mets ta DATE DE NAISSANCE (AAAA-MM-JJ) : Ex : 1987-12-09");
+  if(!naissVerif) return;
+
+  // 2. On récupère le code + téléphone actuels tapés dans le formulaire
+  let codeTape = (profilActuel==='directeur' ? document.getElementById('codeEcoleDir').value : document.getElementById('codeEcoleEns').value).toUpperCase().trim();
+  let whatsTape = profilActuel==='directeur' ? document.getElementById('whatsDir').value : document.getElementById('whatsEns').value;
+  let telPropre = String(whatsTape).replace(/[^0-9]/g,"").slice(-8);
+  let idUnique = (codeTape + "_" + telPropre).toUpperCase();
+
+  let docRef = await db.collection("utilisateurs").doc(idUnique).get();
+  if(!docRef.exists){ alert("⛔ Aucun compte trouvé avec ce code + ce WhatsApp."); return; }
+  let a = docRef.data();
+
+  // 3. Vérification capitale
+  if((a.matricule||"").replace(/\s+/g,'') !== matVerif || (a.dateNaissance||"") !== naissVerif){
+    alert("⛔ Vérification échouée. Matricule ou Date de naissance incorrect. Modification refusée.");
+    return;
+  }
+
+  // 4. C'est bien lui, on autorise la modification : on laisse entrerAppli passer en mode modification
+  if(confirm("✅ C'est bien toi : " + a.nom + ". Tu veux modifier tes infos ?")){
+    // On met un drapeau pour bypass le verrouillage
+    window.autoriserModification = true;
+    alert("✅ Vérifié. Modifie maintenant ce que tu veux et clique sur 'Entrer dans l'App'.");
+  }
+}
 async function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
   let nom, ecole, code, classe='', whats='', matricule='', dateNaissance='', sexe='', datePriseService='', dateIntegration='';
