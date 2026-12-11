@@ -391,13 +391,12 @@ if(profilActuel === "directeur"){
   statut = document.getElementById('statutEns') ? document.getElementById('statutEns').value : "";
   if(!statut){ alert('Choisis ton statut : Titulaire 1, Titulaire 2, Suppléant 1 ou 2'); return; }
 }
-// Vérification blocages avant de sauver
-let telPropreCheck = String(whats).replace(/[^0-9]/g, "").slice(-8);
-let idUniqueCheck = (code + "_" + telPropreCheck).toUpperCase();
 let okBloc = await verifierBlocages(profilActuel, code, matricule, dateNaissance, classe, statut, idUniqueCheck);
+if(!okBloc) return;
+
 // ===== VERROUILLAGE : Si ce compte existe déjà, rien ne doit changer =====
 let docExistant = await db.collection("utilisateurs").doc(idUniqueCheck).get();
-if(docExistant.exists){
+if(docExistant.exists && !window.autoriserModification){
   let a = docExistant.data();
   let nomPropre = nom.toUpperCase().trim();
   // On compare : Nom + Matricule + Date de naissance doivent être identiques
@@ -406,10 +405,8 @@ if(docExistant.exists){
     return;
   }
 }
-if(!okBloc) return;
-if(docExistant.exists && !window.autoriserModification){
 let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, statut:statut, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
-    localStorage.setItem('profilEPrepa', JSON.stringify(data));
+localStorage.setItem('profilEPrepa', JSON.stringify(data));
 // ===== CORRECTION BURKINA - Clé = Code + Téléphone =====
 let telPropre = String(data.whats).replace(/[^0-9]/g, "").slice(-8);
 let idUnique = (code + "_" + telPropre).toUpperCase();
