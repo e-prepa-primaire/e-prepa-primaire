@@ -334,6 +334,31 @@ async function demanderModification(){
     alert("✅ Vérifié. Modifie maintenant ce que tu veux et clique sur 'Entrer dans l'App'.");
   }
 }
+async function demanderModification(){
+  if(!profilActuel){ alert('Choisis d’abord : Enseignant ou Directeur'); return; }
+  let matVerif = prompt("🔒 Pour modifier, mets ton Nº MATRICULE (comme au 1er jour) :").toUpperCase().replace(/\s+/g,'');
+  if(!matVerif) return;
+  let naissVerif = prompt("🔒 Mets ta DATE DE NAISSANCE (AAAA-MM-JJ) : Ex : 1987-12-09");
+  if(!naissVerif) return;
+
+  let codeTape = (profilActuel==='directeur' ? document.getElementById('codeEcoleDir').value : document.getElementById('codeEcoleEns').value).toUpperCase().trim();
+  let whatsTape = profilActuel==='directeur' ? document.getElementById('whatsDir').value : document.getElementById('whatsEns').value;
+  let telPropre = String(whatsTape).replace(/[^0-9]/g,"").slice(-8);
+  let idUnique = (codeTape + "_" + telPropre).toUpperCase();
+
+  let docRef = await db.collection("utilisateurs").doc(idUnique).get();
+  if(!docRef.exists){ alert("⛔ Aucun compte trouvé avec ce code + ce WhatsApp."); return; }
+  let a = docRef.data();
+
+  if((a.matricule||"").replace(/\s+/g,'') !== matVerif || (a.dateNaissance||"") !== naissVerif){
+    alert("⛔ Vérification échouée. Matricule ou Date de naissance incorrect. Modification refusée.");
+    return;
+  }
+  if(confirm("✅ C'est bien toi : " + a.nom + ". Tu veux modifier tes infos ?")){
+    window.autoriserModification = true;
+    alert("✅ Vérifié. Modifie maintenant ce que tu veux et clique sur 'Entrer dans l'appli'.");
+  }
+}
 async function entrerAppli(){
   if(!profilActuel){ alert('Choisis d abord : Enseignant ou Directeur'); return; }
   let nom, ecole, code, classe='', whats='', matricule='', dateNaissance='', sexe='', datePriseService='', dateIntegration='';
@@ -407,6 +432,7 @@ if(docExistant.exists && !window.autoriserModification){
 }
 let data = {profil:profilActuel, nom:nom.toUpperCase(), ecole, code, classe:classe, statut:statut, whats:whats, matricule:matricule, dateNaissance:dateNaissance, sexe:sexe, datePriseService:datePriseService, dateIntegration:dateIntegration};
 localStorage.setItem('profilEPrepa', JSON.stringify(data));
+window.autoriserModification = false;
 // ===== CORRECTION BURKINA - Clé = Code + Téléphone =====
 let telPropre = String(data.whats).replace(/[^0-9]/g, "").slice(-8);
 let idUnique = (code + "_" + telPropre).toUpperCase();
