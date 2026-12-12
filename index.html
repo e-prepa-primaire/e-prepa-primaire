@@ -965,7 +965,7 @@ function renderRubs(){
   let numeros={repartition:"Rubrique 1",emploi:"Rubrique 2",cahier:"Rubrique 3",liste:"Rubrique 4",plan:"Rubrique 5",releve:"Rubrique 6",proposition:"Rubrique 7"};
   document.getElementById("rubriques").innerHTML=`<h3>${curCls} - Choisis une rubrique :</h3><div class="grille-rubriques">`+rubs.map(r=>`<div class="carte-rubrique ${r.id===curRub?'active':''}" onclick="setRub('${r.id}')"><span class="icone">${icones[r.id]}</span><span class="titre">${titres[r.id]}</span><span class="numero">${numeros[r.id]}</span></div>`).join("")+`</div>`
 }
-function setRub(id){curRub=id;renderContent()}
+function setRub(id){curRub=id;renderRubs();renderContent()}
 function groupRow(idx,clsName,firstLabel){let cols=rep[curCls];let html=`<th>${firstLabel}</th>`;let i=0;while(i<cols.length){let j=i;while(j<cols.length&&cols[j][idx]==cols[i][idx])j++;let span=j-i;html+=`<th colspan="${span}" class="${clsName}">${cols[i][idx]}</th>`;i=j;}return `<tr>${html}</tr>`;}
 function esc(s){return String(s).replace(/"/g,'')}
 function renderContent(){
