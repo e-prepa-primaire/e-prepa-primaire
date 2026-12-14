@@ -736,7 +736,10 @@ function appreciation(m){
   if(m>=3) return "Passable";
   return "Insuffisant";
 }
-function releveKey(classe,tri){return "releve_"+classe+"_T"+tri;}
+function releveKey(classe, tri){
+  return "releve_" + classe + "_" + tri;
+}
+// tri peut être "DIAG", "T1", "T2", "T3"
 function getReleve(classe,tri){
   try{return JSON.parse(localStorage.getItem(releveKey(classe,tri))||"{}");}catch(e){return {};}
 }
