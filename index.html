@@ -792,6 +792,8 @@ function htmlReleve(classe,tri){
     h+="<button onclick=\"window._triReleve="+t+";refreshReleve()\" style='padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:"+(t===tri?"#0b6b3a;color:white":"white")+";font-weight:700'>Trimestre "+t+"</button>";
   });
   h+="<button onclick='window.print()' style='padding:8px 14px;border-radius:20px;background:#111;color:white;font-weight:700'>🖨️ Imprimer / Bulletin</button></div>";
+  h+="<button onclick=\"genererGroupes('"+classe+"')\" style='padding:8px 14px;border-radius:20px;background:#6a1b9a;color:white;font-weight:700;margin-bottom:10px'>👥 Générer les groupes de travail</button>";
+  h+="<div id='zoneGroupes'></div>";
   h+="<table border='1' cellpadding='5' cellspacing='0' style='border-collapse:collapse;font-size:13px;min-width:900px'><tr><th>N°</th><th>Nom et Prénom</th>";
   mats.forEach(m=>{h+="<th>"+m[0]+"<br><small>/"+m[1]+"</small></th>";});
   h+="<th>Total</th><th>Moyenne /10</th><th>Rang</th><th>Appréciation</th></tr>";
