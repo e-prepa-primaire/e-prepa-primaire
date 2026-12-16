@@ -857,7 +857,62 @@ function genererGroupes(classe){
   localStorage.setItem("groupes_"+classe+"_DIAG",JSON.stringify(groupes));
   afficherGroupes(classe,groupes);
 }
+function equilibrerSexe(groupes){
+  function scoreSexe(gs){
+    let s=0;
+    gs.forEach(g=>{
+      const f=g.filter(e=>e.sexe==="F").length;
+      s+=Math.abs(f-g.length/2);
+    });
+    return s;
+  }
 
+  for(let essai=0;essai<20;essai++){
+    let scoreActuel=scoreSexe(groupes);
+    if(scoreActuel===0) break;
+
+    let meilleur=null;
+
+    for(let a=0;a<groupes.length;a++){
+      for(let b=a+1;b<groupes.length;b++){
+        for(let i=0;i<groupes[a].length;i++){
+          for(let j=0;j<groupes[b].length;j++){
+            const ea=groupes[a][i], eb=groupes[b][j];
+
+            // On échange seulement un garçon contre une fille
+            if(!ea.sexe || !eb.sexe || ea.sexe===eb.sexe) continue;
+
+            // Niveau proche uniquement
+            if(ea.moy===null || eb.moy===null) continue;
+            if(Math.abs(ea.moy-eb.moy)>1.5) continue;
+
+            // On teste l'échange
+            groupes[a][i]=eb; groupes[b][j]=ea;
+            let nouveauScore=scoreSexe(groupes);
+            groupes[a][i]=ea; groupes[b][j]=eb;
+
+            if(nouveauScore<scoreActuel){
+              let ecart=Math.abs(ea.moy-eb.moy);
+              if(!meilleur || ecart<meilleur.ecart){
+                meilleur={a:a,b:b,i:i,j:j,ecart:ecart};
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if(!meilleur) break;
+
+    const tmp=groupes[meilleur.a][meilleur.i];
+    groupes[meilleur.a][meilleur.i]=groupes[meilleur.b][meilleur.j];
+    groupes[meilleur.b][meilleur.j]=tmp;
+  }
+
+  // On remet chaque groupe du plus fort au plus faible
+  groupes.forEach(g=>g.sort((x,y)=>(y.moy??-1)-(x.moy??-1)));
+  return groupes;
+}
 function afficherGroupes(classe,groupes){
   let zone=document.getElementById("zoneGroupes");
   if(!zone) return;
