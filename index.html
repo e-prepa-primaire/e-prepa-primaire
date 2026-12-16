@@ -853,7 +853,7 @@ function genererGroupes(classe){
     let g=(tour%2===0)?pos:(nbGroupes-1-pos);
     groupes[g].push(e);
   });
-
+groupes=equilibrerSexe(groupes);
   localStorage.setItem("groupes_"+classe+"_DIAG",JSON.stringify(groupes));
   afficherGroupes(classe,groupes);
 }
