@@ -809,6 +809,73 @@ function htmlReleve(classe,tri){
   h+="</table><p style='font-size:12px;color:#666'>Les notes sont enregistrées automatiquement. La moyenne est sur 10 même pour les matières sur 20.</p></div>";
   return h;
 }
+function getElevesSexe(classe){
+  try{
+    let d=JSON.parse(localStorage.getItem("eprepa5_"+classe+"_liste")||"{}");
+    let r=[];
+    for(let i=0;i<80;i++){
+      let n=(d["x"+i+"c1"]||"").trim().toUpperCase();
+      let s=(d["x"+i+"c2"]||"").trim().toUpperCase();
+      if(n) r.push({nom:n,sexe:s});
+    }
+    r.sort((a,b)=>a.nom.localeCompare(b.nom));
+    return r;
+  }catch(e){return [];}
+}
+
+function genererGroupes(classe){
+  const eleves=getElevesSexe(classe);
+  const notes=getReleve(classe,'DIAG');
+  const mats=MATIERES_RELEVE[classe]||[];
+
+  let liste=eleves.map((e,idx)=>{
+    let tot=0,max=0;
+    mats.forEach((m,i)=>{
+      const v=parseFloat(notes[idx]&&notes[idx][i]);
+      if(!isNaN(v)){tot+=v;max+=m[1];}
+    });
+    return {nom:e.nom,sexe:e.sexe,moy:max?(tot/max*10):null};
+  });
+
+  const sansNotes=liste.filter(e=>e.moy===null);
+  if(sansNotes.length && !confirm(sansNotes.length+" élève(s) sans note en Diagnostique seront placés en dernier. Continuer ?")) return;
+
+  liste.sort((a,b)=>(b.moy??-1)-(a.moy??-1));
+
+  const nbGroupes=Math.max(1,Math.ceil(liste.length/5));
+  let groupes=Array.from({length:nbGroupes},()=>[]);
+
+  liste.forEach((e,i)=>{
+    let tour=Math.floor(i/nbGroupes);
+    let pos=i%nbGroupes;
+    let g=(tour%2===0)?pos:(nbGroupes-1-pos);
+    groupes[g].push(e);
+  });
+
+  localStorage.setItem("groupes_"+classe+"_DIAG",JSON.stringify(groupes));
+  afficherGroupes(classe,groupes);
+}
+
+function afficherGroupes(classe,groupes){
+  let zone=document.getElementById("zoneGroupes");
+  if(!zone) return;
+  let h="<h3 style='margin:16px 0 8px'>👥 Groupes de travail - "+classe+" (Diagnostique)</h3>";
+  h+="<div style='display:flex;flex-wrap:wrap;gap:10px'>";
+  groupes.forEach((g,i)=>{
+    const moy=g.filter(e=>e.moy!==null);
+    const mg=moy.length?(moy.reduce((s,e)=>s+e.moy,0)/moy.length).toFixed(2):"";
+    const nbF=g.filter(e=>e.sexe==="F").length;
+    const nbM=g.filter(e=>e.sexe==="M").length;
+    h+="<div style='border:2px solid #6a1b9a;border-radius:10px;padding:10px;min-width:200px;background:#faf5ff'>";
+    h+="<b>Groupe "+(i+1)+"</b> <small>("+g.length+" élèves - "+nbF+"F / "+nbM+"M - moy. "+mg+")</small><ol style='margin:8px 0 0 18px;padding:0'>";
+    g.forEach(e=>{
+      h+="<li>"+e.nom+" <small>("+(e.sexe||"?")+" - "+(e.moy===null?"sans note":e.moy.toFixed(2))+")</small></li>";
+    });
+    h+="</ol></div>";
+  });
+  h+="</div>";
+  zone.innerHTML=h;
+}
 function refreshReleve(){
   const c=window._classeReleve||"CP1";
   const t=window._triReleve||1;
