@@ -754,6 +754,8 @@ function saveReleve(classe,tri,idx,mat,val){
   const moy=max?(tot/max*10).toFixed(2):"";
   const el=document.getElementById("moy_"+idx);
   if(el) el.textContent=moy;
+  const elTot=document.getElementById("tot_"+idx);
+  if(elTot) elTot.textContent=max?tot:"";
   const ap=document.getElementById("app_"+idx);
   if(ap) ap.textContent=appreciation(moy);
   updateRangsReleve(classe,tri);
