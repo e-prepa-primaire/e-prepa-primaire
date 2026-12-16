@@ -782,7 +782,7 @@ function htmlReleve(classe,tri){
   if(!eleves.length) return "<p style='padding:16px'>Aucun élève trouvé.<br>Va d'abord remplir la <b>Liste alphabétique</b> pour la classe "+classe+".</p>";
   let h="<div style='padding:10px;overflow:auto'><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>";
   ["CP1","CP2","CE1","CE2","CM1","CM2"].forEach(c=>{
-    h+="<button onclick=\"window._classeReleve='"+c+"';window._triReleve="+tri+";refreshReleve()\" style='padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:"+(c===classe?"#0b6b3a;color:white":"white")+";font-weight:700'>"+c+"</button>";
+    h+="<button onclick=\"window._classeReleve='"+c+"';window._triReleve='"+tri+"';refreshReleve()\" style='padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:"+(c===classe?"#0b6b3a;color:white":"white")+";font-weight:700'>"+c+"</button>";
   });
   h+="</div><div style='display:flex;gap:8px;margin-bottom:10px'>";
   h+="<button onclick=\"window._triReleve='DIAG';refreshReleve()\" style='padding:8px 12px;background:#6a1b9a;color:#fff;border-radius:8px'>Évaluation diagnostique</button>";
@@ -797,7 +797,7 @@ function htmlReleve(classe,tri){
     h+="<tr><td>"+(idx+1)+"</td><td style='white-space:nowrap;font-weight:600'>"+nom+"</td>";
     mats.forEach((m,i)=>{
       const v=(d[idx]&&d[idx][i])||"";
-      h+="<td><input type='number' min='0' max='"+m[1]+"' step='0.25' value='"+v+"' onchange=\"saveReleve('"+classe+"',"+tri+","+idx+","+i+",this.value)\" style='width:55px;padding:6px;text-align:center'></td>";
+      h+="<td><input type='number' min='0' max='"+m[1]+"' step='0.25' value='"+v+"' onchange=\"saveReleve('"+classe+"','"+tri+"',"+idx+","+i+",this.value)\" style='width:55px;padding:6px;text-align:center'></td>";
     });
     let tot=0,max=0;
     mats.forEach((m,i)=>{const v=parseFloat(d[idx]&&d[idx][i]); if(!isNaN(v)){tot+=v;max+=m[1];}});
