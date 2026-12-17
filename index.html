@@ -1139,7 +1139,12 @@ function renderSousEleves(){
 function setSousEleve(id){
   curSousEleves=id;
   renderSousEleves();
-  if(id==="tous"){curRub="liste";renderContent();return;}
+  if(id==="tous"){
+  curRub="liste";renderContent();
+  const btn="<div style='padding:10px 10px 0'><button onclick='imprimerListe()' style='padding:8px 14px;border-radius:20px;background:#111;color:white;font-weight:700'>🖨️ Imprimer la liste</button></div>";
+  document.getElementById("content").insertAdjacentHTML("afterbegin",btn);
+  return;
+}
   if(id==="groupes"){
     window._classeReleve=curCls;
     window._triReleve=window._triReleve||'DIAG';
