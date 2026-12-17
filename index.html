@@ -1199,6 +1199,40 @@ function renderClassement(type){
   h+="</div>";
   document.getElementById("content").innerHTML=h;
 }
+function getDeplaces(classe){
+  try{return JSON.parse(localStorage.getItem("deplaces_"+classe)||"[]");}catch(e){return [];}
+}
+function toggleDeplace(idx){
+  const eleves=getElevesSexe(curCls);
+  const nom=eleves[idx].nom;
+  let d=getDeplaces(curCls);
+  if(d.includes(nom)) d=d.filter(n=>n!==nom);
+  else d.push(nom);
+  localStorage.setItem("deplaces_"+curCls,JSON.stringify(d));
+  setSousEleve('deplaces');
+}
+function renderDeplaces(){
+  const eleves=getElevesSexe(curCls);
+  const d=getDeplaces(curCls);
+  const edi=eleves.filter(e=>d.includes(e.nom));
+
+  let h="<div style='padding:10px'><h3>🧳 Élèves déplacés internes - "+curCls+" : "+edi.length+" élève(s) sur "+eleves.length+"</h3>";
+
+  if(edi.length){
+    h+="<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;width:100%;margin-bottom:16px'><tr><th>N°</th><th>Nom et prénom</th><th>Sexe</th></tr>";
+    edi.forEach((e,i)=>{h+="<tr><td>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+"</td><td>"+e.sexe+"</td></tr>";});
+    h+="</table>";
+  }else{
+    h+="<p>Aucun élève déplacé interne coché pour le moment.</p>";
+  }
+
+  h+="<h4>Cocher les élèves déplacés internes :</h4>";
+  eleves.forEach((e,idx)=>{
+    h+="<label style='display:block;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;background:"+(d.includes(e.nom)?"#fff3e0":"white")+"'><input type='checkbox' "+(d.includes(e.nom)?"checked":"")+" onchange='toggleDeplace("+idx+")'> <b>"+e.nom+"</b> ("+e.sexe+")</label>";
+  });
+  h+="</div>";
+  document.getElementById("content").innerHTML=h;
+}
 function renderRubs(){
   let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆"};
   let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année"};
