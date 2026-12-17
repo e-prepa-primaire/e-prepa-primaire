@@ -1234,6 +1234,47 @@ function renderDeplaces(){
   h+="</div>";
   document.getElementById("content").innerHTML=h;
 }
+function getAbsences(classe){
+  try{return JSON.parse(localStorage.getItem("absences_"+classe)||"{}");}catch(e){return {};}
+}
+function dateAbsences(){
+  return window._dateAbs||new Date().toISOString().slice(0,10);
+}
+function toggleAbsent(idx){
+  const eleves=getElevesSexe(curCls);
+  const nom=eleves[idx].nom;
+  const date=dateAbsences();
+  let a=getAbsences(curCls);
+  if(!a[date]) a[date]=[];
+  if(a[date].includes(nom)) a[date]=a[date].filter(n=>n!==nom);
+  else a[date].push(nom);
+  localStorage.setItem("absences_"+curCls,JSON.stringify(a));
+  setSousEleve('absents');
+}
+function renderAbsents(){
+  const eleves=getElevesSexe(curCls);
+  const date=dateAbsences();
+  const absents=getAbsences(curCls)[date]||[];
+  const liste=eleves.filter(e=>absents.includes(e.nom));
+  const dateFr=new Date(date+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  let h="<div style='padding:10px'><h3>🚫 Absents - "+curCls+"</h3>";
+  h+="<p><input type='date' value='"+date+"' onchange=\"window._dateAbs=this.value;setSousEleve('absents')\" style='padding:8px;border-radius:8px;border:1px solid #ccc'></p>";
+  h+="<p style='text-transform:capitalize'><b>"+dateFr+"</b> : "+liste.length+" absent(s), "+(eleves.length-liste.length)+" présent(s) sur "+eleves.length+"</p>";
+
+  if(liste.length){
+    h+="<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;width:100%;margin-bottom:16px'><tr><th>N°</th><th>Nom et prénom</th><th>Sexe</th></tr>";
+    liste.forEach((e,i)=>{h+="<tr><td>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+"</td><td>"+e.sexe+"</td></tr>";});
+    h+="</table>";
+  }
+
+  h+="<h4>Cocher les absents :</h4>";
+  eleves.forEach((e,idx)=>{
+    h+="<label style='display:block;text-align:left;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;background:"+(absents.includes(e.nom)?"#ffebee":"white")+"'><input type='checkbox' style='margin-right:10px;vertical-align:middle' "+(absents.includes(e.nom)?"checked":"")+" onchange='toggleAbsent("+idx+")'> <b>"+e.nom+"</b> ("+e.sexe+")</label>";
+  });
+  h+="</div>";
+  document.getElementById("content").innerHTML=h;
+}
 function renderRubs(){
   let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆"};
   let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année"};
