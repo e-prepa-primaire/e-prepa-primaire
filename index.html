@@ -1155,6 +1155,7 @@ function setSousEleve(id){
     if(id==="meilleurs"||id==="difficultes"){renderClassement(id);return;}
     if(id==="deplaces"){renderDeplaces();return;}
     if(id==="absents"){renderAbsents();return;}
+    if(id==="irreguliers"){renderIrreguliers();return;}
   document.getElementById("content").innerHTML="<p style='padding:16px'>🚧 <b>"+sousEleves.find(s=>s.id===id).t+"</b> : à venir, on la construit bientôt.</p>";
 }
 function renderClassement(type){
@@ -1273,6 +1274,38 @@ function renderAbsents(){
   eleves.forEach((e,idx)=>{
     h+="<label style='display:block;text-align:left;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;background:"+(absents.includes(e.nom)?"#ffebee":"white")+"'><input type='checkbox' style='margin-right:10px;vertical-align:middle' "+(absents.includes(e.nom)?"checked":"")+" onchange='toggleAbsent("+idx+")'> <b>"+e.nom+"</b> ("+e.sexe+")</label>";
   });
+  h+="</div>";
+  document.getElementById("content").innerHTML=h;
+}
+function renderIrreguliers(){
+  const eleves=getElevesSexe(curCls);
+  const a=getAbsences(curCls);
+  const dates=Object.keys(a).sort();
+
+  let liste=eleves.map(e=>{
+    const ses=dates.filter(d=>(a[d]||[]).includes(e.nom));
+    return {nom:e.nom,sexe:e.sexe,nb:ses.length,dates:ses};
+  }).filter(e=>e.nb>0).sort((x,y)=>y.nb-x.nb);
+
+  const irreg=liste.filter(e=>e.nb>=3);
+  const surveiller=liste.filter(e=>e.nb<3);
+
+  let h="<div style='padding:10px'><h3>📉 Élèves irréguliers - "+curCls+" (3 absences et plus) : "+irreg.length+" élève(s)</h3>";
+  h+="<p>"+dates.length+" jour(s) d'appel enregistré(s) au total.</p>";
+
+  function tableau(titre,arr){
+    let t="<h4>"+titre+"</h4>";
+    if(!arr.length) return t+"<p>Aucun élève.</p>";
+    t+="<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;width:100%;margin-bottom:16px'><tr><th>N°</th><th>Nom et prénom</th><th>Sexe</th><th>Absences</th><th>Dates</th></tr>";
+    arr.forEach((e,i)=>{
+      const ds=e.dates.map(d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR")).join(", ");
+      t+="<tr><td>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+"</td><td>"+e.sexe+"</td><td style='font-weight:800;text-align:center'>"+e.nb+"</td><td style='font-size:12px'>"+ds+"</td></tr>";
+    });
+    return t+"</table>";
+  }
+
+  h+=tableau("⚠️ Irréguliers",irreg);
+  h+=tableau("👀 À surveiller (1 à 2 absences)",surveiller);
   h+="</div>";
   document.getElementById("content").innerHTML=h;
 }
