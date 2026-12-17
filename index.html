@@ -935,20 +935,22 @@ function afficherGroupes(classe,groupes,periode){
 }
 function chargerGroupes(classe){
   try{
-    const g=JSON.parse(localStorage.getItem("groupes_"+classe+"_DIAG")||"null");
-    if(g && g.length) afficherGroupes(classe,g);
+     const periode=periodeGroupes();
+    const g=JSON.parse(localStorage.getItem("groupes_"+classe+"_"+periode)||"null");
+    if(g && g.length) afficherGroupes(classe,g,periode);   
   }catch(e){}
 }
 function imprimerGroupes(classe){
   let groupes=null;
-  try{groupes=JSON.parse(localStorage.getItem("groupes_"+classe+"_DIAG")||"null");}catch(e){}
+    const periode=periodeGroupes();
+  try{groupes=JSON.parse(localStorage.getItem("groupes_"+classe+"_"+periode)||"null");}catch(e){}
   if(!groupes || !groupes.length){alert("Génère d'abord les groupes.");return;}
   const date=new Date().toLocaleDateString("fr-FR");
   const hauteur=groupes.length<=4?400:groupes.length<=6?260:groupes.length<=8?190:150;
   const taille=groupes.length<=4?21:groupes.length<=6?18:groupes.length<=8?16:14;
   let h="<!DOCTYPE html><html><head><meta charset='utf-8'><title>Groupes de travail - "+classe+"</title>";
   h+="<style>body{font-family:Arial,sans-serif;padding:20px}h1{text-align:center;font-size:30px;margin:0}h2{text-align:center;font-size:18px;font-weight:normal;margin:6px 0 24px}.grille{display:grid;grid-template-columns:1fr 1fr;gap:20px}.groupe{border:3px solid #333;border-radius:10px;padding:18px;min-height:"+hauteur+"px;page-break-inside:avoid}.groupe h3{margin:0 0 14px;text-align:center;background:#eee;padding:10px;font-size:24px}ol{margin:0 0 0 28px;padding:0;line-height:2;font-size:"+taille+"px;font-weight:600}@media print{body{padding:0}}</style></head><body>";
-  h+="<h1>Groupes de travail</h1><h2>Classe : "+classe+" - Évaluation diagnostique - "+date+"</h2><div class='grille'>";
+  h+="<h1>Groupes de travail</h1><h2>Classe : "+classe+" - "+libellePeriode(periode)+" - "+date+"</h2><div class='grille'>";
   groupes.forEach((g,i)=>{
     h+="<div class='groupe'><h3>Groupe "+(i+1)+"</h3><ol>";
     g.forEach(e=>{h+="<li>"+e.nom+"</li>";});
