@@ -1429,6 +1429,7 @@ function setRub(id){curRub=id;renderRubs();renderContent()}
 function groupRow(idx,clsName,firstLabel){let cols=rep[curCls];let html=`<th>${firstLabel}</th>`;let i=0;while(i<cols.length){let j=i;while(j<cols.length&&cols[j][idx]==cols[i][idx])j++;let span=j-i;html+=`<th colspan="${span}" class="${clsName}">${cols[i][idx]}</th>`;i=j;}return `<tr>${html}</tr>`;}
 function esc(s){return String(s).replace(/"/g,'')}
 function renderContent(){
+ecouterListePartagee();
 let data=load();
 if(curRub==="releve"){
   window._classeReleve=curCls||"CP1";
