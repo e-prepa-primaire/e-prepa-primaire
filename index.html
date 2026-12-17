@@ -603,9 +603,9 @@ function seDeconnecter(){
     return;
   }
   if(vueEns==='eleves'){
-    curCls = p.classe; curRub = 'liste'; renderRubs(); renderContent();
-    return;
-  }
+  curCls = p.classe; renderSousEleves(); setSousEleve(curSousEleves);
+  return;
+}
   if(vueEns==='docs'){
     document.getElementById('rubriques').innerHTML = '';
     let docs = ['Cahier de préparation','Cahier d\'appel','Cahier de notes','Fiches de leçons','Cahier de devoirs'];
@@ -976,6 +976,7 @@ function refreshReleve(){
 }
 const rubs=[{id:"repartition",t:"1. Répartition mensuelle"},{id:"emploi",t:"2. Emploi du temps"},{id:"cahier",t:"3. Cahier de préparation"},{id:"liste",t:"4. Liste alphabétique des élèves"},{id:"plan",t:"5. Plan d'amélioration"},{id:"releve",t:"6. Cahier de relevés de notes"},{id:"proposition",t:"7. Proposition de fin d'année"}];
 let curCls="CP1",curRub="repartition";
+let curSousEleves="tous";
 function key(){return "eprepa5_"+curCls+"_"+curRub}
 function load(){try{let v=JSON.parse(localStorage.getItem(key()));if(v&&!Array.isArray(v))return v;return {}}catch(e){return {}}}
 function addLigne(){let k="eprepa5_"+curCls+"_"+curRub+"_extra";let n=parseInt(localStorage.getItem(k)||"0")+1;localStorage.setItem(k,n);renderContent();}
@@ -1121,6 +1122,38 @@ function htmlProposition(classe){
   return h;
 }
 function renderClasses(){document.getElementById("classes").innerHTML=classes.map(c=>`<button class="btn cls ${c==curCls?"active":""}" onclick="setCls('${c}')">${c}</button>`).join("")}
+const sousEleves=[
+ {id:"absents",t:"Absents du jour",i:"🚫"},
+ {id:"tous",t:"Tous les élèves",i:"👨‍🎓"},
+ {id:"meilleurs",t:"Meilleurs élèves",i:"🏆"},
+ {id:"deplaces",t:"Élèves déplacés internes",i:"🧳"},
+ {id:"difficultes",t:"Élèves en difficultés",i:"⚠️"},
+ {id:"irreguliers",t:"Élèves irréguliers",i:"📉"},
+ {id:"groupes",t:"Mes groupes de travail",i:"👥"}
+];
+function renderSousEleves(){
+  document.getElementById("rubriques").innerHTML="<h3>"+curCls+" - Mes élèves :</h3><div class='grille-rubriques'>"
+   +sousEleves.map(s=>"<div class='carte-rubrique "+(s.id===curSousEleves?"active":"")+"' onclick=\"setSousEleve('"+s.id+"')\"><span class='icone'>"+s.i+"</span><span class='titre'>"+s.t+"</span></div>").join("")
+   +"</div>";
+}
+function setSousEleve(id){
+  curSousEleves=id;
+  renderSousEleves();
+  if(id==="tous"){curRub="liste";renderContent();return;}
+  if(id==="groupes"){
+    window._classeReleve=curCls;
+    window._triReleve=window._triReleve||'DIAG';
+    let h="<div style='padding:10px'><div style='display:flex;gap:8px;margin-bottom:10px'>";
+    h+="<button onclick=\"window._triReleve='DIAG';setSousEleve('groupes')\" style='padding:8px 12px;background:#6a1b9a;color:#fff;border-radius:8px'>Évaluation diagnostique</button>";
+    [1,2,3].forEach(t=>{h+="<button onclick=\"window._triReleve="+t+";setSousEleve('groupes')\" style='padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:"+(t===window._triReleve?"#0b6b3a;color:white":"white")+";font-weight:700'>Trimestre "+t+"</button>";});
+    h+="</div><button onclick=\"genererGroupes('"+curCls+"')\" style='padding:8px 14px;border-radius:20px;background:#6a1b9a;color:white;font-weight:700;margin-bottom:10px'>👥 Générer les groupes de travail ("+libellePeriode(window._triReleve)+")</button>";
+    h+="<div id='zoneGroupes'></div></div>";
+    document.getElementById("content").innerHTML=h;
+    chargerGroupes(curCls);
+    return;
+  }
+  document.getElementById("content").innerHTML="<p style='padding:16px'>🚧 <b>"+sousEleves.find(s=>s.id===id).t+"</b> : à venir, on la construit bientôt.</p>";
+}
 function renderRubs(){
   let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆"};
   let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année"};
