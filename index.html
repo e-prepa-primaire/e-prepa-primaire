@@ -1010,6 +1010,39 @@ function ecouterListePartagee(){
     }
   },e=>console.log("Écoute liste Firebase:",e));
 }
+function exporterListe(){
+  let d=load();
+  if(!Object.keys(d).length){alert("Liste vide : rien à exporter.");return;}
+  let p=getProfil();
+  let sauvegarde={app:"E-Prepa",type:"liste",code:p?p.code:"",classe:curCls,date:new Date().toISOString(),donnees:d};
+  let blob=new Blob([JSON.stringify(sauvegarde,null,2)],{type:"application/json"});
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="sauvegarde_"+curCls+"_"+new Date().toISOString().slice(0,10)+".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importerListe(){
+  let input=document.createElement("input");
+  input.type="file";input.accept=".json,application/json";
+  input.onchange=()=>{
+    let f=input.files[0];if(!f)return;
+    let lecteur=new FileReader();
+    lecteur.onload=()=>{
+      try{
+        let s=JSON.parse(lecteur.result);
+        if(!s.donnees||typeof s.donnees!=="object")throw 0;
+        if(!confirm("Importer cette sauvegarde "+(s.classe||"")+" du "+(s.date||"").slice(0,10)+" ? Elle remplacera la liste actuelle pour tous les enseignants."))return;
+        localStorage.setItem(key(),JSON.stringify(s.donnees));
+        envoyerListePartagee(s.donnees);
+        renderContent();
+        alert("Sauvegarde importée et partagée ✅");
+      }catch(e){alert("Fichier de sauvegarde invalide.");}
+    };
+    lecteur.readAsText(f);
+  };
+  input.click();
+}
 function addLigne(){let k="eprepa5_"+curCls+"_"+curRub+"_extra";let n=parseInt(localStorage.getItem(k)||"0")+1;localStorage.setItem(k,n);renderContent();}
 function save(){
   let d={};
