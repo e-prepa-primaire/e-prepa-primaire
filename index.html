@@ -979,6 +979,37 @@ let curCls="CP1",curRub="repartition";
 let curSousEleves="tous";
 function key(){return "eprepa5_"+curCls+"_"+curRub}
 function load(){try{let v=JSON.parse(localStorage.getItem(key()));if(v&&!Array.isArray(v))return v;return {}}catch(e){return {}}}
+let _syncId=null,_syncOff=null,_dernierEnvoi="";
+function idPartage(){let p=getProfil();if(!p||!p.code)return null;return (p.code+"_"+curCls+"_liste").replace(/\s+/g,"_");}
+function envoyerListePartagee(d){
+  let p=getProfil(),id=idPartage();if(!id||typeof db==="undefined")return;
+  _dernierEnvoi=JSON.stringify(d);
+  db.collection("classes_partagees").doc(id).set({
+    donnees:d,code:p.code,classe:curCls,
+    modifiePar:(p.nom||"")+" ("+(p.statut||p.profil||"")+")",
+    modifieLe:new Date().toISOString()
+  }).catch(e=>console.log("Envoi liste Firebase:",e));
+}
+function ecouterListePartagee(){
+  if(curRub!=="liste")return;
+  let id=idPartage();if(!id||typeof db==="undefined")return;
+  if(_syncId===id)return;
+  if(_syncOff)_syncOff();
+  _syncId=id;
+  _syncOff=db.collection("classes_partagees").doc(id).onSnapshot(snap=>{
+    if(_syncId!==id)return;
+    if(snap.exists){
+      let txt=JSON.stringify(snap.data().donnees||{});
+      if(txt!==localStorage.getItem(key())&&txt!==_dernierEnvoi){
+        localStorage.setItem(key(),txt);
+        if(curRub==="liste")renderContent();
+      }
+    }else{
+      let local=load();
+      if(Object.keys(local).length)envoyerListePartagee(local);
+    }
+  },e=>console.log("Écoute liste Firebase:",e));
+}
 function addLigne(){let k="eprepa5_"+curCls+"_"+curRub+"_extra";let n=parseInt(localStorage.getItem(k)||"0")+1;localStorage.setItem(k,n);renderContent();}
 function save(){
   let d={};
@@ -1018,7 +1049,8 @@ if(Object.keys(d).length===0 && existant && existant.length>50){
   if(!confirm("⚠️ Tu es sur le point d'enregistrer une liste VIDE par-dessus des données existantes. Continuer ?")) return;
 }
   localStorage.setItem(key(),JSON.stringify(d));
-  alert("Enregistré ! ✅");
+ if(curRub==="liste")envoyerListePartagee(d); 
+alert("Enregistré ! ✅");
   renderContent();
 }
 function setCls(c){curCls=c;renderClasses();renderRubs();renderContent()}
