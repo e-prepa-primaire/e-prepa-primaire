@@ -1013,6 +1013,10 @@ function save(){
     });
     d=nd;
   }
+  let existant=localStorage.getItem(key());
+if(Object.keys(d).length===0 && existant && existant.length>50){
+  if(!confirm("⚠️ Tu es sur le point d'enregistrer une liste VIDE par-dessus des données existantes. Continuer ?")) return;
+}
   localStorage.setItem(key(),JSON.stringify(d));
   alert("Enregistré ! ✅");
   renderContent();
@@ -1323,8 +1327,7 @@ function effacerAbsences(){
   alert("Historique des absences de "+curCls+" effacé.");
 }
 function imprimerListe(){
-  alert(Object.keys(localStorage).map(k=>k+" : "+(localStorage.getItem(k)||"").length).join("\n")||"localStorage vide");return;
-  let data={};
+    let data={};
   try{data=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_liste")||"{}");}catch(e){}
 
   const cols=["N°","Nom et prénom","Sexe","Date de naissance","Lieu de naissance","Classe redoublée","Profession des parents","Religion","Type handicap","Statut fin année"];
