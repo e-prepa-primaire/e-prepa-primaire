@@ -1306,8 +1306,36 @@ function renderIrreguliers(){
 
   h+=tableau("⚠️ Irréguliers",irreg);
   h+=tableau("👀 À surveiller (1 à 2 absences)",surveiller);
+  h+="<button onclick='effacerAbsences()' style='padding:10px 16px;border-radius:20px;background:#b71c1c;color:white;font-weight:700;margin-top:10px'>🗑️ Effacer l'historique des absences</button>";
   h+="</div>";
   document.getElementById("content").innerHTML=h;
+}
+function effacerAbsences(){
+  if(!confirm("Effacer TOUT l'historique des absences de "+curCls+" ?\nCette action est définitive.")) return;
+  if(!confirm("Tu es sûr ? Les compteurs d'irréguliers repartiront à zéro.")) return;
+  localStorage.removeItem("absences_"+curCls);
+  setSousEleve(curSousEleves);
+  alert("Historique des absences de "+curCls+" effacé.");
+}
+function imprimerListe(){
+  const eleves=getElevesSexe(curCls);
+  const d=getDeplaces(curCls);
+  const f=eleves.filter(e=>e.sexe==="F").length;
+  const date=new Date().toLocaleDateString("fr-FR");
+
+  let h="<!DOCTYPE html><html><head><meta charset='utf-8'><title>Liste des élèves - "+curCls+"</title>";
+  h+="<style>body{font-family:Arial,sans-serif;padding:20px}h1{text-align:center;font-size:22px;margin:0}h2{text-align:center;font-size:15px;font-weight:normal;margin:4px 0 16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:6px 8px}th{background:#eee}@media print{body{padding:0}}</style></head><body>";
+  h+="<h1>Liste des élèves</h1><h2>Classe : "+curCls+" - Effectif : "+eleves.length+" ("+f+" filles, "+(eleves.length-f)+" garçons) - "+date+"</h2>";
+  h+="<table><tr><th style='width:40px'>N°</th><th>Nom et prénom</th><th style='width:60px'>Sexe</th><th style='width:60px'>EDI</th></tr>";
+  eleves.forEach((e,i)=>{
+    h+="<tr><td style='text-align:center'>"+(i+1)+"</td><td>"+e.nom+"</td><td style='text-align:center'>"+e.sexe+"</td><td style='text-align:center'>"+(d.includes(e.nom)?"Oui":"")+"</td></tr>";
+  });
+  h+="</table><script>window.onload=function(){window.print();}<\/script></body></html>";
+
+  const w=window.open("","_blank");
+  if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
+  w.document.write(h);
+  w.document.close();
 }
 function renderRubs(){
   let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆"};
