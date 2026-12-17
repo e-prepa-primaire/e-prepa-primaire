@@ -916,7 +916,8 @@ function equilibrerSexe(groupes){
 function afficherGroupes(classe,groupes){
   let zone=document.getElementById("zoneGroupes");
   if(!zone) return;
-  let h="<h3 style='margin:16px 0 8px'>👥 Groupes de travail - "+classe+" (Diagnostique)</h3>";
+ let h="<h3 style='margin:16px 0 8px'>👥 Groupes de travail - "+classe+" (Diagnostique)</h3>";
+ h+="<button onclick=\"imprimerGroupes('"+classe+"')\" style='padding:8px 14px;border-radius:20px;background:#111;color:white;font-weight:700;margin-bottom:10px'>🖨️ Imprimer les groupes</button>"; 
   h+="<div style='display:flex;flex-wrap:wrap;gap:10px'>";
   groupes.forEach((g,i)=>{
     const moy=g.filter(e=>e.moy!==null);
