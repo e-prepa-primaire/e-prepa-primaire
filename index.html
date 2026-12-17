@@ -1323,7 +1323,7 @@ function effacerAbsences(){
   alert("Historique des absences de "+curCls+" effacé.");
 }
 function imprimerListe(){
-  diagnosticStockage();return;
+  alert(Object.keys(localStorage).map(k=>k+" : "+(localStorage.getItem(k)||"").length).join("\n")||"localStorage vide");return;
   let data={};
   try{data=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_liste")||"{}");}catch(e){}
 
