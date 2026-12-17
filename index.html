@@ -1357,10 +1357,9 @@ function imprimerListe(){
     if(e.rel)rels[e.rel]=(rels[e.rel]||0)+1;
   });
   const ageKeys=Object.keys(ages).sort((a,b)=>{if(a.startsWith("Moins"))return -1;if(b.startsWith("Moins"))return 1;return parseInt(a)-parseInt(b);});
-  const bloc=(titre,obj,keys)=>"<h3>"+titre+"</h3><table class='recap'><tr><th>"+titre+"</th><th>Effectif</th></tr>"+keys.map(k=>"<tr><td style='text-align:left'>"+k+"</td><td>"+obj[k]+"</td></tr>").join("")+"</table>";
-
+  const bloc=(titre,obj,keys)=>"<div><h3>"+titre+"</h3><table class='recap'><tr><th>"+titre+"</th><th>Effectif</th></tr>"+keys.map(k=>"<tr><td style='text-align:left'>"+k+"</td><td>"+obj[k]+"</td></tr>").join("")+"</table></div>";
   let h="<!DOCTYPE html><html><head><meta charset='utf-8'><title>Liste alphabétique - "+curCls+"</title>";
-  h+="<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif}h1{text-align:center;font-size:20px;margin:0 0 4px}h2{text-align:center;font-size:14px;font-weight:normal;margin:0 0 14px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #333;padding:4px 5px}th{background:#eee}.recap{width:60%;margin-bottom:14px}.saut{page-break-before:always}</style></head><body>";
+  h+="<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif}h1{text-align:center;font-size:20px;margin:0 0 4px}h2{text-align:center;font-size:14px;font-weight:normal;margin:0 0 14px}h3{font-size:14px;margin:0 0 4px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #333;padding:4px 5px}th{background:#eee}.grille{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start;margin-top:14px}.recap{width:100%;font-size:12px}.recap td,.recap th{padding:4px 6px}.saut{page-break-before:always}</style></head><body>";
   h+="<h1>Liste alphabétique des élèves</h1><h2>Classe : "+curCls+" - Effectif : "+lignes.length+" ("+f+" filles, "+m+" garçons)</h2>";
   h+="<table><tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
   lignes.forEach((e,i)=>{
@@ -1369,13 +1368,14 @@ function imprimerListe(){
   h+="</table>";
 
   h+="<div class='saut'><h1>Récapitulatif - "+curCls+" - au 31 décembre "+anneeRef+"</h1>";
-  h+="<table class='recap'><tr><th>Total</th><th>Garçons (M)</th><th>Filles (F)</th></tr><tr><td>"+lignes.length+"</td><td>"+m+"</td><td>"+f+"</td></tr></table>";
-  h+=bloc("Par âge",ages,ageKeys);
-  h+=bloc("Par classe redoublée",redoub,optsRed.filter(k=>redoub[k]));
-  h+=bloc("Par profession des parents",profs,Object.keys(profs));
-  h+=bloc("Par religion",rels,Object.keys(rels));
-  h+="<p style='margin-top:30px'>Titulaire : ________ &nbsp;&nbsp; Directeur : ________ &nbsp;&nbsp; Visa CCEB : ________</p></div>";
-
+h+="<div class='grille'>";
+h+="<div><h3>Effectif</h3><table class='recap'><tr><th>Total</th><th>Garçons (M)</th><th>Filles (F)</th></tr><tr><td>"+lignes.length+"</td><td>"+m+"</td><td>"+f+"</td></tr></table></div>";
+h+=bloc("Par âge",ages,ageKeys);
+h+=bloc("Par classe redoublée",redoub,optsRed.filter(k=>redoub[k]));
+h+=bloc("Par profession des parents",profs,Object.keys(profs));
+h+=bloc("Par religion",rels,Object.keys(rels));
+h+="</div>";
+h+="<p style='margin-top:36px'>Titulaire : ________ &nbsp;&nbsp; Directeur : ________ &nbsp;&nbsp; Visa CCEB : ________</p></div>";
   h+="<script>window.onload=function(){window.print();}<\/script></body></html>";
 
   const w=window.open("","_blank");
