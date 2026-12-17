@@ -1152,6 +1152,7 @@ function setSousEleve(id){
     chargerGroupes(curCls);
     return;
   }
+    if(id==="meilleurs"||id==="difficultes"){renderClassement(id);return;}
   document.getElementById("content").innerHTML="<p style='padding:16px'>🚧 <b>"+sousEleves.find(s=>s.id===id).t+"</b> : à venir, on la construit bientôt.</p>";
 }
 function renderClassement(type){
