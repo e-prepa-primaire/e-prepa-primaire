@@ -1211,6 +1211,8 @@ function setSousEleve(id){
   if(id==="tous"){
   curRub="liste";renderContent();
   const btn="<div style='padding:10px 10px 0'><button onclick='imprimerListe()' style='padding:8px 14px;border-radius:20px;background:#111;color:white;font-weight:700'>🖨️ Imprimer la liste</button></div>";
+  <button class="btn" onclick="exporterListe()">💾 Exporter</button>
+  <button class="btn" onclick="importerListe()">📥 Importer</button>
   document.getElementById("content").insertAdjacentHTML("afterbegin",btn);
   return;
 }
