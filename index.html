@@ -1154,6 +1154,50 @@ function setSousEleve(id){
   }
   document.getElementById("content").innerHTML="<p style='padding:16px'>🚧 <b>"+sousEleves.find(s=>s.id===id).t+"</b> : à venir, on la construit bientôt.</p>";
 }
+function renderClassement(type){
+  const periode=window._triReleve||'DIAG';
+  const eleves=getElevesSexe(curCls);
+  const notes=getReleve(curCls,periode);
+  const mats=MATIERES_RELEVE[curCls]||[];
+
+  let liste=eleves.map((e,idx)=>{
+    let tot=0,max=0,faibles=[];
+    mats.forEach((m,i)=>{
+      const v=parseFloat(notes[idx]&&notes[idx][i]);
+      if(!isNaN(v)){
+        tot+=v;max+=m[1];
+        if(v/m[1]*10<=3) faibles.push(m[0]+" ("+v+"/"+m[1]+")");
+      }
+    });
+    return {nom:e.nom,sexe:e.sexe,moy:max?(tot/max*10):null,faibles:faibles};
+  }).filter(e=>e.moy!==null);
+
+  let titre,filtres;
+  if(type==="meilleurs"){
+    titre="🏆 Meilleurs élèves";
+    filtres=liste.filter(e=>e.moy>=7).sort((a,b)=>b.moy-a.moy);
+  }else{
+    titre="⚠️ Élèves en difficultés (3/10 et moins)";
+    filtres=liste.filter(e=>e.moy<=3).sort((a,b)=>a.moy-b.moy);
+  }
+
+  let h="<div style='padding:10px'><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>";
+  h+="<button onclick=\"window._triReleve='DIAG';setSousEleve('"+type+"')\" style='padding:8px 12px;background:#6a1b9a;color:#fff;border-radius:8px'>Évaluation diagnostique</button>";
+  [1,2,3].forEach(t=>{h+="<button onclick=\"window._triReleve="+t+";setSousEleve('"+type+"')\" style='padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:"+(t===periode?"#0b6b3a;color:white":"white")+";font-weight:700'>Trimestre "+t+"</button>";});
+  h+="</div><h3>"+titre+" - "+curCls+" ("+libellePeriode(periode)+") : "+filtres.length+" élève(s)</h3>";
+
+  if(!filtres.length){
+    h+="<p>Aucun élève dans ce cas pour cette période.</p>";
+  }else{
+    h+="<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;width:100%'><tr><th>N°</th><th>Nom et prénom</th><th>Sexe</th><th>Moyenne /10</th>"+(type==="difficultes"?"<th>Matières faibles</th>":"<th>Appréciation</th>")+"</tr>";
+    filtres.forEach((e,i)=>{
+      h+="<tr><td>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+"</td><td>"+e.sexe+"</td><td style='font-weight:800;text-align:center'>"+e.moy.toFixed(2)+"</td><td>"+(type==="difficultes"?(e.faibles.join(", ")||"-"):appreciation(e.moy.toFixed(2)))+"</td></tr>";
+    });
+    h+="</table>";
+  }
+  h+="</div>";
+  document.getElementById("content").innerHTML=h;
+}
 function renderRubs(){
   let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆"};
   let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année"};
