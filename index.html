@@ -1054,7 +1054,6 @@ function ligneSuivante(el){
   let tr=el.closest("tr");if(!tr||tr!==tr.parentNode.lastElementChild||!el.value.trim())return;
   let d={};document.querySelectorAll("#content input[data-k],#content textarea[data-k],#content select[data-k]").forEach(i=>{d[i.dataset.k]=i.type==="checkbox"?(i.checked?"1":""):i.value});
   localStorage.setItem(key(),JSON.stringify(d));
-  let k="eprepa5_"+curCls+"_"+curRub+"_extra";localStorage.setItem(k,parseInt(localStorage.getItem(k)||"0")+1);
   let dk=el.dataset.k;setSousEleve("tous");
   let n=document.querySelector('[data-k="'+dk+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}
 }
