@@ -1082,6 +1082,9 @@ function revenirAutre(btn){
   inp.previousElementSibling.style.display="block";
   btn.style.display="none";
 }
+function estBiennal(){let p=getProfil();return localStorage.getItem("ecoleBiennal_"+(p?p.code:""))==="1";}
+function maxIdxRedoub(){let idx=["CP1","CP2","CE1","CE2","CM1","CM2"].indexOf(curCls);if(idx<0)idx=5;return Math.min(5,idx+(estBiennal()?1:0));}
+function basculerBiennal(el){if(!confirm("Enregistre d'abord tes modifications en cours, elles seront perdues. Continuer ?")){el.checked=!el.checked;return;}let p=getProfil();localStorage.setItem("ecoleBiennal_"+(p?p.code:""),el.checked?"1":"0");renderContent();}
 function excluRedoub(el){
   if(!el.checked)return;
   let prefix=el.dataset.k.split("_")[0]+"_";
