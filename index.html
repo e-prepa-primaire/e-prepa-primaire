@@ -1687,7 +1687,7 @@ if(curRub=="cahier"){
   let isMaths = P("c_discipline")==="Mathématiques";
   document.getElementById("content").innerHTML=`
   <div class="note"><b>${curCls} - 3. Cahier de préparation - Canevas unique</b></div>
-  <div class="top no-print"><button class="btn save" onclick="save()">💾 Enregistrer</button><button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>
+  <div class="top no-print">${curRub=="liste"?`<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:10px"><input type="checkbox" ${estBiennal()?"checked":""} onchange="basculerBiennal(this)" style="width:18px;height:18px"> École à recrutement biennal (3 classes)</label>`:""}<button class="btn save" onclick="save()">💾 Enregistrer</button><button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>
 
   <h3>EN-TÊTE</h3>
   <table>
@@ -1748,7 +1748,7 @@ rows+=`<tr>${cells}</tr>`;
 }
 let titre=rubs.find(r=>r.id==curRub).t;
 let legende = curRub=="liste" ? `<div class="note" style="font-size:12px;text-align:left"><b>Légende Handicap :</b> - = Aucun &nbsp; | &nbsp; <b>DA</b> = Déficience Auditive &nbsp; | &nbsp; <b>DV</b> = Déficience Visuelle &nbsp; | &nbsp; <b>DI</b> = Déficience Intellectuelle &nbsp; | &nbsp; <b>DM</b> = Déficience Motrice &nbsp; | &nbsp; <b>TL</b> = Trouble du Langage &nbsp; | &nbsp; <b>A</b> = Albinisme &nbsp; | &nbsp; <b>P</b> = Polyhandicap</div><div id="dernierModif" style="margin-top:6px;font-weight:700">${window._dernierModif||""}</div>` : "";
-document.getElementById("content").innerHTML=`<div class="note"><b>${curCls} - ${titre}</b></div>${legende}<div class="top no-print"><button class="btn save" onclick="save()">💾 Enregistrer</button><button class="btn" onclick="addLigne()">+ Ajouter une ligne</button><button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div><div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div><div id="recapListe"></div>`;
+document.getElementById("content").innerHTML=`<div class="note"><b>${curCls} - ${titre}</b></div>${legende}<div class="top no-print">${curRub=="liste"?`<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:10px"><input type="checkbox" ${estBiennal()?"checked":""} onchange="basculerBiennal(this)" style="width:18px;height:18px"> École à recrutement biennal (3 classes)</label>`:""}<button class="btn save" onclick="save()">💾 Enregistrer</button><button class="btn" onclick="addLigne()">+ Ajouter une ligne</button><button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div><div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div><div id="recapListe"></div>`;
 if(curRub=="liste")majRecap();
 }
 function calcTotalCahier(){
