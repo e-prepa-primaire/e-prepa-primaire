@@ -1082,6 +1082,16 @@ function revenirAutre(btn){
   inp.previousElementSibling.style.display="block";
   btn.style.display="none";
 }
+function excluRedoub(el){
+  if(!el.checked)return;
+  let prefix=el.dataset.k.split("_")[0]+"_";
+  let estNeant=el.dataset.k.endsWith("_Néant");
+  document.querySelectorAll('input[type="checkbox"][data-k^="'+prefix+'"]').forEach(c=>{
+    if(c===el)return;
+    if(estNeant||c.dataset.k.endsWith("_Néant"))c.checked=false;
+  });
+  majRecap();
+}
 function save(){
   let d={};
   document.querySelectorAll("#content input[data-k], #content textarea[data-k], #content select[data-k]").forEach(i=>{if(i.type=="checkbox")d[i.dataset.k]=i.checked?"1":"";else d[i.dataset.k]=i.value});
