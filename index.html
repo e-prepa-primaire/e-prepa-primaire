@@ -1723,7 +1723,6 @@ if(curRub=="liste"&&j==2){cells+=`<td><select data-k="${k}" onchange="majRecap()
 if(curRub=="liste"&&j==3){cells+=`<td><input type="date" data-k="${k}" value="${v}" onchange="majRecap()"></td>`;continue;}
 if(curRub=="liste"&&j==6){cells+=celluleAutre(k,v,["Artisan","Cultivateur","Commerçant","Fonctionnaire d'État","Salarié du privé","Autre à préciser"],data);continue;}
 if(curRub=="liste"&&j==7){cells+=celluleAutre(k,v,["Musulman","Protestant","Catholique","Animiste","Autre à préciser"],data);continue;}
-if(curRub=="liste"&&j==7){let opts=["Musulman","Protestant","Catholique","Animiste"];cells+=`<td><select data-k="${k}" onchange="majRecap()"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
 if(curRub=="liste"&&j==8){let opts=["-","DA","DV","DI","DM","TL","A","P"];cells+=`<td><select data-k="${k}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
 if(curRub=="liste"&&j==9){let opts=["Néant","Deces","Transfert Arrivee","Transfert Depart","Abandon declare","Abandon non declare"];cells+=`<td><select data-k="${k}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
 if(curRub=="liste"&&j==1){cells+=`<td><input data-k="${k}" value="${esc(v)}" oninput="ligneSuivante(this)"></td>`;continue;}
@@ -1994,13 +1993,13 @@ let total=0,m=0,f=0,ages={},redoub={},prof={},rel={};
 document.querySelectorAll("#content tbody tr").forEach(tr=>{
 let nom=tr.querySelector('td:nth-child(2) input')?.value||"";
 let sexe=tr.querySelector('td:nth-child(3) select')?.value||"";
+let naiss=tr.querySelector('td:nth-child(4) input')?.value||"";
 let profV=tr.querySelector('td:nth-child(7) select')?.value||"";
 let profA=tr.querySelector('td:nth-child(7) input')?.value||"";
 if(profV=="Autre à préciser"&&profA.trim())profV=profA.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
 let relV=tr.querySelector('td:nth-child(8) select')?.value||"";
 let relA=tr.querySelector('td:nth-child(8) input')?.value||"";
 if(relV=="Autre à préciser"&&relA.trim())relV=relA.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
-let relV=tr.querySelector('td:nth-child(8) select')?.value||"";
 if(!nom&&!sexe&&!naiss)return;
 total++;if(sexe=="M")m++;if(sexe=="F")f++;
 if(naiss){let age=anneeRef-parseInt(naiss.slice(0,4));let cle=age<seuil?"Moins de "+seuil+" ans":age+" ans";ages[cle]=(ages[cle]||0)+1;}
