@@ -1057,6 +1057,31 @@ function ligneSuivante(el){
   let dk=el.dataset.k;setSousEleve("tous");
   let n=document.querySelector('[data-k="'+dk+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}
 }
+function celluleAutre(k,v,opts,data){
+  let autreVal=data[k+"_autre"]||"";
+  let fige=(v=="Autre à préciser"&&autreVal.trim());
+  let sel=`<select data-k="${k}" onchange="majRecap();basculerAutre(this)" style="display:${fige?'none':'block'}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select>`;
+  let autre=`<input data-k="${k}_autre" value="${esc(autreVal)}" placeholder="Préciser" oninput="majRecap()" onblur="figerAutre(this)" style="display:${v=='Autre à préciser'?'block':'none'};margin-top:3px">`;
+  let btn=`<button type="button" onclick="revenirAutre(this)" title="Changer" style="display:${fige?'inline-block':'none'};border:none;background:none;cursor:pointer;font-size:13px;padding:2px">✎</button>`;
+  return `<td>${sel}${autre}${btn}</td>`;
+}
+function basculerAutre(sel){
+  let inp=sel.nextElementSibling,btn=inp.nextElementSibling;
+  let a=sel.value=="Autre à préciser";
+  inp.style.display=a?"block":"none";btn.style.display="none";
+  if(a)inp.focus();
+}
+function figerAutre(inp){
+  if(!inp.value.trim())return;
+  inp.previousElementSibling.style.display="none";
+  inp.nextElementSibling.style.display="inline-block";
+  majRecap();
+}
+function revenirAutre(btn){
+  let inp=btn.previousElementSibling;
+  inp.previousElementSibling.style.display="block";
+  btn.style.display="none";
+}
 function save(){
   let d={};
   document.querySelectorAll("#content input[data-k], #content textarea[data-k], #content select[data-k]").forEach(i=>{if(i.type=="checkbox")d[i.dataset.k]=i.checked?"1":"";else d[i.dataset.k]=i.value});
@@ -1078,6 +1103,8 @@ function save(){
       if(!r["c9"])r["c9"]="Néant";
       let requis=[["c2","Sexe"],["c3","Date de naissance"],["c4","Lieu de naissance"],["c6","Profession des parents"],["c7","Religion"]];
       requis.forEach(([c,lib])=>{if(!(r[c]||"").toString().trim()){erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+lib+" manquant");let el=document.querySelector('[data-k="x'+idx+c+'"]');if(el)el.classList.add("champ-manquant");}});
+            if(r["c6"]==="Autre à préciser"&&!(r["c6_autre"]||"").trim())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Profession à préciser");
+      if(r["c7"]==="Autre à préciser"&&!(r["c7_autre"]||"").trim())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Religion à préciser");
       let redoub=Object.keys(r).some(s=>s.startsWith("c5_")&&r[s]==="1");
       if(!redoub)erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Classe redoublée non cochée (cocher Néant si aucune)");
     });
@@ -1432,11 +1459,13 @@ function imprimerListe(){
     const naissFr=naiss?new Date(naiss+"T12:00:00").toLocaleDateString("fr-FR"):"";
     const red=optsRed.filter(o=>data["x"+i+"c5_"+o]==="1").join(", ");
     let prof=data["x"+i+"c6"]||"";
+    let rel=data["x"+i+"c7"]||"";
+    if(rel==="Autre à préciser" && data["x"+i+"c7_autre"]) rel=data["x"+i+"c7_autre"];
     if(prof==="Autre à préciser" && data["x"+i+"c6_autre"]) prof=data["x"+i+"c6_autre"];
     lignes.push({
       nom:nom.toUpperCase(),sexe:data["x"+i+"c2"]||"",naiss:naiss,naissFr:naissFr,
       lieu:data["x"+i+"c4"]||"",red:red,prof:prof,
-      rel:data["x"+i+"c7"]||"",hand:data["x"+i+"c8"]||"",statut:data["x"+i+"c9"]||""
+      rel:rel,hand:data["x"+i+"c8"]||"",statut:data["x"+i+"c9"]||""
     });
   }
 
@@ -1692,8 +1721,8 @@ let k="x"+i+"c"+j;let v=data[k]||"";
 if(curRub=="liste"&&j==0){cells+=`<td style="width:38px"><input data-k="${k}" value="${i+1}" readonly></td>`;continue;}
 if(curRub=="liste"&&j==2){cells+=`<td><select data-k="${k}" onchange="majRecap()"><option value=""></option><option value="M" ${v=="M"?"selected":""}>M</option><option value="F" ${v=="F"?"selected":""}>F</option></select></td>`;continue;}
 if(curRub=="liste"&&j==3){cells+=`<td><input type="date" data-k="${k}" value="${v}" onchange="majRecap()"></td>`;continue;}
-if(curRub=="liste"&&j==5){let opts=["CP1","CP2","CE1","CE2","CM1","CM2","Néant"];let cb=opts.map(o=>{let kk=k+"_"+o;let chk=data[kk]=="1"?"checked":"";return `<label style="display:flex;align-items:center;gap:2px;font-size:10px;line-height:1.1;white-space:nowrap"><input type="checkbox" data-k="${kk}" ${chk} onchange="majRecap()" style="width:12px;height:12px;margin:0"> ${o}</label>`}).join("");cells+=`<td style="text-align:left;padding:2px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:1px 4px">${cb}</div></td>`;continue;}
-if(curRub=="liste"&&j==6){let opts=["Artisan","Cultivateur","Commerçant","Fonctionnaire d'État","Salarié du privé","Autre à préciser"];let sel=`<select data-k="${k}" onchange="majRecap();this.nextElementSibling.style.display=this.value=='Autre à préciser'?'block':'none'"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select>`;let autre=`<input data-k="${k}_autre" value="${data[k+"_autre"]||""}" placeholder="Préciser" style="display:${v=='Autre à préciser'?'block':'none'};margin-top:3px">`;cells+=`<td>${sel}${autre}</td>`;continue;}
+if(curRub=="liste"&&j==6){cells+=celluleAutre(k,v,["Artisan","Cultivateur","Commerçant","Fonctionnaire d'État","Salarié du privé","Autre à préciser"],data);continue;}
+if(curRub=="liste"&&j==7){cells+=celluleAutre(k,v,["Musulman","Protestant","Catholique","Animiste","Autre à préciser"],data);continue;}
 if(curRub=="liste"&&j==7){let opts=["Musulman","Protestant","Catholique","Animiste"];cells+=`<td><select data-k="${k}" onchange="majRecap()"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
 if(curRub=="liste"&&j==8){let opts=["-","DA","DV","DI","DM","TL","A","P"];cells+=`<td><select data-k="${k}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
 if(curRub=="liste"&&j==9){let opts=["Néant","Deces","Transfert Arrivee","Transfert Depart","Abandon declare","Abandon non declare"];cells+=`<td><select data-k="${k}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
@@ -1965,8 +1994,12 @@ let total=0,m=0,f=0,ages={},redoub={},prof={},rel={};
 document.querySelectorAll("#content tbody tr").forEach(tr=>{
 let nom=tr.querySelector('td:nth-child(2) input')?.value||"";
 let sexe=tr.querySelector('td:nth-child(3) select')?.value||"";
-let naiss=tr.querySelector('td:nth-child(4) input')?.value||"";
 let profV=tr.querySelector('td:nth-child(7) select')?.value||"";
+let profA=tr.querySelector('td:nth-child(7) input')?.value||"";
+if(profV=="Autre à préciser"&&profA.trim())profV=profA.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
+let relV=tr.querySelector('td:nth-child(8) select')?.value||"";
+let relA=tr.querySelector('td:nth-child(8) input')?.value||"";
+if(relV=="Autre à préciser"&&relA.trim())relV=relA.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
 let relV=tr.querySelector('td:nth-child(8) select')?.value||"";
 if(!nom&&!sexe&&!naiss)return;
 total++;if(sexe=="M")m++;if(sexe=="F")f++;
