@@ -1115,8 +1115,9 @@ function save(){
       requis.forEach(([c,lib])=>{if(!(r[c]||"").toString().trim()){erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+lib+" manquant");let el=document.querySelector('[data-k="x'+idx+c+'"]');if(el)el.classList.add("champ-manquant");}});
             if(r["c6"]==="Autre à préciser"&&!(r["c6_autre"]||"").trim())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Profession à préciser");
       if(r["c7"]==="Autre à préciser"&&!(r["c7_autre"]||"").trim())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Religion à préciser");
-      let redoub=Object.keys(r).some(s=>s.startsWith("c5_")&&r[s]==="1");
-      if(!redoub)erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Classe redoublée non cochée (cocher Néant si aucune)");
+           let redoubClasses=Object.keys(r).filter(s=>s.startsWith("c5_")&&s!=="c5_Néant"&&r[s]==="1");
+      if(redoubClasses.length===0&&r["c5_Néant"]!=="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Classe redoublée non cochée (cocher Néant si aucune)");
+      if(redoubClasses.length>0&&r["c5_Néant"]==="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Néant coché en plus d'une classe redoublée, incohérent"); 
     });
     if(erreurs.length){alert("⚠️ Enregistrement bloqué, champs obligatoires manquants :\n\n"+erreurs.join("\n"));return;}  
   let liste=[];
