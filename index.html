@@ -1121,6 +1121,7 @@ function save(){
            let redoubClasses=Object.keys(r).filter(s=>s.startsWith("c5_")&&s!=="c5_Néant"&&r[s]==="1");
       if(redoubClasses.length===0&&r["c5_Néant"]!=="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Classe redoublée non cochée (cocher Néant si aucune)");
       if(redoubClasses.length>0&&r["c5_Néant"]==="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Néant coché en plus d'une classe redoublée, incohérent"); 
+          redoubClasses.forEach(s=>{let cl=s.slice(3);let oi=["CP1","CP2","CE1","CE2","CM1","CM2"].indexOf(cl);if(oi>maxIdxRedoub())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+cl+" redoublée impossible pour un élève de "+curCls+(estBiennal()?" même en école biennale":" (école non biennale)"));});
     });
     if(erreurs.length){alert("⚠️ Enregistrement bloqué, champs obligatoires manquants :\n\n"+erreurs.join("\n"));return;}  
   let liste=[];
