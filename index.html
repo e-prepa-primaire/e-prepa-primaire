@@ -1168,6 +1168,7 @@ function getElevesFull(classe){
     return r;
   }catch(e){return [];}
 }
+function controleAgeActif(){let d=new Date();let fin=new Date(d.getFullYear(),6,16);let debut=new Date(d.getFullYear(),8,15);return d<fin||d>=debut;}
 function ageAu31Dec(naiss){
   if(!naiss) return '';
   let y=parseInt(naiss.slice(0,4)); if(isNaN(y)) return '';
