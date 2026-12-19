@@ -1122,6 +1122,15 @@ function save(){
       if(redoubClasses.length===0&&r["c5_Néant"]!=="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Classe redoublée non cochée (cocher Néant si aucune)");
       if(redoubClasses.length>0&&r["c5_Néant"]==="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Néant coché en plus d'une classe redoublée, incohérent"); 
           redoubClasses.forEach(s=>{let cl=s.slice(3);let oi=["CP1","CP2","CE1","CE2","CM1","CM2"].indexOf(cl);if(oi>maxIdxRedoub())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+cl+" redoublée impossible pour un élève de "+curCls+(estBiennal()?" même en école biennale":" (école non biennale)"));});
+            let age=ageAu31Dec(r["c3"]);let ageMin={CP1:6,CP2:7,CE1:8,CE2:9,CM1:10,CM2:11}[curCls]||6;
+      if(age!==""&&controleAgeActif()){
+        if(age>16)erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+age+" ans au 31 décembre, plus de 16 ans, ne peut pas être régulièrement inscrit");
+        else if(age<ageMin-1)erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+age+" ans au 31 décembre, trop jeune pour le "+curCls+(curCls=="CP1" ? ", référer le parent à un centre d'éveil et d'éducation préscolaire" : ""));
+        else if(age==ageMin-1&&r["c3_derog"]!=="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+age+" ans au 31 décembre, accepté en "+curCls+" uniquement par dérogation, cocher la case Dérogation");
+        else if(age>=ageMin&&r["c3_derog"]==="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : dérogation cochée sans motif, "+age+" ans est l'âge normal du "+curCls+", décocher");
+      }
+      let cle=(nom+"|"+(r["c1_pere"]||"")+"|"+(r["c3"]||"")).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+      if(r["c1_pere"]&&r["c3"]){if(vus[cle])erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : doublon de la ligne "+vus[cle]+" (même nom, même père, même date de naissance)");else vus[cle]=parseInt(idx)+1;}
     });
     if(erreurs.length){alert("⚠️ Enregistrement bloqué, champs obligatoires manquants :\n\n"+erreurs.join("\n"));return;}  
   let liste=[];
