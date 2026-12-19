@@ -1108,13 +1108,13 @@ function save(){
       if(!lignes[idx]) lignes[idx]={};
       lignes[idx][m[2]]=d[k];
     });
-      let erreurs=[];
+      let erreurs=[];let vus={};
     document.querySelectorAll(".champ-manquant").forEach(e=>e.classList.remove("champ-manquant"));
     Object.keys(lignes).forEach(idx=>{
       let r=lignes[idx],nom=(r["c1"]||"").toString().trim();if(!nom)return;
       if(!r["c8"])r["c8"]="-";
       if(!r["c9"])r["c9"]="Néant";
-      let requis=[["c2","Sexe"],["c3","Date de naissance"],["c4","Lieu de naissance"],["c6","Profession des parents"],["c7","Religion"]];
+      let requis=[["c2","Sexe"], ["c1_pere","Nom du père"],["c3","Date de naissance"],["c4","Lieu de naissance"],["c6","Profession des parents"],["c7","Religion"]];
       requis.forEach(([c,lib])=>{if(!(r[c]||"").toString().trim()){erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+lib+" manquant");let el=document.querySelector('[data-k="x'+idx+c+'"]');if(el)el.classList.add("champ-manquant");}});
             if(r["c6"]==="Autre à préciser"&&!(r["c6_autre"]||"").trim())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Profession à préciser");
       if(r["c7"]==="Autre à préciser"&&!(r["c7_autre"]||"").trim())erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : Religion à préciser");
