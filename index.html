@@ -1172,7 +1172,7 @@ function controleAgeActif(){let d=new Date();let fin=new Date(d.getFullYear(),6,
 function ageAu31Dec(naiss){
   if(!naiss) return '';
   let y=parseInt(naiss.slice(0,4)); if(isNaN(y)) return '';
-  return new Date().getFullYear()-y;
+  let d=new Date();let debut=new Date(d.getFullYear(),8,15);let anneeRentree=d>=debut?d.getFullYear():d.getFullYear()-1;return anneeRentree-y;
 }
 function moyTri(classe,tri,si){
   let d=getReleve(classe,tri); let mats=MATIERES_RELEVE[classe]||[];
