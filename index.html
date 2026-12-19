@@ -1129,7 +1129,7 @@ function save(){
         else if(age==ageMin-1&&r["c3_derog"]!=="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : "+age+" ans au 31 décembre, accepté en "+curCls+" uniquement par dérogation, cocher la case Dérogation");
         else if(age>=ageMin&&r["c3_derog"]==="1")erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : dérogation cochée sans motif, "+age+" ans est l'âge normal du "+curCls+", décocher");
       }
-      let cle=(nom+"|"+(r["c1_pere"]||"")+"|"+(r["c3"]||"")).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+      let cle=(nom+"|"+(r["c1_pere"]||"")+"|"+(r["c3"]||"")).toUpperCase().normalize("NFD").replace(/[^A-Z0-9|]/g,"");
       if(r["c1_pere"]&&r["c3"]){if(vus[cle])erreurs.push("Ligne "+(parseInt(idx)+1)+", "+nom+" : doublon de la ligne "+vus[cle]+" (même nom, même père, même date de naissance)");else vus[cle]=parseInt(idx)+1;}
     });
     if(erreurs.length){alert("⚠️ Enregistrement bloqué, champs obligatoires manquants :\n\n"+erreurs.join("\n"));return;}  
