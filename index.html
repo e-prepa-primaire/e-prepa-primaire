@@ -1288,7 +1288,7 @@ function setSousEleve(id){
   renderSousEleves();
   if(id==="tous"){
   curRub="liste";renderContent();
-  const btn="<div style='padding:10px 10px 0;display:flex;gap:8px;flex-wrap:wrap'><button onclick='imprimerListe()' style='padding:8px 14px;border-radius:20px;background:#111;color:white;font-weight:700'>🖨️ Imprimer la liste</button><button onclick='exporterListe()' style='padding:8px 14px;border-radius:20px;background:#0b6b3a;color:white;font-weight:700'>💾 Exporter</button><button onclick='importerListe()' style='padding:8px 14px;border-radius:20px;background:#1565c0;color:white;font-weight:700'>📥 Importer</button><button id="btnFiliation" onclick="basculerFiliation(this)" style="padding:8px 14px;border-radius:20px;background:#6a1b9a;color:white;font-weight:700">👁 Filiation</button></div>";
+  const btn="<div style='padding:10px 10px 0;display:flex;gap:8px;flex-wrap:wrap'><button onclick='imprimerListe()' style='padding:8px 14px;border-radius:20px;background:#111;color:white;font-weight:700'>🖨️ Imprimer la liste</button><button onclick='exporterListe()' style='padding:8px 14px;border-radius:20px;background:#0b6b3a;color:white;font-weight:700'>💾 Exporter</button><button onclick='importerListe()' style='padding:8px 14px;border-radius:20px;background:#1565c0;color:white;font-weight:700'>📥 Importer</button><button id='btnFiliation' onclick='basculerFiliation(this)' style='padding:8px 14px;border-radius:20px;background:#6a1b9a;color:white;font-weight:700'>👁 Filiation</button></div>";
     document.getElementById("content").insertAdjacentHTML("afterbegin",btn);
   return;
 }
