@@ -2233,5 +2233,36 @@ function surveillerDates(){
 }
 setInterval(surveillerDates, 500);
 </script>
+<script>
+window.addEventListener("beforeprint",()=>{
+  document.querySelectorAll(".doublon-print").forEach(e=>e.remove());
+  if(typeof curRub!=="undefined"&&curRub!=="liste")return;
+  let vus={},compteur={};
+  document.querySelectorAll('input[data-k$="c1"]').forEach(inp=>{
+    let m=inp.dataset.k.match(/^x(\d+)c1$/);if(!m)return;
+    let idx=m[1],nom=inp.value.trim();if(!nom)return;
+    let pere=(document.querySelector('[data-k="x'+idx+'c1_pere"]')||{}).value||"";
+    let naiss=(document.querySelector('[data-k="x'+idx+'c3"]')||{}).value||"";
+    if(!pere||!naiss)return;
+    let cle=(nom+"|"+pere+"|"+naiss).toUpperCase().normalize("NFD").replace(/[^A-Z0-9|]/g,"");
+    compteur[cle]=(compteur[cle]||0)+1;
+    if(vus[cle])vus[cle].push({inp:inp,nom:nom,pere:pere,n:compteur[cle]});
+    else vus[cle]=[{inp:inp,nom:nom,pere:pere,n:1}];
+  });
+  Object.values(vus).forEach(groupe=>{
+    if(groupe.length<2)return;
+    groupe.forEach(o=>{
+      let s=document.createElement("div");
+      s.className="doublon-print";
+      s.style.cssText="color:#c0392b;font-weight:700;font-size:11px;margin-top:2px";
+      s.textContent="⚠️ Doublon "+o.n+" : "+o.nom+" de "+o.pere;
+      o.inp.parentElement.appendChild(s);
+    });
+  });
+});
+window.addEventListener("afterprint",()=>{
+  document.querySelectorAll(".doublon-print").forEach(e=>e.remove());
+});
+</script>
 </body>
 </html>
