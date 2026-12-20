@@ -1742,7 +1742,7 @@ if(curRub=="cahier"){
 let extra=parseInt(localStorage.getItem("eprepa5_"+curCls+"_"+curRub+"_extra")||"0");
 let nbLignes=0;Object.keys(data).forEach(k=>{let m=k.match(/^x(\d+)c1$/);if(m&&data[k])nbLignes=Math.max(nbLignes,parseInt(m[1])+1)});
 let cfg={cahier:{cols:["Date","Matière","Objectif","Ce que je vais faire"],rows:5},liste:{cols:["N°","Nom et prénom","Sexe","Date de naissance","Lieu de naissance","Classe redoublée","Profession des parents","Religion","Type handicap","Statut fin annee"],rows:Math.max(2,nbLignes+2)+extra},plan:{cols:["Objectifs Intermédiaires","Activités pédagogiques du Maître","Calendrier d'exécution","Indicateurs de Progrès","Méthodes de Collecte des données"],rows:4}}[curRub];
-let head=cfg.cols.map((c,ci)=>`<th style="${curRub=="liste"&&ci==0?"width:38px":""}">${c}</th>`).join("");
+let head=cfg.cols.map((c,ci)=>`<th style="${curRub=="liste"&&ci==0?"width:38px":""}">${c}</th>`+(curRub=="liste"&&ci==1?`<th class="col-filiation">Filiation des parents<br><span style="font-size:10px;font-weight:400">Père / Mère</span></th>`:"")).join("");
 let rows="";
 for(let i=0;i<cfg.rows;i++){
 let cells="";
@@ -1756,7 +1756,7 @@ if(curRub=="liste"&&j==6){cells+=celluleAutre(k,v,["Artisan","Cultivateur","Comm
 if(curRub=="liste"&&j==7){cells+=celluleAutre(k,v,["Musulman","Protestant","Catholique","Animiste","Autre à préciser"],data);continue;}
 if(curRub=="liste"&&j==8){let opts=["-","DA","DV","DI","DM","TL","A","P"];cells+=`<td><select data-k="${k}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
 if(curRub=="liste"&&j==9){let opts=["Néant","Deces","Transfert Arrivee","Transfert Depart","Abandon declare","Abandon non declare"];cells+=`<td><select data-k="${k}"><option value=""></option>${opts.map(o=>`<option ${v==o?"selected":""}>${o}</option>`).join("")}</select></td>`;continue;}
-if(curRub=="liste"&&j==1){cells+=`<td><input data-k="${k}" value="${esc(v)}" oninput="ligneSuivante(this)"><input data-k="${k}_pere" value="${esc(data[k+"_pere"]||"")}" placeholder="Nom du père" style="font-size:11px;margin-top:2px"></td>`;continue;}
+if(curRub=="liste"&&j==1){let pere=data[k+"_pere"]||"",mere=data[k+"_mere"]||"";let coul=!v?"transparent":(pere&&mere?"#2e7d32":(pere||mere?"#e65100":"#c62828"));cells+=`<td><div style="display:flex;align-items:center;gap:4px"><span title="Filiation" style="width:10px;height:10px;border-radius:50%;background:${coul};flex:none"></span><input data-k="${k}" value="${esc(v)}" oninput="ligneSuivante(this)"></div></td><td class="col-filiation"><input data-k="${k}_pere" value="${esc(pere)}" placeholder="Nom du père" style="font-size:11px"><input data-k="${k}_mere" value="${esc(mere)}" placeholder="Nom de la mère" style="font-size:11px;margin-top:2px"></td>`;continue;}
 cells+=`<td><input data-k="${k}" value="${esc(v)}"></td>`;
 }
 rows+=`<tr>${cells}</tr>`;
