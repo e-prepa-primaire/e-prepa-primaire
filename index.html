@@ -2238,5 +2238,17 @@ function surveillerDates(){
 }
 setInterval(surveillerDates, 500);
 </script>
+<style>
+.col-filiation{display:none}
+body.filiation-ouverte .col-filiation{display:table-cell}
+@media print{.col-filiation{display:none!important}}
+</style>
+<script>
+function basculerFiliation(btn){
+  let ouvert=document.body.classList.toggle("filiation-ouverte");
+  btn.textContent=ouvert?"🙈 Masquer la filiation":"👁 Filiation";
+  btn.style.background=ouvert?"#c62828":"#6a1b9a";
+}
+</script>
 </body>
 </html>
