@@ -1488,7 +1488,7 @@ function imprimerListe(){
     if(rel==="Autre à préciser" && data["x"+i+"c7_autre"]) rel=data["x"+i+"c7_autre"];
     if(prof==="Autre à préciser" && data["x"+i+"c6_autre"]) prof=data["x"+i+"c6_autre"];
     lignes.push({
-      nom:nom.toUpperCase(),sexe:data["x"+i+"c2"]||"",naiss:naiss,naissFr:naissFr,
+      nom:nom.toUpperCase(),pere:data["x"+i+"c1_pere"]||"",sexe:data["x"+i+"c2"]||"",naiss:naiss,naissFr:naissFr,
       lieu:data["x"+i+"c4"]||"",red:red,prof:prof,
       rel:rel,hand:data["x"+i+"c8"]||"",statut:data["x"+i+"c9"]||""
     });
