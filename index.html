@@ -1493,7 +1493,15 @@ function imprimerListe(){
       rel:rel,hand:data["x"+i+"c8"]||"",statut:data["x"+i+"c9"]||""
     });
   }
-
+  let vusD={},compteurD={};
+  lignes.forEach(e=>{
+    if(!e.pere||!e.naiss)return;
+    let cle=(e.nom+"|"+e.pere+"|"+e.naiss).toUpperCase().normalize("NFD").replace(/[^A-Z0-9|]/g,"");
+    compteurD[cle]=(compteurD[cle]||0)+1;
+    e._cleD=cle;e._nD=compteurD[cle];
+    vusD[cle]=(vusD[cle]||0)+1;
+  });
+  lignes.forEach(e=>{if(e._cleD&&vusD[e._cleD]>1)e.doublon=e._nD;});
   // Récapitulatif, même calcul que majRecap
   const seuil={CP1:7,CP2:8,CE1:9,CE2:10,CM1:11,CM2:12}[curCls]||7;
   const anneeRef=new Date().getFullYear();
