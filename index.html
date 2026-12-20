@@ -1520,10 +1520,9 @@ function imprimerListe(){
   h+="<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;margin:0}h1{text-align:center;font-size:26px;margin:0 0 6px}h2{text-align:center;font-size:17px;font-weight:normal;margin:0 0 18px}h3{font-size:17px;margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #333;padding:7px 6px}th{background:#eee}.grille{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;align-items:start;margin-top:18px}.recap{width:100%;font-size:15px}.recap td,.recap th{padding:6px 8px}.saut{page-break-before:always}</style></head><body>";
   h+="<table><tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
   lignes.forEach((e,i)=>{
-    h+="<tr><td style='text-align:center'>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+(e.doublon?"<div style='color:#c0392b;font-weight:700;font-size:11px'>⚠️ Doublon "+e.doublon+" : "+e.nom+" de "+e.pere+"</div>":"")+"</td>
+    h+="<tr><td style='text-align:center'>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+(e.doublon?"<div style='color:#c0392b;font-weight:700;font-size:11px'>⚠️ Doublon "+e.doublon+" : "+e.nom+" de "+e.pere+"</div>":"")+"</td><td style='text-align:center'>"+e.sexe+"</td><td>"+e.naissFr+"</td><td>"+e.lieu+"</td><td>"+e.red+"</td><td>"+e.prof+"</td><td>"+e.rel+"</td><td>"+e.hand+"</td><td>"+e.statut+"</td></tr>";  
   });
   h+="</table>";
-
   h+="<div class='saut'><h1>Récapitulatif - "+curCls+" - au 31 décembre "+anneeRef+"</h1>";
 h+="<div class='grille'>";
 h+="<div><h3>Effectif</h3><table class='recap'><tr><th>Total</th><th>Garçons (M)</th><th>Filles (F)</th></tr><tr><td>"+lignes.length+"</td><td>"+m+"</td><td>"+f+"</td></tr></table></div>";
@@ -1534,7 +1533,6 @@ h+=bloc("Par religion",rels,Object.keys(rels));
 h+="</div>";
 h+="<p style='margin-top:36px'>Titulaire : ________ &nbsp;&nbsp; Directeur : ________ &nbsp;&nbsp; Visa CCEB : ________</p></div>";
   h+="<script>window.onload=function(){window.print();}<\/script></body></html>";
-
   const w=window.open("","_blank");
   if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
   w.document.write(h);
@@ -1631,7 +1629,6 @@ anaRows+=`<tr><td>${ta("plan_prob"+i,2,"")}</td><td>${ta("plan_manif"+i,2,"")}</
 document.getElementById("content").innerHTML=`<div class="plan-page">
 <div class="note"><b>${curCls} - 5. Plan d'amélioration</b><br>OUTIL D'APPUI / CONSEIL A L'ENCADREMENT PEDAGOGIQUE</div>
 <div class="top no-print">${curRub=="liste"&&!controleAgeActif()?`<div style="background:#fff3cd;border:1px solid #e6a817;color:#7a5b00;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:700;margin-right:10px">⚠️ Hors année scolaire : contrôle d'âge suspendu jusqu'au 15 septembre</div>`:""}${curRub=="liste"?`<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:10px"><input type="checkbox" ${estBiennal()?"checked":""} onchange="basculerBiennal(this)" style="width:18px;height:18px"> École à recrutement biennal (3 classes)</label>`:""}<button class="btn save" onclick="save()">💾 Enregistrer</button><button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>
-
 <h3>I. IDENTIFICATION</h3>
 <table>
 <tr><td style="text-align:left">Circonscription d'Education de Base de :</td><td>${inp("plan_ceb")}</td></tr>
