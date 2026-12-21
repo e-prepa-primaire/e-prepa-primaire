@@ -2022,19 +2022,16 @@ let seuil={CP1:7,CP2:8,CE1:9,CE2:10,CM1:11,CM2:12}[curCls]||7;
 let anneeRef=new Date().getFullYear();
 let total=0,m=0,f=0,ages={},redoub={},prof={},rel={};
 document.querySelectorAll("#content tbody tr").forEach(tr=>{
-let nom=tr.querySelector('td:nth-child(2) input')?.value||"";
-let sexe=tr.querySelector('td:nth-child(3) select')?.value||"";
-let naiss=tr.querySelector('td:nth-child(4) input')?.value||"";
-let profV=tr.querySelector('td:nth-child(7) select')?.value||"";
-let profA=tr.querySelector('td:nth-child(7) input')?.value||"";
+let val={};
+tr.querySelectorAll("[data-k]").forEach(el=>{let c=el.dataset.k.replace(/^x\d+/,"");if(el.type==="checkbox"){if(el.checked){let lab=el.parentElement.textContent.trim();redoub[lab]=(redoub[lab]||0)+1;}}else val[c]=el.value||"";});
+let nom=val.c1||"",sexe=val.c2||"",naiss=val.c3||"";
+let profV=val.c6||"",profA=val.c6_autre||"";
 if(profV=="Autre à préciser"&&profA.trim())profV=profA.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
-let relV=tr.querySelector('td:nth-child(8) select')?.value||"";
-let relA=tr.querySelector('td:nth-child(8) input')?.value||"";
+let relV=val.c7||"",relA=val.c7_autre||"";
 if(relV=="Autre à préciser"&&relA.trim())relV=relA.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
 if(!nom&&!sexe&&!naiss)return;
 total++;if(sexe=="M")m++;if(sexe=="F")f++;
 if(naiss){let age=anneeRef-parseInt(naiss.slice(0,4));let cle=age<seuil?"Moins de "+seuil+" ans":age+" ans";ages[cle]=(ages[cle]||0)+1;}
-tr.querySelectorAll('td:nth-child(6) input[type=checkbox]').forEach(cb=>{if(cb.checked){let lab=cb.parentElement.textContent.trim();redoub[lab]=(redoub[lab]||0)+1;}});
 if(profV)prof[profV]=(prof[profV]||0)+1;
 if(relV)rel[relV]=(rel[relV]||0)+1;
 });
