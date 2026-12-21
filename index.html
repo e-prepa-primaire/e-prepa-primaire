@@ -1520,7 +1520,7 @@ function imprimerListe(){
   h+="<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;margin:0}h1{text-align:center;font-size:26px;margin:0 0 6px}h2{text-align:center;font-size:17px;font-weight:normal;margin:0 0 18px}h3{font-size:17px;margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #333;padding:7px 6px}th{background:#eee}.grille{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;align-items:start;margin-top:18px}.recap{width:100%;font-size:15px}.recap td,.recap th{padding:6px 8px}.saut{page-break-before:always}</style></head><body>";
   h+="<table><tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
   lignes.forEach((e,i)=>{
-    h+="<tr><td style='text-align:center'>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+(e.doublon?"<div style='color:#c0392b;font-weight:700;font-size:11px'>⚠️ Doublon "+e.doublon+" : "+e.nom+" de "+(e.pere||"père non renseigné")+"</div>":"")+"</td><td style='text-align:center'>"+e.sexe+"</td><td>"+e.naissFr+"</td><td>"+e.lieu+"</td><td>"+e.red+"</td><td>"+e.prof+"</td><td>"+e.rel+"</td><td>"+e.hand+"</td><td>"+e.statut+"</td></tr>";  
+    h+="<tr><td style='text-align:center'>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+(e.doublon?"<div style='color:#c0392b;font-weight:700;font-size:11px'>"⚠️ Homonyme "+e.doublon+" : de "+(e.pere||"père non renseigné")+" et de "+(e.mere||"mère non renseignée")+"</div>":"")+"</td><td style='text-align:center'>"+e.sexe+"</td><td>"+e.naissFr+"</td><td>"+e.lieu+"</td><td>"+e.red+"</td><td>"+e.prof+"</td><td>"+e.rel+"</td><td>"+e.hand+"</td><td>"+e.statut+"</td></tr>";  
   });
   h+="</table>";
   h+="<div class='saut'><h1>Récapitulatif - "+curCls+" - au 31 décembre "+anneeRef+"</h1>";
