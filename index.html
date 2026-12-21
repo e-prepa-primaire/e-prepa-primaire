@@ -1496,7 +1496,7 @@ function imprimerListe(){
   let vusD={},compteurD={};
   lignes.forEach(e=>{
     if(!e.naiss)return;
-    let cle=(e.nom+"|"+e.pere+"|"+e.naiss).toUpperCase().normalize("NFD").replace(/[^A-Z0-9|]/g,"");
+    let cle=(e.nom+"|"+e.naiss).toUpperCase().normalize("NFD").replace(/[^A-Z0-9|]/g,"");
     compteurD[cle]=(compteurD[cle]||0)+1;
     e._cleD=cle;e._nD=compteurD[cle];
     vusD[cle]=(vusD[cle]||0)+1;
