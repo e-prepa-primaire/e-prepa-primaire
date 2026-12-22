@@ -2071,6 +2071,12 @@ oi:[["Former correctement les lettres et tenir l'outil scripteur","Exercices de 
 let cle=discChoisie.includes("math")||discChoisie.includes("calcul")?"math":discChoisie.includes("lect")?"lect":discChoisie.includes("crit")?"ecri":null;
 if(cle && (!document.querySelector('[data-k="plan_manif0"]').value || confirm("Remplacer la proposition actuelle ? Tes modifications manuelles dans ces tableaux seront perdues."))){
 let b=BANQUE[cle],eff=g+f;
+let sel=taux.find(o=>{let d=o.disc.toLowerCase();return d.includes(discChoisie)||discChoisie.includes(d);})||choix;
+setF("plan_faibles_en",sel.disc.toLowerCase());
+setF("plan_obj_disc",sel.disc.toLowerCase());
+setF("plan_obj_de",sel.t+" %");
+setF("plan_obj_a",Math.min(85,sel.t+30)+" %");
+setF("plan_date",new Date().toLocaleDateString("fr-FR"));
 setF("plan_prob0",b.prob);
 b.manif.forEach((m,i)=>setF("plan_manif"+i,m));
 b.cause.forEach((c,i)=>setF("plan_cause"+i,c));
