@@ -1619,7 +1619,7 @@ let P=(k)=>data[k]||"";
 let inp=(k,ph="")=>`<input data-k="${k}" value="${esc(P(k))}" placeholder="${ph}">`;
 let ta=(k,rows=2,ph="")=>`<textarea data-k="${k}" rows="${rows}" placeholder="${ph}">${P(k)}</textarea>`;
 let discRows="";
-for(let i=0;i<10;i++){
+for(let i=0;i<Math.max(10,(MATIERES_RELEVE[curCls]||[]).length);i++){
 discRows+=`<tr><td>${ta("plan_disc"+i,1,"Discipline")}</td><td>${inp("plan_taux"+i,"%")}</td></tr>`;
 }
 let anaRows="";
