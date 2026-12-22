@@ -1547,6 +1547,102 @@ function renderRubs(){
 function setRub(id){curRub=id;renderRubs();renderContent()}
 function groupRow(idx,clsName,firstLabel){let cols=rep[curCls];let html=`<th>${firstLabel}</th>`;let i=0;while(i<cols.length){let j=i;while(j<cols.length&&cols[j][idx]==cols[i][idx])j++;let span=j-i;html+=`<th colspan="${span}" class="${clsName}">${cols[i][idx]}</th>`;i=j;}return `<tr>${html}</tr>`;}
 function esc(s){return String(s).replace(/"/g,'')}
+const DISC_SYNOPTIQUE={
+ CP:[["Lecture",["Lecture"]],["Calcul",["Mathématiques"]],["Langage",["Expression orale"]],["Exercices d'observation/sensoriels",["Exercices sensoriels"]],["Écriture",["Écriture"]],["Copie",["Copie"]],["TIC",["TIC"]],["ECP",["ECP"]]],
+ CE:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Grammaire",["Grammaire"]],["Conjugaison",["Conjugaison"]],["Orthographe",["Orthographe"]],["Expression écrite",["Expression écrite"]],["Histoire-géographie",["Histoire","Géographie"]],["Observation",["Exercices d’observation"]],["Vocabulaire",["Vocabulaire"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]],
+ CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]]
+};
+let evalTri="T1", evalVue="classe";
+function coursDe(c){return c.slice(0,2);}
+function elevesSexe(classe){
+  let d={}; try{d=JSON.parse(localStorage.getItem("eprepa5_"+classe+"_liste")||"{}");}catch(e){}
+  let r=[];
+  for(let i=0;i<80;i++){let n=(d["x"+i+"c1"]||"").trim().toUpperCase();
+    if(n)r.push({nom:n,sexe:(d["x"+i+"c2"]||"").trim().toUpperCase()});}
+  r.sort((a,b)=>a.nom.localeCompare(b.nom)); return r;
+}
+function noteSur10(classe,notes,noms){
+  const mats=MATIERES_RELEVE[classe]||[]; let vals=[];
+  noms.forEach(nom=>{const i=mats.findIndex(m=>m[0]===nom);
+    if(i>=0){const v=parseFloat(notes&&notes[i]);
+      if(!isNaN(v))vals.push(v/mats[i][1]*10);}});
+  if(!vals.length)return null;
+  return vals.reduce((a,b)=>a+b,0)/vals.length;
+}
+function statsSynoptique(classes,tri){
+  const cours=coursDe(classes[0]);
+  let comp={F:0,G:0,T:0};
+  let disc=DISC_SYNOPTIQUE[cours].map(([label,noms])=>({label,noms,
+    bas:{F:0,G:0,T:0},haut:{F:0,G:0,T:0},comp:{F:0,G:0,T:0}}));
+  classes.forEach(classe=>{
+    const eleves=elevesSexe(classe), rel=getReleve(classe,tri);
+    eleves.forEach((el,idx)=>{
+      const notes=rel[idx]||{};
+      const aCompose=Object.keys(notes).some(k=>notes[k]!==""&&notes[k]!=null);
+      if(!aCompose)return;
+      const s=(el.sexe==="F")?"F":"G";
+      comp[s]++; comp.T++;
+      disc.forEach(d=>{
+        const n=noteSur10(classe,notes,d.noms);
+        if(n===null)return;
+        d.comp[s]++; d.comp.T++;
+        const tranche=(n>=5)?"haut":"bas";
+        d[tranche][s]++; d[tranche].T++;
+      });
+    });
+  });
+  return {comp,disc};
+}
+function pct(a,b){return b?Math.round(a/b*100):0;}
+function htmlSynoptique(classes,tri,titre){
+  const {comp,disc}=statsSynoptique(classes,tri);
+  let h=`<h3>${titre}</h3><p>Effectifs ayant composé : Filles ${comp.F} &nbsp; Garçons ${comp.G} &nbsp; Total ${comp.T}</p>`;
+  h+=`<div class="scroll"><table><tr><th>Discipline</th><th colspan="3">0 à 4,99</th><th colspan="3">5 à 10</th><th colspan="3">% de 5 à 10</th></tr>`;
+  h+=`<tr><th></th><th>F</th><th>G</th><th>T</th><th>F</th><th>G</th><th>T</th><th>F</th><th>G</th><th>T</th></tr>`;
+  disc.forEach(d=>{
+    h+=`<tr><td style="text-align:left"><b>${d.label}</b></td>`+
+    `<td>${d.bas.F}</td><td>${d.bas.G}</td><td>${d.bas.T}</td>`+
+    `<td>${d.haut.F}</td><td>${d.haut.G}</td><td>${d.haut.T}</td>`+
+    `<td>${pct(d.haut.F,d.comp.F)}%</td><td>${pct(d.haut.G,d.comp.G)}%</td><td>${pct(d.haut.T,d.comp.T)}%</td></tr>`;
+  });
+  return h+"</table></div>";
+}
+function htmlBilan(classe,tri){
+  const {comp,disc}=statsSynoptique([classe],tri);
+  let plan={}; try{plan=JSON.parse(localStorage.getItem("eprepa5_"+classe+"_plan")||"{}");}catch(e){}
+  const discProb=(plan.plan_obj_disc||"").trim().toLowerCase();
+  const vise=parseFloat(plan.plan_obj_a);
+  const d=disc.find(x=>x.label.toLowerCase()===discProb||discProb.includes(x.label.toLowerCase()));
+  const atteint=d?pct(d.haut.T,d.comp.T):null;
+  let h=`<h3>Bilan ${classe} - ${tri}</h3><table>`;
+  h+=`<tr><td style="text-align:left">Effectifs ayant composé</td><td>F ${comp.F}</td><td>G ${comp.G}</td><td>T ${comp.T}</td></tr>`;
+  if(d){
+    h+=`<tr><td style="text-align:left">Discipline-problème : <b>${d.label}</b></td><td colspan="3">${d.haut.T} élèves sur ${d.comp.T} ont la moyenne</td></tr>`;
+    h+=`<tr><td style="text-align:left">PAI/PAC visé</td><td colspan="3">${isNaN(vise)?"non renseigné dans le plan":vise+"%"}</td></tr>`;
+    h+=`<tr><td style="text-align:left">PAI/PAC atteint</td><td colspan="3"><b>${atteint}%</b></td></tr>`;
+    if(!isNaN(vise))h+=`<tr><td style="text-align:left">Écart</td><td colspan="3">${atteint-vise>=0?"+":""}${atteint-vise} points</td></tr>`;
+  }else{
+    h+=`<tr><td colspan="4">Discipline-problème non reconnue : vérifie qu'elle est écrite dans le plan comme dans le synoptique, par exemple Lecture, Calcul, Problèmes.</td></tr>`;
+  }
+  return h+"</table>";
+}
+function htmlEvaluations(){
+  const cours=coursDe(curCls);
+  const classesCours=[cours+"1",cours+"2"];
+  let h=`<div class="note"><b>${curCls} - 8. Évaluations</b><br>Bilan et tableau synoptique calculés depuis le relevé de notes.</div>`;
+  h+=`<div class="no-print" style="margin:8px 0">`+
+    ["T1","T2","T3"].map(t=>`<button class="btn" style="${evalTri===t?'background:#1a56db;color:#fff':''}" onclick="evalTri='${t}';renderContent()">${t}</button>`).join("")+
+    `<button class="btn" style="${evalVue==='classe'?'background:#ff8c00;color:#fff':''}" onclick="evalVue='classe';renderContent()">Ma classe</button>`+
+    `<button class="btn" style="${evalVue==='cours'?'background:#ff8c00;color:#fff':''}" onclick="evalVue='cours';renderContent()">Synthèse ${cours} (directeur)</button>`+
+    `<button class="btn print" onclick="window.print()">Imprimer</button></div>`;
+  if(evalVue==="classe"){
+    h+=htmlBilan(curCls,evalTri);
+    h+=htmlSynoptique([curCls],evalTri,`Tableau synoptique ${curCls} - ${evalTri}`);
+  }else{
+    h+=htmlSynoptique(classesCours,evalTri,`Synthèse ${cours} de l'école - ${evalTri} (${classesCours.join(" + ")})`);
+  }
+  return h;
+}
 function renderContent(){
 ecouterListePartagee();
 let data=load();
