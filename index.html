@@ -1628,6 +1628,7 @@ anaRows+=`<tr><td>${ta("plan_prob"+i,2,"")}</td><td>${ta("plan_manif"+i,2,"")}</
 }
 document.getElementById("content").innerHTML=`<div class="plan-page">
 <div class="note"><b>${curCls} - 5. Plan d'amélioration</b><br>OUTIL D'APPUI / CONSEIL A L'ENCADREMENT PEDAGOGIQUE</div>
+<div class="no-print" style="margin:8px 0"><button class="btn" style="background:#6a1b9a;color:#fff" onclick="remplirPlanAuto()">✨ Remplir automatiquement</button></div>
 <div class="top no-print">${curRub=="liste"&&!controleAgeActif()?`<div style="background:#fff3cd;border:1px solid #e6a817;color:#7a5b00;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:700;margin-right:10px">⚠️ Hors année scolaire : contrôle d'âge suspendu jusqu'au 15 septembre</div>`:""}${curRub=="liste"?`<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:10px"><input type="checkbox" ${estBiennal()?"checked":""} onchange="basculerBiennal(this)" style="width:18px;height:18px"> École à recrutement biennal (3 classes)</label>`:""}<button class="btn save" onclick="save()">💾 Enregistrer</button><button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>
 <h3>I. IDENTIFICATION</h3>
 <table>
