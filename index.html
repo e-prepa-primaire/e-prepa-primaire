@@ -1654,7 +1654,8 @@ if(curRub==="releve"){
   chargerGroupes(window._classeReleve);
   return;
 }
-if(curRub==="proposition"){
+
+if(curRub=="evaluations"){document.getElementById("content").innerHTML=htmlEvaluations();return;}if(curRub==="proposition"){
   document.getElementById("content").innerHTML=htmlProposition(curCls||"CP1");
   return;
 }
