@@ -994,6 +994,16 @@ function envoyerListePartagee(d){
   }).catch(e=>console.log("Envoi liste Firebase:",e));
   db.collection("historique_listes").add({doc:id,code:p.code,classe:curCls,par:(p.nom||"")+" ("+(p.statut||p.profil||"")+")",le:new Date().toISOString(),nb:Object.keys(d).filter(k=>/^x\d+c1$/.test(k)&&d[k]).length}).catch(e=>console.log("Historique:",e));
 }
+function envoyerRelevePartage(classe,tri){
+  let p=getProfil();
+  if(!p||!p.code||typeof db==="undefined")return;
+  const id=(p.code+"_"+classe+"_releve_"+tri).replace(/\s+/g,"_");
+  db.collection("classes_partagees").doc(id).set({
+    donnees:getReleve(classe,tri),code:p.code,classe:classe,tri:tri,
+    modifiePar:(p.nom||"")+" ("+(p.statut||p.profil||"")+")",
+    modifieLe:new Date().toISOString()
+  }).catch(e=>console.log("Envoi relevé Firebase:",e));
+}
 function ecouterListePartagee(){
   if(curRub!=="liste")return;
   let id=idPartage();if(!id||typeof db==="undefined")return;
