@@ -2046,6 +2046,42 @@ set("plan_faibles_en",choix.disc.toLowerCase());
 set("plan_obj_disc",choix.disc.toLowerCase());
 set("plan_obj_de",choix.t+" %");
 set("plan_obj_a",Math.min(85,choix.t+30)+" %");
+let discChoisie=(document.querySelector('[data-k="plan_choix"]').value||choix.disc).toLowerCase();
+let BANQUE={
+math:{prob:"Les élèves sont faibles en mathématiques",
+manif:["La majorité des élèves ne reconnaît pas les nombres en désordre et compte en sautant des nombres","Les élèves additionnent et soustraient sans manipulation, les résultats sont souvent faux","Les élèves ne comprennent pas les consignes des exercices et des problèmes"],
+cause:["Concrétisation insuffisante : peu de matériel de manipulation en classe","Démarche ASEI/PDSI non maîtrisée, phase de manipulation écourtée","Consignes lues une seule fois, sans reformulation par les élèves"],
+oi:[["Compter, lire et écrire les nombres en ordre et en désordre","Jeux de comptage, étiquettes-nombres, ardoises : dictée de nombres en désordre","Novembre - Décembre"],
+["Additionner et soustraire avec manipulation, puis sans","Manipulation de bâtonnets et de cailloux, puis passage progressif au calcul écrit","Janvier - Février"],
+["Résoudre de petits problèmes en reformulant la consigne","Lecture et reformulation collective des énoncés, schémas au tableau","Mars - Avril"]]},
+lect:{prob:"Les élèves sont faibles en lecture",
+manif:["La majorité des élèves ne reconnaît pas les lettres et les sons en désordre","Les élèves lisent en syllabant, sans fluidité","Les élèves déchiffrent sans comprendre ce qu'ils lisent"],
+cause:["Tableau de lecture et étiquettes-lettres peu utilisés","Temps de lecture individuelle insuffisant, lecture surtout collective","Questions de compréhension rares après la lecture"],
+oi:[["Lire couramment l'alphabet et les sons en ordre et en désordre","Tableau de lecture, étiquettes-lettres pendant les jeux de lecture","Novembre - Décembre"],
+["Lire des syllabes, des mots puis des phrases sans syllaber","Lecture guidée quotidienne, lecture en binômes, concours de lecture","Janvier - Février"],
+["Lire un petit texte et répondre à des questions de compréhension","Lecture silencieuse suivie de questions orales et écrites","Mars - Avril"]]},
+ecri:{prob:"Les élèves sont faibles en écriture",
+manif:["Les élèves tiennent mal l'outil scripteur, les lettres sont mal formées","Les élèves copient avec beaucoup d'erreurs et de lenteur","Les élèves n'écrivent pas de phrases correctes en dictée et en rédaction"],
+cause:["Gestes graphiques peu entraînés, modèles au tableau insuffisants","Copie sans relecture ni correction collective","Dictées préparées rares, règles d'orthographe peu réinvesties"],
+oi:[["Former correctement les lettres et tenir l'outil scripteur","Exercices de graphisme, modèles lignés, correction de la posture","Novembre - Décembre"],
+["Copier un texte court sans erreur","Copie guidée mot à mot, relecture en binômes","Janvier - Février"],
+["Écrire des phrases correctes en dictée préparée","Dictées préparées hebdomadaires, correction collective au tableau","Mars - Avril"]]}
+};
+let cle=discChoisie.includes("math")||discChoisie.includes("calcul")?"math":discChoisie.includes("lect")?"lect":discChoisie.includes("crit")?"ecri":null;
+if(cle){
+let b=BANQUE[cle],eff=g+f;
+set("plan_prob0",b.prob);
+b.manif.forEach((m,i)=>set("plan_manif"+i,m));
+b.cause.forEach((c,i)=>set("plan_cause"+i,c));
+set("plan_diff","Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
+b.oi.forEach((o,i)=>{
+set("x"+i+"c0",o[0]);set("x"+i+"c1",o[1]);set("x"+i+"c2",o[2]);
+set("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissent l'activité":(100-i*10)+" % des élèves réussissent l'activité");
+set("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
+});
+set("plan_res0","Encadreur pédagogique");set("plan_nat0","Visite de classe et leçon modèle");set("plan_per0","Novembre");
+set("plan_res1","Directeur d'école");set("plan_nat1","Suivi de la mise en œuvre du plan");set("plan_per1","Chaque mois");
+}
 alert("Proposition remplie. Vérifie et modifie ce qui ne correspond pas à ta classe, puis Enregistrer.");
 }
 function majRecap(){
