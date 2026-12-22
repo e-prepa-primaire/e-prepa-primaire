@@ -2047,6 +2047,7 @@ set("plan_obj_disc",choix.disc.toLowerCase());
 set("plan_obj_de",choix.t+" %");
 set("plan_obj_a",Math.min(85,choix.t+30)+" %");
 let discChoisie=(document.querySelector('[data-k="plan_choix"]').value||choix.disc).toLowerCase();
+let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el)el.value=v;};
 let BANQUE={
 math:{prob:"Les élèves sont faibles en mathématiques",
 manif:["La majorité des élèves ne reconnaît pas les nombres en désordre et compte en sautant des nombres","Les élèves additionnent et soustraient sans manipulation, les résultats sont souvent faux","Les élèves ne comprennent pas les consignes des exercices et des problèmes"],
@@ -2068,19 +2069,19 @@ oi:[["Former correctement les lettres et tenir l'outil scripteur","Exercices de 
 ["Écrire des phrases correctes en dictée préparée","Dictées préparées hebdomadaires, correction collective au tableau","Mars - Avril"]]}
 };
 let cle=discChoisie.includes("math")||discChoisie.includes("calcul")?"math":discChoisie.includes("lect")?"lect":discChoisie.includes("crit")?"ecri":null;
-if(cle){
+if(cle && (!document.querySelector('[data-k="plan_manif0"]').value || confirm("Remplacer la proposition actuelle ? Tes modifications manuelles dans ces tableaux seront perdues."))){
 let b=BANQUE[cle],eff=g+f;
-set("plan_prob0",b.prob);
-b.manif.forEach((m,i)=>set("plan_manif"+i,m));
-b.cause.forEach((c,i)=>set("plan_cause"+i,c));
-set("plan_diff","Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
+setF("plan_prob0",b.prob);
+b.manif.forEach((m,i)=>setF("plan_manif"+i,m));
+b.cause.forEach((c,i)=>setF("plan_cause"+i,c));
+setF("plan_diff","Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
 b.oi.forEach((o,i)=>{
-set("x"+i+"c0",o[0]);set("x"+i+"c1",o[1]);set("x"+i+"c2",o[2]);
-set("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissent l'activité":(100-i*10)+" % des élèves réussissent l'activité");
-set("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
+setF("x"+i+"c0",o[0]);setF("x"+i+"c1",o[1]);setF("x"+i+"c2",o[2]);
+setF("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissent l'activité":(100-i*10)+" % des élèves réussissent l'activité");
+setF("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
 });
-set("plan_res0","Encadreur pédagogique");set("plan_nat0","Visite de classe et leçon modèle");set("plan_per0","Novembre");
-set("plan_res1","Directeur d'école");set("plan_nat1","Suivi de la mise en œuvre du plan");set("plan_per1","Chaque mois");
+setF("plan_res0","Encadreur pédagogique");setF("plan_nat0","Visite de classe et leçon modèle");setF("plan_per0","Novembre");
+setF("plan_res1","Directeur d'école");setF("plan_nat1","Suivi de la mise en œuvre du plan");setF("plan_per1","Chaque mois");
 }
 alert("Proposition remplie. Vérifie et modifie ce qui ne correspond pas à ta classe, puis Enregistrer.");
 }
