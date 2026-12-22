@@ -2018,6 +2018,36 @@ let d = parseInt((duree||"").replace(/[^0-9]/g,"")||"0");
   }
   window.scrollTo(0,0);
 }
+function remplirPlanAuto(){
+let set=(k,v,force)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v!==""&&v!=null&&(force||!el.value.trim()))el.value=v;};
+let p=getProfil()||{};
+set("plan_ecole",p.ecole);
+if(p.classe==curCls)set("plan_e1",[p.nom,p.statut,p.sexe].filter(Boolean).join(" / "));
+let liste={};try{liste=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_liste")||"{}");}catch(e){}
+let g=0,f=0;Object.keys(liste).forEach(k=>{if(/^x\d+c1$/.test(k)&&liste[k].trim()){let s=liste[k.replace(/c1$/,"c2")];if(s=="M")g++;if(s=="F")f++;}});
+if(g+f){set("plan_effectif",g+f,true);set("plan_g",g,true);set("plan_f",f,true);}
+let mats=MATIERES_RELEVE[curCls]||[],diag=getReleve(curCls,"DIAG"),taux=[];
+mats.forEach((m,i)=>{
+let nb=0,reussis=0;
+Object.keys(diag).forEach(idx=>{let v=parseFloat(diag[idx]&&diag[idx][i]);if(!isNaN(v)){nb++;if(v>=m[1]/2)reussis++;}});
+if(nb)taux.push({disc:m[0],t:Math.round(reussis/nb*100)});
+});
+if(taux.length){
+taux.forEach((o,i)=>{set("plan_disc"+i,o.disc,true);set("plan_taux"+i,o.t+" %",true);});
+}else{
+for(let i=0;i<25;i++){let d=document.querySelector('[data-k="plan_disc'+i+'"]'),t=document.querySelector('[data-k="plan_taux'+i+'"]');if(d&&t&&d.value.trim()&&t.value.trim())taux.push({disc:d.value.trim(),t:parseFloat(t.value)});}
+if(!taux.length){alert("Aucun taux trouvé.\nRemplis d'abord l'Évaluation diagnostique dans le relevé de notes, ou saisis les taux à la main dans le tableau II.1.1, puis relance.");return;}
+}
+let faibles=[...taux].sort((a,b)=>a.t-b.t).slice(0,3);
+faibles.forEach((o,i)=>set("plan_faible"+(i+1),o.disc+" ("+o.t+" %)",true));
+let choix=faibles[0];
+set("plan_choix",choix.disc);
+set("plan_faibles_en",choix.disc.toLowerCase());
+set("plan_obj_disc",choix.disc.toLowerCase());
+set("plan_obj_de",choix.t+" %");
+set("plan_obj_a",Math.min(85,choix.t+30)+" %");
+alert("Proposition remplie. Vérifie et modifie ce qui ne correspond pas à ta classe, puis Enregistrer.");
+}
 function majRecap(){
 let seuil={CP1:7,CP2:8,CE1:9,CE2:10,CM1:11,CM2:12}[curCls]||7;
 let anneeRef=new Date().getFullYear();
