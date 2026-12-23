@@ -1671,6 +1671,7 @@ function htmlEvaluations(){
     h+=htmlBilan(curCls,evalTri);
     h+=htmlSynoptique([curCls],evalTri,`Tableau synoptique ${curCls} - ${evalTri}`);
   }else{
+    chargerPartagesCours(cours,evalTri);
     h+=htmlSynoptique(classesCours,evalTri,`Synthèse ${cours} de l'école - ${evalTri} (${classesCours.join(" + ")})`);
   }
   return h;
