@@ -1663,7 +1663,7 @@ function htmlEvaluations(){
   const classesCours=[cours+"1",cours+"2"];
   let h=`<div class="note"><b>${curCls} - 8. Évaluations</b><br>Bilan et tableau synoptique calculés depuis le relevé de notes.</div>`;
   h+=`<div class="no-print" style="margin:8px 0">`+
-    ["T1","T2","T3"].map(t=>`<button class="btn" style="${evalTri===t?'background:#1a56db;color:#fff':''}" onclick="evalTri='${t}';renderContent()">${t}</button>`).join("")+
+    [1,2,3].map(t=>`<button class="btn" style="${evalTri===t?'background:#1a56db;color:#fff':''}" onclick="evalTri=${t};renderContent()">T${t}</button>`).join("")+
     `<button class="btn" style="${evalVue==='classe'?'background:#ff8c00;color:#fff':''}" onclick="evalVue='classe';renderContent()">Ma classe</button>`+
     `<button class="btn" style="${evalVue==='cours'?'background:#ff8c00;color:#fff':''}" onclick="evalVue='cours';renderContent()">Synthèse ${cours} (directeur)</button>`+
     `<button class="btn print" onclick="window.print()">Imprimer</button></div>`;
