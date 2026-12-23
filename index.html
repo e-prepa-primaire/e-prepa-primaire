@@ -1673,7 +1673,7 @@ function htmlBilan(classe,tri){
 function htmlEvaluations(){
   const cours=coursDe(curCls);
   const classesCours=[cours+"1",cours+"2"];
-  let h=`<style>@media print{@page{size:A4 landscape;margin:10mm}#content table{font-size:13px;width:100%}#content td,#content th{padding:6px 4px}#content h3{font-size:16px;margin:10px 0 6px}.scroll{overflow:visible}}</style>`;
+   let h=`<style>@media print{@page{size:A4 landscape;margin:8mm}#content table{font-size:19px;width:100%}#content td,#content th{padding:9px 5px}#content h3{font-size:23px;margin:12px 0 8px}.scroll{overflow:visible}}</style>`; 
   h+=`<div class="note"><b>${curCls} - 8. Évaluations</b><br>Bilan et tableau synoptique calculés depuis le relevé de notes.</div>`;
   h+=`<div class="no-print" style="margin:8px 0">`+
     [1,2,3].map(t=>`<button class="btn" style="${evalTri===t?'background:#1a56db;color:#fff':''}" onclick="evalTri=${t};renderContent()">T${t}</button>`).join("")+
