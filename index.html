@@ -1559,9 +1559,9 @@ function setRub(id){curRub=id;renderRubs();renderContent()}
 function groupRow(idx,clsName,firstLabel){let cols=rep[curCls];let html=`<th>${firstLabel}</th>`;let i=0;while(i<cols.length){let j=i;while(j<cols.length&&cols[j][idx]==cols[i][idx])j++;let span=j-i;html+=`<th colspan="${span}" class="${clsName}">${cols[i][idx]}</th>`;i=j;}return `<tr>${html}</tr>`;}
 function esc(s){return String(s).replace(/"/g,'')}
 const DISC_SYNOPTIQUE={
- CP:[["Lecture",["Lecture"]],["Calcul",["Mathématiques"]],["Langage",["Expression orale"]],["Exercices d'observation/sensoriels",["Exercices sensoriels"]],["Écriture",["Écriture"]],["Copie",["Copie"]],["TIC",["TIC"]],["ECP",["ECP"]]],
- CE:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Grammaire",["Grammaire"]],["Conjugaison",["Conjugaison"]],["Orthographe",["Orthographe"]],["Expression écrite",["Expression écrite"]],["Histoire-géographie",["Histoire","Géographie"]],["Observation",["Exercices d’observation"]],["Vocabulaire",["Vocabulaire"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]],
- CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]]
+CP:[["Lecture",["Lecture"]],["Calcul",["Mathématiques"]],["Langage",["Expression orale"]],["Exercices d'obs./sensoriels",["Exercices sensoriels"]],["Écriture",["Écriture"]],["Copie",["Copie"]],["TIC",["TIC"]],["EMC",["ECP"]]],
+CE:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Grammaire",["Grammaire"]],["Conjugaison",["Conjugaison"]],["Orthographe",["Orthographe"]],["Expression écrite",["Expression écrite"]],["Histoire-géographie",["Histoire","Géographie"]],["Observation",["Exercices d’observation"]],["Vocabulaire",["Vocabulaire"]],["Anglais",["Anglais"]],["ECM",["ECP"]]],
+CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["ECM",["ECP"]]]
 };
 let evalTri=1, evalVue="classe";
 window._partages={};
@@ -1628,16 +1628,20 @@ function statsSynoptique(classes,tri){
 function pct(a,b){return b?Math.round(a/b*100):0;}
 function htmlSynoptique(classes,tri,titre){
   const {comp,disc}=statsSynoptique(classes,tri);
-  let h=`<h3>${titre}</h3><p>Effectifs ayant composé : Filles ${comp.F} &nbsp; Garçons ${comp.G} &nbsp; Total ${comp.T}</p>`;
-  h+=`<div class="scroll"><table><tr><th>Discipline</th><th colspan="3">0 à 4,99</th><th colspan="3">5 à 10</th><th colspan="3">% de 5 à 10</th></tr>`;
-  h+=`<tr><th></th><th>F</th><th>G</th><th>T</th><th>F</th><th>G</th><th>T</th><th>F</th><th>G</th><th>T</th></tr>`;
-  disc.forEach(d=>{
-    h+=`<tr><td style="text-align:left"><b>${d.label}</b></td>`+
-    `<td>${d.bas.F}</td><td>${d.bas.G}</td><td>${d.bas.T}</td>`+
-    `<td>${d.haut.F}</td><td>${d.haut.G}</td><td>${d.haut.T}</td>`+
-    `<td>${pct(d.haut.F,d.comp.F)}%</td><td>${pct(d.haut.G,d.comp.G)}%</td><td>${pct(d.haut.T,d.comp.T)}%</td></tr>`;
-  });
-  return h+"</table></div>";
+  let h=`<h3>${titre}</h3>`;
+  for(let i=0;i<disc.length;i+=2){
+    const a=disc[i],b=disc[i+1];
+    const vide={label:"",bas:{F:"",G:"",T:""},haut:{F:"",G:"",T:""},comp:{F:0,G:0,T:0}};
+    const d2=b||vide;
+    h+=`<div class="scroll"><table style="margin-bottom:14px">`;
+    h+=`<tr><th colspan="3">Effectifs ayant composé</th><th rowspan="2">Tranches de moyennes</th><th colspan="6">Discipline</th></tr>`;
+    h+=`<tr><th>F</th><th>G</th><th>T</th><th colspan="3">${a.label}</th><th colspan="3">${d2.label}</th></tr>`;
+    h+=`<tr><td>${comp.F}</td><td>${comp.G}</td><td><b>${comp.T}</b></td><td>0 à 4,99</td><td>${a.bas.F}</td><td>${a.bas.G}</td><td>${a.bas.T}</td><td>${d2.bas.F}</td><td>${d2.bas.G}</td><td>${d2.bas.T}</td></tr>`;
+    h+=`<tr><td colspan="3"></td><td>5 à 10</td><td>${a.haut.F}</td><td>${a.haut.G}</td><td>${a.haut.T}</td><td>${d2.haut.F}</td><td>${d2.haut.G}</td><td>${d2.haut.T}</td></tr>`;
+    h+=`<tr><td colspan="4"><b>Pourcentage de 5 à 10</b></td><td>${pct(a.haut.F,a.comp.F)}%</td><td>${pct(a.haut.G,a.comp.G)}%</td><td>${pct(a.haut.T,a.comp.T)}%</td><td>${b?pct(d2.haut.F,d2.comp.F)+"%":""}</td><td>${b?pct(d2.haut.G,d2.comp.G)+"%":""}</td><td>${b?pct(d2.haut.T,d2.comp.T)+"%":""}</td></tr>`;
+    h+=`</table></div>`;
+  }
+  return h;
 }
 function htmlBilan(classe,tri){
   const {comp,disc}=statsSynoptique([classe],tri);
