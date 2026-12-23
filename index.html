@@ -751,6 +751,7 @@ function saveReleve(classe,tri,idx,mat,val){
   if(!d[idx]) d[idx]={};
   d[idx][mat]=val;
   localStorage.setItem(releveKey(classe,tri),JSON.stringify(d));
+  envoyerRelevePartage(classe,tri);
   const mats=MATIERES_RELEVE[classe]||[];
   let tot=0,max=0;
   mats.forEach((m,i)=>{const v=parseFloat(d[idx][i]); if(!isNaN(v)){tot+=v;max+=m[1];}});
