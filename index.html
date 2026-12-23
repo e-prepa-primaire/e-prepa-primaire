@@ -1552,7 +1552,7 @@ h+="<p style='margin-top:36px'>Titulaire : ________ &nbsp;&nbsp; Directeur : ___
 function renderRubs(){
   let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆",evaluations:"📊"};
   let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année",evaluations:"Évaluations"};
-  let numeros={repartition:"Rubrique 1",emploi:"Rubrique 2",cahier:"Rubrique 3",liste:"Rubrique 4",plan:"Rubrique 5",releve:"Rubrique 6",proposition:"Rubrique 7,evaluations:"Rubrique 8"};
+  let numeros={repartition:"Rubrique 1",emploi:"Rubrique 2",cahier:"Rubrique 3",liste:"Rubrique 4",plan:"Rubrique 5",releve:"Rubrique 6",proposition:"Rubrique 7",evaluations:"Rubrique 8"};
   document.getElementById("rubriques").innerHTML=`<h3>${curCls} - Choisis une rubrique :</h3><div class="grille-rubriques">`+rubs.map(r=>`<div class="carte-rubrique ${r.id===curRub?'active':''}" onclick="setRub('${r.id}')"><span class="icone">${icones[r.id]}</span><span class="titre">${titres[r.id]}</span><span class="numero">${numeros[r.id]}</span></div>`).join("")+`</div>`
 }
 function setRub(id){curRub=id;renderRubs();renderContent()}
