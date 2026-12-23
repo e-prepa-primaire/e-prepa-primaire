@@ -1646,6 +1646,13 @@ function htmlBilan(classe,tri){
   const vise=parseFloat(plan.plan_obj_a);
   const d=disc.find(x=>x.label.toLowerCase()===discProb||discProb.includes(x.label.toLowerCase()));
   const atteint=d?pct(d.haut.T,d.comp.T):null;
+    const relB=window._partages[classe+"_releve_"+tri]||getReleve(classe,tri);
+  let nbMoy=0,nbComp=0;
+  elevesSexe(classe).forEach((el,idx)=>{
+    const m=calcMoyenne(relB[idx]||{},classe);
+    if(m!==""){nbComp++;if(parseFloat(m)>=5)nbMoy++;}
+  });
+  const tauxGlobal=nbComp?Math.round(nbMoy/nbComp*100):0;
   let h=`<h3>Bilan ${classe} - ${tri}</h3><table>`;
   h+=`<tr><td style="text-align:left">Effectifs ayant composé</td><td>F ${comp.F}</td><td>G ${comp.G}</td><td>T ${comp.T}</td></tr>`;
   if(d){
