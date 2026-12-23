@@ -2206,7 +2206,7 @@ appui:[["Encadreur pédagogique","Visite de classe et leçon modèle","Novembre"
 ["Directeur d'école","Suivi de la mise en œuvre du plan","Chaque mois"],
 ["Collègues de la même classe","Échanges de pratiques et préparations communes","Chaque trimestre"]]};
 let cleIA=localStorage.getItem("cleGemini");
-if(!cleIA){cleIA=prompt("Colle ta clé API Gemini (elle reste dans ton téléphone). Annuler = remplissage sans IA :");if(cleIA)localStorage.setItem("cleGemini",cleIA.trim());}
+if(!cleIA||cleIA.trim().length<10){cleIA=prompt("Colle ta clé API Gemini (elle reste dans ton téléphone) :");if(cleIA&&cleIA.trim().length>=10)localStorage.setItem("cleGemini",cleIA.trim());else{cleIA=null;alert("Pas de clé : remplissage sans IA.");}}
 if(cleIA){
 try{
 let txt="Tu es un conseiller pédagogique au Burkina Faso. Plan d'amélioration, classe de "+curCls+" ("+(eff||"effectif non renseigné")+" élèves), discipline la plus faible : "+sel.disc+", taux de réussite : "+sel.t+" %. Autres disciplines faibles : "+faibles.map(o=>o.disc+" ("+o.t+" %)").join(", ")+". Réponds uniquement en JSON avec les clés : prob (phrase), manif (3 manifestations), cause (3 causes), diff (difficultés du maître, une phrase), oi (4 tableaux [objectif intermédiaire, activités du maître, calendrier]), appui (3 tableaux [personne ressource, nature de l'appui, période]). Textes courts, concrets, adaptés au niveau "+curCls+" et à la discipline "+sel.disc+".";
