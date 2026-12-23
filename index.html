@@ -1564,6 +1564,25 @@ const DISC_SYNOPTIQUE={
  CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]]
 };
 let evalTri="T1", evalVue="classe";
+window._partages={};
+let _chargementCours="";
+async function chargerPartagesCours(cours,tri){
+  const cle=cours+"_"+tri;
+  if(_chargementCours===cle)return;
+  _chargementCours=cle;
+  let p=getProfil();
+  if(!p||!p.code||typeof db==="undefined")return;
+  for(const classe of [cours+"1",cours+"2"]){
+    for(const type of ["liste","releve_"+tri]){
+      const id=(p.code+"_"+classe+"_"+type).replace(/\s+/g,"_");
+      try{
+        const doc=await db.collection("classes_partagees").doc(id).get();
+        if(doc.exists)window._partages[classe+"_"+type]=doc.data().donnees||{};
+      }catch(e){console.log("Lecture Firebase:",e);}
+    }
+  }
+  if(curRub==="evaluations")renderContent();
+}
 function coursDe(c){return c.slice(0,2);}
 function elevesSexe(classe){
   let d={}; try{d=JSON.parse(localStorage.getItem("eprepa5_"+classe+"_liste")||"{}");}catch(e){}
