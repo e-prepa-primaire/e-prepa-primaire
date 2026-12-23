@@ -1653,7 +1653,7 @@ function htmlBilan(classe,tri){
     if(m!==""){nbComp++;if(parseFloat(m)>=5)nbMoy++;}
   });
   const tauxGlobal=nbComp?Math.round(nbMoy/nbComp*100):0;
-  let h=`<h3> Bilan ${classe} - T${tri},</h3><table>`;
+  let h=`<h3> Bilan ${classe} - T${tri}</h3><table>`;
   h+=`<tr><td style="text-align:left">Effectifs ayant composé</td><td>F ${comp.F}</td><td>G ${comp.G}</td><td>T ${comp.T}</td></tr>`;
     h+=`<tr><td style="text-align:left"><b>Taux de réussite globale de la classe</b></td><td colspan="3"><b>${tauxGlobal}%</b> (${nbMoy} élèves sur ${nbComp} ont la moyenne)</td></tr>`;
   if(d){
