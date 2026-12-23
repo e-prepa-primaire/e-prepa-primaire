@@ -2161,7 +2161,7 @@ let d = parseInt((duree||"").replace(/[^0-9]/g,"")||"0");
   }
   window.scrollTo(0,0);
 }
-function remplirPlanAuto(){
+async function remplirPlanAuto(){
 let set=(k,v,force)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v!==""&&v!=null&&(force||!el.value.trim()))el.value=v;};
 let p=getProfil()||{};
 set("plan_ecole",p.ecole);
@@ -2191,47 +2191,47 @@ set("plan_obj_de",choix.t+" %");
 set("plan_obj_a",Math.min(85,choix.t+30)+" %");
 let discChoisie=(document.querySelector('[data-k="plan_choix"]').value||choix.disc).toLowerCase();
 let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el)el.value=v;};
-let BANQUE={
-math:{prob:"Les élèves sont faibles en mathématiques",
-manif:["La majorité des élèves ne reconnaît pas les nombres en désordre et compte en sautant des nombres","Les élèves additionnent et soustraient sans manipulation, les résultats sont souvent faux","Les élèves ne comprennent pas les consignes des exercices et des problèmes"],
-cause:["Concrétisation insuffisante : peu de matériel de manipulation en classe","Démarche ASEI/PDSI non maîtrisée, phase de manipulation écourtée","Consignes lues une seule fois, sans reformulation par les élèves"],
-oi:[["Compter, lire et écrire les nombres en ordre et en désordre","Jeux de comptage, étiquettes-nombres, ardoises : dictée de nombres en désordre","Novembre - Décembre"],
-["Additionner et soustraire avec manipulation, puis sans","Manipulation de bâtonnets et de cailloux, puis passage progressif au calcul écrit","Janvier - Février"],
-["Résoudre de petits problèmes en reformulant la consigne","Lecture et reformulation collective des énoncés, schémas au tableau","Mars - Avril"]]},
-lect:{prob:"Les élèves sont faibles en lecture",
-manif:["La majorité des élèves ne reconnaît pas les lettres et les sons en désordre","Les élèves lisent en syllabant, sans fluidité","Les élèves déchiffrent sans comprendre ce qu'ils lisent"],
-cause:["Tableau de lecture et étiquettes-lettres peu utilisés","Temps de lecture individuelle insuffisant, lecture surtout collective","Questions de compréhension rares après la lecture"],
-oi:[["Lire couramment l'alphabet et les sons en ordre et en désordre","Tableau de lecture, étiquettes-lettres pendant les jeux de lecture","Novembre - Décembre"],
-["Lire des syllabes, des mots puis des phrases sans syllaber","Lecture guidée quotidienne, lecture en binômes, concours de lecture","Janvier - Février"],
-["Lire un petit texte et répondre à des questions de compréhension","Lecture silencieuse suivie de questions orales et écrites","Mars - Avril"]]},
-ecri:{prob:"Les élèves sont faibles en écriture",
-manif:["Les élèves tiennent mal l'outil scripteur, les lettres sont mal formées","Les élèves copient avec beaucoup d'erreurs et de lenteur","Les élèves n'écrivent pas de phrases correctes en dictée et en rédaction"],
-cause:["Gestes graphiques peu entraînés, modèles au tableau insuffisants","Copie sans relecture ni correction collective","Dictées préparées rares, règles d'orthographe peu réinvesties"],
-oi:[["Former correctement les lettres et tenir l'outil scripteur","Exercices de graphisme, modèles lignés, correction de la posture","Novembre - Décembre"],
-["Copier un texte court sans erreur","Copie guidée mot à mot, relecture en binômes","Janvier - Février"],
-["Écrire des phrases correctes en dictée préparée","Dictées préparées hebdomadaires, correction collective au tableau","Mars - Avril"]]}
-};
-let cle=discChoisie.includes("math")||discChoisie.includes("calcul")?"math":discChoisie.includes("lect")?"lect":discChoisie.includes("crit")?"ecri":null;
-if(cle && (!document.querySelector('[data-k="plan_manif0"]').value || confirm("Remplacer la proposition actuelle ? Tes modifications manuelles dans ces tableaux seront perdues."))){
-let b=BANQUE[cle],eff=g+f;
 let sel=taux.find(o=>{let d=o.disc.toLowerCase();return d.includes(discChoisie)||discChoisie.includes(d);})||choix;
+if(document.querySelector('[data-k="plan_manif0"]').value && !confirm("Remplacer la proposition actuelle ? Tes modifications manuelles dans ces tableaux seront perdues."))return;
+let eff=g+f;
+let b={prob:"Les élèves sont faibles en "+sel.disc.toLowerCase(),
+manif:["La majorité des élèves ne maîtrise pas les notions de base en "+sel.disc,"Les élèves réussissent difficilement les exercices proposés en "+sel.disc,"Les élèves ne réinvestissent pas ce qui a été appris en "+sel.disc],
+cause:["Concrétisation et matériel didactique insuffisants en "+sel.disc,"Temps d'entraînement et de remédiation insuffisant","Évaluations formatives rares, erreurs peu exploitées"],
+diff:"Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.",
+oi:[["Maîtriser les notions de base en "+sel.disc,"Reprise des prérequis, exercices guidés et entraînement régulier","Novembre - Décembre"],
+["Réussir les exercices d'application en "+sel.disc,"Travaux en groupes, correction collective, remédiation ciblée","Janvier - Février"],
+["Réinvestir les acquis en "+sel.disc,"Exercices de synthèse, évaluations hebdomadaires","Mars - Avril"],
+["Consolider les acquis en "+sel.disc,"Révisions, évaluations de synthèse, remédiation des derniers échecs","Mai - Juin"]],
+appui:[["Encadreur pédagogique","Visite de classe et leçon modèle","Novembre"],
+["Directeur d'école","Suivi de la mise en œuvre du plan","Chaque mois"],
+["Collègues de la même classe","Échanges de pratiques et préparations communes","Chaque trimestre"]]};
+let cleIA=localStorage.getItem("cleGemini");
+if(!cleIA){cleIA=prompt("Colle ta clé API Gemini (elle reste dans ton téléphone). Annuler = remplissage sans IA :");if(cleIA)localStorage.setItem("cleGemini",cleIA.trim());}
+if(cleIA){
+try{
+let txt="Tu es un conseiller pédagogique au Burkina Faso. Plan d'amélioration, classe de "+curCls+" ("+(eff||"effectif non renseigné")+" élèves), discipline la plus faible : "+sel.disc+", taux de réussite : "+sel.t+" %. Autres disciplines faibles : "+faibles.map(o=>o.disc+" ("+o.t+" %)").join(", ")+". Réponds uniquement en JSON avec les clés : prob (phrase), manif (3 manifestations), cause (3 causes), diff (difficultés du maître, une phrase), oi (4 tableaux [objectif intermédiaire, activités du maître, calendrier]), appui (3 tableaux [personne ressource, nature de l'appui, période]). Textes courts, concrets, adaptés au niveau "+curCls+" et à la discipline "+sel.disc+".";
+let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cleIA.trim()},body:JSON.stringify({contents:[{parts:[{text:txt}]}],generationConfig:{responseMimeType:"application/json"}})});
+if(!r.ok)throw new Error(r.status);
+let data=await r.json();
+let j=JSON.parse(data.candidates[0].content.parts[0].text);
+if(j.manif&&j.cause&&j.oi)b=j;
+}catch(e){alert("Gemini n'a pas répondu (connexion ou clé). Remplissage de secours appliqué.");}
+}
 setF("plan_faibles_en",sel.disc.toLowerCase());
 setF("plan_obj_disc",sel.disc.toLowerCase());
 setF("plan_obj_de",sel.t+" %");
 setF("plan_obj_a",Math.min(85,sel.t+30)+" %");
 setF("plan_date",new Date().toLocaleDateString("fr-FR"));
-setF("plan_prob0",b.prob);
+setF("plan_prob0",b.prob);setF("plan_prob1",b.prob);setF("plan_prob2",b.prob);
 b.manif.forEach((m,i)=>setF("plan_manif"+i,m));
 b.cause.forEach((c,i)=>setF("plan_cause"+i,c));
-setF("plan_diff","Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
+setF("plan_diff",b.diff||"Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
 b.oi.forEach((o,i)=>{
 setF("x"+i+"c0",o[0]);setF("x"+i+"c1",o[1]);setF("x"+i+"c2",o[2]);
 setF("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissent l'activité":(100-i*10)+" % des élèves réussissent l'activité");
 setF("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
 });
-setF("plan_res0","Encadreur pédagogique");setF("plan_nat0","Visite de classe et leçon modèle");setF("plan_per0","Novembre");
-setF("plan_res1","Directeur d'école");setF("plan_nat1","Suivi de la mise en œuvre du plan");setF("plan_per1","Chaque mois");
-}
+(b.appui||[]).forEach((a,i)=>{setF("plan_res"+i,a[0]);setF("plan_nat"+i,a[1]);setF("plan_per"+i,a[2]);});
 alert("Proposition remplie. Vérifie et modifie ce qui ne correspond pas à ta classe, puis Enregistrer.");
 }
 function majRecap(){
