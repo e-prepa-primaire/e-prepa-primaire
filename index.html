@@ -1606,7 +1606,8 @@ function statsSynoptique(classes,tri){
   let disc=DISC_SYNOPTIQUE[cours].map(([label,noms])=>({label,noms,
     bas:{F:0,G:0,T:0},haut:{F:0,G:0,T:0},comp:{F:0,G:0,T:0}}));
   classes.forEach(classe=>{
-    const eleves=elevesSexe(classe), rel=getReleve(classe,tri);
+    const eleves=elevesSexe(classe);
+    const rel=window._partages[classe+"_releve_"+tri]||getReleve(classe,tri);
     eleves.forEach((el,idx)=>{
       const notes=rel[idx]||{};
       const aCompose=Object.keys(notes).some(k=>notes[k]!==""&&notes[k]!=null);
