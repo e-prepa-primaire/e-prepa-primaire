@@ -1585,7 +1585,8 @@ async function chargerPartagesCours(cours,tri){
 }
 function coursDe(c){return c.slice(0,2);}
 function elevesSexe(classe){
-  let d={}; try{d=JSON.parse(localStorage.getItem("eprepa5_"+classe+"_liste")||"{}");}catch(e){}
+  let d=window._partages[classe+"_liste"]||{};
+  if(!Object.keys(d).length){try{d=JSON.parse(localStorage.getItem("eprepa5_"+classe+"_liste")||"{}");}catch(e){}}  
   let r=[];
   for(let i=0;i<80;i++){let n=(d["x"+i+"c1"]||"").trim().toUpperCase();
     if(n)r.push({nom:n,sexe:(d["x"+i+"c2"]||"").trim().toUpperCase()});}
