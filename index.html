@@ -1677,10 +1677,10 @@ function htmlEvaluations(){
     `<button class="btn print" onclick="window.print()">Imprimer</button></div>`;
   if(evalVue==="classe"){
     h+=htmlBilan(curCls,evalTri);
-    h+=htmlSynoptique([curCls],evalTri,`Tableau synoptique ${curCls} - ${evalTri}`);
+    h+=htmlSynoptique([curCls],evalTri,`Tableau synoptique ${curCls} - T${evalTri`);
   }else{
     chargerPartagesCours(cours,evalTri);
-    h+=htmlSynoptique(classesCours,evalTri,`Synthèse ${cours} de l'école - ${evalTri} (${classesCours.join(" + ")})`);
+    h+=htmlSynoptique(classesCours,evalTri,`Synthèse ${cours} de l'école - T${evalTri (${classesCours.join(" + ")})`);
   }
   return h;
 }
