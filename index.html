@@ -1559,9 +1559,9 @@ function setRub(id){curRub=id;renderRubs();renderContent()}
 function groupRow(idx,clsName,firstLabel){let cols=rep[curCls];let html=`<th>${firstLabel}</th>`;let i=0;while(i<cols.length){let j=i;while(j<cols.length&&cols[j][idx]==cols[i][idx])j++;let span=j-i;html+=`<th colspan="${span}" class="${clsName}">${cols[i][idx]}</th>`;i=j;}return `<tr>${html}</tr>`;}
 function esc(s){return String(s).replace(/"/g,'')}
 const DISC_SYNOPTIQUE={
-CP:[["Lecture",["Lecture"]],["Calcul",["Mathématiques"]],["Langage",["Expression orale"]],["Exercices d'obs./sensoriels",["Exercices sensoriels"]],["Écriture",["Écriture"]],["Copie",["Copie"]],["TIC",["TIC"]],["EMC",["ECP"]]],
-CE:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Grammaire",["Grammaire"]],["Conjugaison",["Conjugaison"]],["Orthographe",["Orthographe"]],["Expression écrite",["Expression écrite"]],["Histoire-géographie",["Histoire","Géographie"]],["Observation",["Exercices d’observation"]],["Vocabulaire",["Vocabulaire"]],["Anglais",["Anglais"]],["ECM",["ECP"]]],
-CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["ECM",["ECP"]]]
+CP:[["Lecture",["Lecture"]],["Calcul",["Mathématiques"]],["Langage",["Expression orale"]],["Exercices d'obs./sensoriels",["Exercices sensoriels"]],["Écriture",["Écriture"]],["Copie",["Copie"]],["TIC",["TIC"]],["ECP",["ECP"]]],
+CE:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Grammaire",["Grammaire"]],["Conjugaison",["Conjugaison"]],["Orthographe",["Orthographe"]],["Expression écrite",["Expression écrite"]],["Histoire-géographie",["Histoire","Géographie"]],["Observation",["Exercices d’observation"]],["Vocabulaire",["Vocabulaire"]],["Anglais",["Anglais"]],["ECP",["ECP"]]],
+CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["ECP",["ECP"]]]
 };
 let evalTri=1, evalVue="classe";
 window._partages={};
