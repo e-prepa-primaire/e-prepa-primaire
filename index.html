@@ -1550,9 +1550,9 @@ h+="<p style='margin-top:36px'>Titulaire : ________ &nbsp;&nbsp; Directeur : ___
   w.document.close();
 }
 function renderRubs(){
-  let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆"};
-  let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année"};
-  let numeros={repartition:"Rubrique 1",emploi:"Rubrique 2",cahier:"Rubrique 3",liste:"Rubrique 4",plan:"Rubrique 5",releve:"Rubrique 6",proposition:"Rubrique 7"};
+  let icones={repartition:"📅",emploi:"🕒",cahier:"📓",liste:"👨‍🎓",plan:"📈",releve:"📝",proposition:"🏆",evaluations:"📊"};
+  let titres={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année",evaluations:"Évaluations"};
+  let numeros={repartition:"Rubrique 1",emploi:"Rubrique 2",cahier:"Rubrique 3",liste:"Rubrique 4",plan:"Rubrique 5",releve:"Rubrique 6",proposition:"Rubrique 7,evaluations:"Rubrique 8"};
   document.getElementById("rubriques").innerHTML=`<h3>${curCls} - Choisis une rubrique :</h3><div class="grille-rubriques">`+rubs.map(r=>`<div class="carte-rubrique ${r.id===curRub?'active':''}" onclick="setRub('${r.id}')"><span class="icone">${icones[r.id]}</span><span class="titre">${titres[r.id]}</span><span class="numero">${numeros[r.id]}</span></div>`).join("")+`</div>`
 }
 function setRub(id){curRub=id;renderRubs();renderContent()}
@@ -1563,7 +1563,7 @@ const DISC_SYNOPTIQUE={
  CE:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Grammaire",["Grammaire"]],["Conjugaison",["Conjugaison"]],["Orthographe",["Orthographe"]],["Expression écrite",["Expression écrite"]],["Histoire-géographie",["Histoire","Géographie"]],["Observation",["Exercices d’observation"]],["Vocabulaire",["Vocabulaire"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]],
  CM:[["Lecture",["Lecture"]],["Opérations",["Opérations"]],["Problèmes",["Problème"]],["Sciences",["Exercices d’observation"]],["Étude de texte",["Étude de texte"]],["Histoire-géographie",["Histoire-géographie"]],["Rédaction",["Rédaction"]],["Anglais",["Anglais"]],["TIC",["TIC"]],["ECP",["ECP"]]]
 };
-let evalTri="T1", evalVue="classe";
+let evalTri=1, evalVue="classe";
 window._partages={};
 let _chargementCours="";
 async function chargerPartagesCours(cours,tri){
