@@ -588,7 +588,7 @@ const CATS=["Arrêté de nomination / intégration","Décision d'affectation","A
 function afficherMesDocuments(){
   document.getElementById('rubriques').innerHTML='';
   document.getElementById('content').innerHTML=
-  '<h2>📄 Mes documents</h2>'
+'<style>#content input,#content select,#content div{box-sizing:border-box}</style><h2>📄 Mes documents</h2>'
   +'<div style="border:2px solid #6a1b9a;padding:12px;border-radius:12px;margin-bottom:12px">'
   +'<h3 style="margin-top:0">📁 Mes actes de carrière</h3>'
   +'<label>Catégorie</label><select id="acteCat" style="width:100%;padding:10px;margin:4px 0 8px">'
