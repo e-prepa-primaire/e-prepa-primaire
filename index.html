@@ -639,8 +639,8 @@ async function voirActe(id){
   let ext=a.type=="application/pdf"?".pdf":".jpg";
   let corps=a.type.startsWith("image/")
     ?'<img src="'+url+'" style="width:100%">'
-    :'<iframe src="'+url+'" style="width:100%;height:75vh;border:0;background:#fff"></iframe>';
-  let d=document.createElement("div");
+    :'<div id="pagesPdf" data-url="'+url+'" style="color:#fff;text-align:center;padding:20px">⏳ Ouverture du PDF...</div>';
+    let d=document.createElement("div");
   d.id="lecteurActe";
   d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;overflow:auto;padding:12px;box-sizing:border-box";
   d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">'
@@ -650,6 +650,26 @@ async function voirActe(id){
     +'<a href="'+url+'" download="'+a.nom.replace(/"/g,"")+ext+'" style="display:block;text-align:center;background:#6a1b9a;color:#fff;padding:12px;border-radius:10px;margin-top:10px;text-decoration:none">⬇️ Télécharger avec le bon nom</a>';
   document.body.appendChild(d);
 }
+async function rendrePdf(div){
+  try{
+    if(!window.pdfjsLib){
+      await new Promise((ok,ko)=>{let s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s);});
+      pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+    let pdf=await pdfjsLib.getDocument(div.dataset.url).promise;
+    div.innerHTML="";
+    for(let i=1;i<=pdf.numPages;i++){
+      let page=await pdf.getPage(i);
+      let vp0=page.getViewport({scale:1});
+      let vp=page.getViewport({scale:(div.clientWidth||350)/vp0.width*1.5});
+      let c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+      c.style.cssText="width:100%;background:#fff;margin-bottom:10px;border-radius:6px";
+      div.appendChild(c);
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+    }
+  }catch(e){div.innerHTML="⚠️ Lecture impossible ici. Utilise le bouton Télécharger ci-dessous.";}
+}
+setInterval(()=>{let d=document.getElementById("pagesPdf");if(d&&!d.dataset.fait){d.dataset.fait=1;rendrePdf(d);}},400);
 async function partagerActe(id){
   let a=await getActe(id);
   let ext=a.type=="application/pdf"?".pdf":".jpg";
