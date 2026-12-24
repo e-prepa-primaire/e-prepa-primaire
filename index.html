@@ -633,7 +633,23 @@ async function listerActes(){
     +'<button class="btn" style="background:#ffebee" onclick="supprimerActe('+a.id+')">🗑️</button></div>').join('');
 }
 async function getActe(id){return await coffre("readonly",s=>s.get(id));}
-async function voirActe(id){let a=await getActe(id);window.open(URL.createObjectURL(a.blob),"_blank");}
+async function voirActe(id){
+  let a=await getActe(id);
+  let url=URL.createObjectURL(a.blob);
+  let ext=a.type=="application/pdf"?".pdf":".jpg";
+  let corps=a.type.startsWith("image/")
+    ?'<img src="'+url+'" style="width:100%">'
+    :'<iframe src="'+url+'" style="width:100%;height:75vh;border:0;background:#fff"></iframe>';
+  let d=document.createElement("div");
+  d.id="lecteurActe";
+  d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;overflow:auto;padding:12px;box-sizing:border-box";
+  d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">'
+    +'<b style="color:#fff">'+a.nom.replace(/</g,"&lt;")+'</b>'
+    +'<button class="btn" onclick="document.getElementById(\'lecteurActe\').remove()">✖ Fermer</button></div>'
+    +corps
+    +'<a href="'+url+'" download="'+a.nom.replace(/"/g,"")+ext+'" style="display:block;text-align:center;background:#6a1b9a;color:#fff;padding:12px;border-radius:10px;margin-top:10px;text-decoration:none">⬇️ Télécharger avec le bon nom</a>';
+  document.body.appendChild(d);
+}
 async function partagerActe(id){
   let a=await getActe(id);
   let ext=a.type=="application/pdf"?".pdf":".jpg";
