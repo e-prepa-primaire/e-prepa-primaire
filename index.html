@@ -792,6 +792,44 @@ setInterval(()=>{
     listerFiches();
   }
 },500);
+function lireRub(id){try{return JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_"+id)||"{}");}catch(e){return {};}}
+function ligneBord(ok,texte,bouton){
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border-radius:9px;margin-bottom:7px;background:'+(ok?"#e8f5e9":"#fff3e0")+'">'
+    +'<span>'+(ok?"✅":"⚠️")+" "+texte+'</span>'+bouton+'</div>';
+}
+function btnOuvrir(action){return '<button class="btn" onclick="'+action+'">Ouvrir</button>';}
+async function afficherTableauBord(){
+  let zone=document.getElementById("tableauBord");if(!zone)return;
+  let auj=new Date().toISOString().slice(0,10);
+  let cahier=lireRub("cahier");
+  let ficheOk=cahier.c_date===auj&&!!(cahier.c_titre||"").trim();
+  let eleves=[];try{eleves=getElevesSexe(curCls);}catch(e){}
+  let abs=getAbsences(curCls);
+  let appelFait=Object.prototype.hasOwnProperty.call(abs,auj);
+  let nbAbs=appelFait?(abs[auj]||[]).length:0;
+  let nbNotes=0;
+  ["DIAG","T1","T2","T3"].forEach(t=>{let r=getReleve(curCls,t);Object.values(r).forEach(l=>{Object.values(l||{}).forEach(v=>{if(v!==""&&v!=null)nbNotes++;});});});
+  let fiches=await archive("readonly",s=>s.getAll())||[];
+  let fichesMois=fiches.filter(f=>f.classe===curCls&&f.date.slice(0,7)===auj.slice(0,7)).length;
+  let actes=await coffre("readonly",s=>s.getAll())||[];
+  zone.innerHTML='<h3 style="margin-top:0">🧭 Mon dossier d\'inspection, '+curCls+'</h3>'
+    +ligneBord(ficheOk,ficheOk?"Fiche du jour prête : "+cahier.c_titre.replace(/</g,"&lt;"):"Aucune fiche datée d'aujourd'hui",btnOuvrir("setRub('cahier')"))
+    +ligneBord(appelFait,appelFait?"Appel fait : "+(eleves.length-nbAbs)+" présents, "+nbAbs+" absent(s)":"Appel pas encore fait aujourd'hui",btnOuvrir("setSousEleve('absents')"))
+    +ligneBord(eleves.length>0,eleves.length?eleves.length+" élèves dans la liste":"Liste des élèves vide",btnOuvrir("setRub('liste')"))
+    +ligneBord(nbNotes>0,nbNotes?nbNotes+" notes saisies dans le cahier de relevés":"Aucune note saisie",btnOuvrir("setRub('releve')"))
+    +ligneBord(fichesMois>0,fichesMois+" fiche(s) archivée(s) ce mois-ci, "+fiches.length+" au total","")
+    +ligneBord(actes.length>0,actes.length+" acte(s) de carrière rangé(s) ci-dessous","");
+}
+setInterval(()=>{
+  let rech=document.getElementById("acteRecherche");
+  if(rech&&!document.getElementById("tableauBord")){
+    let d=document.createElement("div");
+    d.id="tableauBord";
+    d.style.cssText="border:2px solid #2e7d32;border-radius:12px;padding:12px;margin-bottom:16px;background:#f1f8e9";
+    rech.parentElement.prepend(d);
+    afficherTableauBord();
+  }
+},500);
 function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
