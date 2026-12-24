@@ -673,12 +673,7 @@ function renderMenuEnseignant(){
   curCls = p.classe; renderSousEleves(); setSousEleve(curSousEleves);
   return;
 }
-  if(vueEns==='docs'){
-    document.getElementById('rubriques').innerHTML = '';
-    let docs = ['Cahier de préparation','Cahier d\'appel','Cahier de notes','Fiches de leçons','Cahier de devoirs'];
-    document.getElementById('content').innerHTML = '<h2>📄 Mes documents</h2>' + docs.map((d,i)=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(i+1)+'. '+d+'</b><br><textarea data-doc="'+d+'" placeholder="Notes..." style="width:100%;min-height:50px;margin-top:6px">'+(localStorage.getItem('doc_ens_'+p.classe+'_'+d)||'')+'</textarea><br><button class="btn" onclick="let t=this.previousElementSibling.previousElementSibling;localStorage.setItem(\'doc_ens_\'+curCls+\'_\'+t.dataset.doc, t.value);alert(\'Enregistré !\')">Enregistrer</button></div>').join('');
-    return;
-  }
+  if(vueEns==='docs'){ afficherMesDocuments(); return; }
   if(vueEns==='envoyer'){
     document.getElementById('rubriques').innerHTML = '';
     document.getElementById('content').innerHTML = '<h2>📩 Envoyer au Directeur</h2><label>Ton message</label><textarea id="msgDir" placeholder="Ex : Voici ma préparation de la semaine..." style="width:100%;min-height:90px"></textarea><br><label>Nom du fichier (optionnel)</label><input id="fichDir" placeholder="Ex : Cahier-CP1-semaine-12.pdf" style="width:100%;padding:10px"><br><br><button class="btn" onclick="envoyerAuDirecteur()">📩 Envoyer</button>';
