@@ -1107,8 +1107,17 @@ function excluRedoub(el){
   majRecap();
 }
 function save(){
-  let d={};
-  document.querySelectorAll("#content input[data-k], #content textarea[data-k], #content select[data-k]").forEach(i=>{if(i.type=="checkbox")d[i.dataset.k]=i.checked?"1":"";else d[i.dataset.k]=i.value});
+ let d={};
+document.querySelectorAll("#content input[data-k], #content textarea[data-k], #content select[data-k]").forEach(i=>{if(i.type=="checkbox")d[i.dataset.k]=i.checked?"1":"";else d[i.dataset.k]=i.value});
+  if(curRub=="plan"){
+    let manquants=[["plan_prob2","le problème"],["plan_manif2","les manifestations"],["plan_cause2","les causes"]].filter(([k])=>(d[k]||"").trim().length<10);
+    if(manquants.length){
+      manquants.forEach(([k])=>{let el=document.querySelector('[data-k="'+k+'"]');if(el)el.classList.add("champ-manquant");});
+      alert("Enregistrement bloqué : la 3e ligne de l'analyse (II.2.3) doit être remplie par l'enseignant. Il manque : "+manquants.map(m=>m[1]).join(", ")+".");
+      let el=document.querySelector('[data-k="'+manquants[0][0]+'"]');if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}
+      return;
+    }
+  }  
   // --- TRI ALPHABÉTIQUE DE LA LISTE ---
   if(curRub=="liste"){
     let lignes={};
