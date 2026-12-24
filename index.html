@@ -1885,7 +1885,7 @@ if(curRub=="cahier"){
     <label><input type="radio" name="debutCahier" value="Rappel" ${(P("c_debut")||"Rappel")==="Rappel"?"checked":""} onchange="setDebutCahier(this.value)"> Rappel</label>
     <input type="hidden" data-k="c_debut" id="hidden-debut" value="${P("c_debut")||"Rappel"}">
   </div>
-
+<div class="no-print" style="margin:8px 0"><button class="btn" style="background:#6a1b9a;color:#fff" onclick="proposerFicheCahier()">✨ Proposer la fiche (thème, titre et rappel d'abord)</button></div>
   <h3>DÉROULEMENT</h3>
   <table><tr><th>Étapes / Durée</th><th>Rôle de l'enseignant.e</th><th>Activités des apprenant.e.s</th><th>Obs.</th></tr>${rowsHtml}</table>
   `;
@@ -2248,6 +2248,38 @@ setF("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des p
 });
 (b.appui||[]).forEach((a,i)=>{a=tab(a);setF("plan_res"+i,a[0]);setF("plan_nat"+i,a[1]);setF("plan_per"+i,a[2]);});
 alert("Proposition remplie pour les lignes 1 et 2. À toi de remplir la ligne 3 de l'analyse (II.2.3) selon tes observations, puis Enregistrer.");
+}
+async function proposerFicheCahier(){
+let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
+let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v)el.value=v;};
+let requis=[["c_theme","le thème",3],["c_titre","le titre de la leçon",3],["c_ens0","le rappel (point 1 du déroulement)",10]];
+let manquants=requis.filter(([k,,n])=>get(k).length<n);
+if(manquants.length){
+  manquants.forEach(([k])=>document.querySelector('[data-k="'+k+'"]').classList.add("champ-manquant"));
+  alert("Proposition bloquée : renseigne d'abord "+manquants.map(m=>m[1]).join(", ")+". C'est toi qui connais ta leçon et tes élèves.");
+  let el=document.querySelector('[data-k="'+manquants[0][0]+'"]');el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();return;
+}
+if(get("c_ens1")&&!confirm("Remplacer la fiche actuelle ? Le thème, le titre et ton rappel seront conservés, le reste sera écrasé."))return;
+let cleIA=localStorage.getItem("cleGemini");
+if(!cleIA||cleIA.trim().length<10){cleIA=prompt("Colle ta clé API Gemini (elle reste dans ton téléphone) :");if(cleIA&&cleIA.trim().length>=10)localStorage.setItem("cleGemini",cleIA.trim());else{alert("Pas de clé : pas de proposition.");return;}}
+let etapes=["Rappel","Motivation","Présentation de la situation","Analyse / Échanges / Production","Synthèse / Application","Évaluation des acquis","Prolongement / Transfert"];
+let txt="Tu es un conseiller pédagogique au Burkina Faso. Fiche de préparation, classe de "+curCls+", effectif "+(get("c_effectif")||"non renseigné")+", discipline : "+(get("c_discipline")||get("c_matiere"))+", matière : "+get("c_matiere")+". Thème choisi par l'enseignant : "+get("c_theme")+". Titre de la leçon : "+get("c_titre")+". Rappel écrit par l'enseignant : "+get("c_ens0")+". Propose la suite en JSON uniquement, clés : objectifs (phrase commençant par : À l'issue de la séance, l'apprenant.e doit être capable de...), materiel (collectif et individuel, matériel simple et disponible localement), etapes (7 tableaux [rôle de l'enseignant, activités des apprenants] dans cet ordre : "+etapes.join(", ")+"). Pour l'étape Rappel, laisse le rôle de l'enseignant vide, propose seulement l'activité des apprenants en cohérence avec son rappel. Textes courts, concrets, questions et consignes réelles, adaptés au niveau "+curCls+" et à des élèves qui peuvent être faibles : prévois des exemples simples et une remédiation dans l'évaluation.";
+try{
+let r;
+for(let modele of ["gemini-3.6-flash","gemini-3.5-flash-lite"]){
+  r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+modele+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cleIA.trim()},body:JSON.stringify({contents:[{parts:[{text:txt}]}],generationConfig:{responseMimeType:"application/json"}})});
+  if(r.ok)break;
+}
+if(!r.ok)throw new Error(r.status);
+let data=await r.json();
+let j=JSON.parse(data.candidates[0].content.parts[0].text);
+setF("c_objectifs",j.objectifs);setF("c_materiel",j.materiel);
+(j.etapes||[]).forEach((e,i)=>{e=Array.isArray(e)?e:Object.values(e||{});
+  if(i>0)setF("c_ens"+i,e[0]);
+  setF("c_app"+i,e[1]);
+});
+alert("Fiche proposée à partir de ton thème, ton titre et ton rappel. Adapte-la au niveau réel de tes élèves avant d'enregistrer.");
+}catch(e){alert("Gemini n'a pas répondu : "+e.message);}
 }
 function majRecap(){
 let seuil={CP1:7,CP2:8,CE1:9,CE2:10,CM1:11,CM2:12}[curCls]||7;
