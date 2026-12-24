@@ -2215,7 +2215,7 @@ if(!r.ok)throw new Error(r.status);
 let data=await r.json();
 let j=JSON.parse(data.candidates[0].content.parts[0].text);
 if(j.manif&&j.cause&&j.oi)b=j;
-}catch(e){alert("Gemini n'a pas répondu (connexion ou clé). Remplissage de secours appliqué.");}
+}catch(e){alert("Gemini n'a pas répondu : "+e.message+". Remplissage de secours appliqué.");}
 }
 setF("plan_faibles_en",sel.disc.toLowerCase());
 setF("plan_obj_disc",sel.disc.toLowerCase());
