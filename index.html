@@ -598,6 +598,9 @@ function afficherMesDocuments(){
   +'<button class="btn" style="background:#6a1b9a;color:#fff;width:100%" onclick="importerActe()">📥 Importer dans mon dossier</button>'
   +'<p style="font-size:12px;color:#666">Photo ou PDF. Les photos sont compressées automatiquement. Tout reste dans ton téléphone.</p></div>'
   +'<input id="acteRecherche" placeholder="🔎 Rechercher : avancement, affectation..." oninput="listerActes()" style="width:100%;padding:10px;margin-bottom:10px">'
+  +'<div style="display:flex;gap:8px;margin-bottom:10px">'
+  +'<button class="btn" style="flex:1;background:#2e7d32;color:#fff" onclick="sauvegarderActes()">💾 Sauvegarder mon dossier</button>'
+  +'<label class="btn" style="flex:1;text-align:center;background:#ef6c00;color:#fff;cursor:pointer">♻️ Restaurer<input type="file" accept=".zip" style="display:none" onchange="restaurerActes(this)"></label></div>'
   +'<div id="listeActes">Chargement...</div>';
   listerActes();
 }
@@ -670,6 +673,35 @@ async function rendrePdf(div){
   }catch(e){div.innerHTML="⚠️ Lecture impossible ici. Utilise le bouton Télécharger ci-dessous.";}
 }
 setInterval(()=>{let d=document.getElementById("pagesPdf");if(d&&!d.dataset.fait){d.dataset.fait=1;rendrePdf(d);}},400);
+async function chargerZip(){
+  if(window.JSZip)return;
+  await new Promise((ok,ko)=>{let s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s);});
+}
+async function sauvegarderActes(){
+  let tous=await coffre("readonly",s=>s.getAll())||[];
+  if(!tous.length){alert("Ton dossier est vide, rien à sauvegarder.");return;}
+  await chargerZip();
+  let zip=new JSZip();
+  zip.file("manifest.json",JSON.stringify(tous.map(a=>({id:a.id,nom:a.nom,cat:a.cat,date:a.date,type:a.type}))));
+  tous.forEach(a=>zip.file(a.id+(a.type=="application/pdf"?".pdf":".jpg"),a.blob));
+  let f=new File([await zip.generateAsync({type:"blob"})],"mes-actes-de-carriere.zip",{type:"application/zip"});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Sauvegarde de mes actes"});
+  else{let l=document.createElement("a");l.href=URL.createObjectURL(f);l.download=f.name;l.click();}
+}
+async function restaurerActes(input){
+  let f=input.files[0];if(!f)return;
+  try{
+    await chargerZip();
+    let zip=await JSZip.loadAsync(f);
+    let liste=JSON.parse(await zip.file("manifest.json").async("string"));
+    for(let a of liste){
+      let fichier=zip.file(a.id+(a.type=="application/pdf"?".pdf":".jpg"));
+      if(fichier){a.blob=await fichier.async("blob");a.blob=new Blob([a.blob],{type:a.type});await coffre("readwrite",s=>s.put(a));}
+    }
+    alert("✅ Dossier restauré : "+liste.length+" document(s).");
+    afficherMesDocuments();
+  }catch(e){alert("⚠️ Ce fichier n'est pas une sauvegarde valide.");}
+}
 async function partagerActe(id){
   let a=await getActe(id);
   let ext=a.type=="application/pdf"?".pdf":".jpg";
