@@ -1767,7 +1767,8 @@ discRows+=`<tr><td>${ta("plan_disc"+i,1,"Discipline")}</td><td>${inp("plan_taux"
 }
 let anaRows="";
 for(let i=0;i<3;i++){
-anaRows+=`<tr><td>${ta("plan_prob"+i,2,"")}</td><td>${ta("plan_manif"+i,2,"")}</td><td>${ta("plan_cause"+i,2,"")}</td></tr>`;
+let ph=i==2?"✍️ À remplir par l'enseignant, selon ses observations":"";
+anaRows+=`<tr><td>${ta("plan_prob"+i,2,ph)}</td><td>${ta("plan_manif"+i,2,ph)}</td><td>${ta("plan_cause"+i,2,ph)}</td></tr>`;
 }
 document.getElementById("content").innerHTML=`<div class="plan-page">
 <div class="note"><b>${curCls} - 5. Plan d'amélioration</b><br>OUTIL D'APPUI / CONSEIL A L'ENCADREMENT PEDAGOGIQUE</div>
@@ -2226,9 +2227,9 @@ setF("plan_obj_disc",sel.disc.toLowerCase());
 setF("plan_obj_de",sel.t+" %");
 setF("plan_obj_a",Math.min(85,sel.t+30)+" %");
 setF("plan_date",new Date().toLocaleDateString("fr-FR"));
-(Array.isArray(b.prob)?b.prob:[b.prob,b.prob,b.prob]).forEach((p,i)=>setF("plan_prob"+i,p));
-b.manif.forEach((m,i)=>setF("plan_manif"+i,m));
-b.cause.forEach((c,i)=>setF("plan_cause"+i,c));
+(Array.isArray(b.prob)?b.prob:[b.prob,b.prob]).slice(0,2).forEach((p,i)=>setF("plan_prob"+i,p));
+b.manif.slice(0,2).forEach((m,i)=>setF("plan_manif"+i,m));
+b.cause.slice(0,2).forEach((c,i)=>setF("plan_cause"+i,c));
 setF("plan_diff",b.diff||"Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
 let tab=x=>Array.isArray(x)?x:Object.values(x||{});
 b.oi.forEach((o,i)=>{o=tab(o);
@@ -2237,7 +2238,7 @@ setF("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissen
 setF("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
 });
 (b.appui||[]).forEach((a,i)=>{a=tab(a);setF("plan_res"+i,a[0]);setF("plan_nat"+i,a[1]);setF("plan_per"+i,a[2]);});
-alert("Proposition remplie. Vérifie et modifie ce qui ne correspond pas à ta classe, puis Enregistrer.");
+alert("Proposition remplie pour les lignes 1 et 2. À toi de remplir la ligne 3 de l'analyse (II.2.3) selon tes observations, puis Enregistrer.");
 }
 function majRecap(){
 let seuil={CP1:7,CP2:8,CE1:9,CE2:10,CM1:11,CM2:12}[curCls]||7;
