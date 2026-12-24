@@ -2210,7 +2210,11 @@ if(!cleIA||cleIA.trim().length<10){cleIA=prompt("Colle ta clé API Gemini (elle 
 if(cleIA){
 try{
 let txt="Tu es un conseiller pédagogique au Burkina Faso. Plan d'amélioration, classe de "+curCls+" ("+(eff||"effectif non renseigné")+" élèves), discipline la plus faible : "+sel.disc+", taux de réussite : "+sel.t+" %. Autres disciplines faibles : "+faibles.map(o=>o.disc+" ("+o.t+" %)").join(", ")+". Réponds uniquement en JSON avec les clés : prob (phrase), manif (3 manifestations), cause (3 causes), diff (difficultés du maître, une phrase), oi (4 tableaux [objectif intermédiaire, activités du maître, calendrier]), appui (3 tableaux [personne ressource, nature de l'appui, période]). Textes courts, concrets, adaptés au niveau "+curCls+" et à la discipline "+sel.disc+".";
-let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cleIA.trim()},body:JSON.stringify({contents:[{parts:[{text:txt}]}],generationConfig:{responseMimeType:"application/json"}})});
+let r;
+for(let modele of ["gemini-3.6-flash","gemini-3.5-flash-lite"]){
+r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+modele+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cleIA.trim()},body:JSON.stringify({contents:[{parts:[{text:txt}]}],generationConfig:{responseMimeType:"application/json"}})});
+if(r.ok)break;
+}
 if(!r.ok)throw new Error(r.status);
 let data=await r.json();
 let j=JSON.parse(data.candidates[0].content.parts[0].text);
