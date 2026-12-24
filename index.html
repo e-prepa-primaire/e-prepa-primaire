@@ -1329,7 +1329,8 @@ if(Object.keys(d).length===0 && existant && existant.length>50){
   if(!confirm("⚠️ Tu es sur le point d'enregistrer une liste VIDE par-dessus des données existantes. Continuer ?")) return;
 }
   localStorage.setItem(key(),JSON.stringify(d));
- if(curRub==="liste")envoyerListePartagee(d); 
+if(curRub==="cahier") archiverFiche(d); 
+if(curRub==="liste")envoyerListePartagee(d); 
 alert("Enregistré ! ✅");
   renderContent();
 }
