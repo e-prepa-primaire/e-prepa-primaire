@@ -2283,7 +2283,7 @@ for(let modele of ["gemini-3.6-flash","gemini-3.5-flash-lite"]){
 if(!r.ok)throw new Error(r.status);
 let data=await r.json();
 let j=JSON.parse(data.candidates[0].content.parts[0].text);
-setF("c_objectifs",j.objectifs);setF("c_materiel",j.materiel);
+setF("c_objectifs",j.objectifs);setF("c_materiel",typeof j.materiel=="string"?j.materiel:Object.entries(j.materiel||{}).map(([k,v])=>k+" : "+v).join("\n"));
 (j.etapes||[]).forEach((e,i)=>{e=Array.isArray(e)?e:Object.values(e||{});
   if(i>0)setF("c_ens"+i,e[0]);
   setF("c_app"+i,e[1]);
