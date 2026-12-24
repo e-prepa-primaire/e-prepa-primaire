@@ -678,15 +678,30 @@ async function chargerZip(){
   await new Promise((ok,ko)=>{let s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s);});
 }
 async function sauvegarderActes(){
-  let tous=await coffre("readonly",s=>s.getAll())||[];
-  if(!tous.length){alert("Ton dossier est vide, rien à sauvegarder.");return;}
-  await chargerZip();
-  let zip=new JSZip();
-  zip.file("manifest.json",JSON.stringify(tous.map(a=>({id:a.id,nom:a.nom,cat:a.cat,date:a.date,type:a.type}))));
-  tous.forEach(a=>zip.file(a.id+(a.type=="application/pdf"?".pdf":".jpg"),a.blob));
-  let f=new File([await zip.generateAsync({type:"blob"})],"mes-actes-de-carriere.zip",{type:"application/zip"});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Sauvegarde de mes actes"});
-  else{let l=document.createElement("a");l.href=URL.createObjectURL(f);l.download=f.name;l.click();}
+  try{
+    let tous=await coffre("readonly",s=>s.getAll())||[];
+    if(!tous.length){alert("Ton dossier est vide, rien à sauvegarder.");return;}
+    await chargerZip();
+    let zip=new JSZip();
+    zip.file("manifest.json",JSON.stringify(tous.map(a=>({id:a.id,nom:a.nom,cat:a.cat,date:a.date,type:a.type}))));
+    tous.forEach(a=>zip.file(a.id+(a.type=="application/pdf"?".pdf":".jpg"),a.blob));
+    let f=new File([await zip.generateAsync({type:"blob"})],"mes-actes-de-carriere.zip",{type:"application/zip"});
+    window._sauvegarde=f;
+    let url=URL.createObjectURL(f);
+    let d=document.createElement("div");
+    d.id="ecranSauvegarde";
+    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;padding:20px;box-sizing:border-box;text-align:center";
+    d.innerHTML='<h3 style="color:#fff">💾 Sauvegarde prête</h3>'
+      +'<p style="color:#ccc">'+tous.length+' document(s), '+Math.round(f.size/1024)+' Ko.<br>Envoie-la-toi sur WhatsApp ou Drive pour la garder en sécurité.</p>'
+      +'<button class="btn" style="display:block;width:100%;padding:14px;margin:10px 0;background:#25D366;color:#fff" onclick="partagerSauvegarde()">📤 Partager (WhatsApp, Drive...)</button>'
+      +'<a href="'+url+'" download="mes-actes-de-carriere.zip" style="display:block;padding:14px;margin:10px 0;background:#6a1b9a;color:#fff;border-radius:10px;text-decoration:none">⬇️ Télécharger dans le téléphone</a>'
+      +'<button class="btn" style="width:100%;padding:12px" onclick="document.getElementById(\'ecranSauvegarde\').remove()">✖ Fermer</button>';
+    document.body.appendChild(d);
+  }catch(e){alert("⚠️ Sauvegarde impossible : "+e.message);}
+}
+async function partagerSauvegarde(){
+  try{await navigator.share({files:[window._sauvegarde],title:"Sauvegarde de mes actes"});}
+  catch(e){if(e.name!="AbortError")alert("⚠️ Partage refusé, utilise Télécharger.");}
 }
 async function restaurerActes(input){
   let f=input.files[0];if(!f)return;
