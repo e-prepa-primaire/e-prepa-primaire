@@ -758,9 +758,21 @@ async function listerFiches(){
     '<div style="border:1px solid #c5cae9;border-radius:10px;padding:10px;margin-bottom:8px;background:#fff">'
     +'<b>📄 '+f.titre.replace(/</g,"&lt;")+'</b><br>'
     +'<small>'+f.classe+' • '+f.date+' • '+f.matiere.replace(/</g,"&lt;")+'</small><br>'
+    +'<button class="btn" style="background:#3949ab;color:#fff" onclick="dupliquerFiche(\''+encodeURIComponent(f.id)+'\')">📋 Dupliquer dans mon cahier</button> '
     +'<button class="btn" onclick="supprimerFiche(\''+encodeURIComponent(f.id)+'\')">🗑️ Supprimer</button>'
     +'</div>').join("")
-    :'<p>Aucune fiche trouvée. Enregistre une fiche dans le Cahier de préparation, elle arrivera ici toute seule.</p>';
+  :'<p>Aucune fiche trouvée. Enregistre une fiche dans le Cahier de préparation, elle arrivera ici toute seule.</p>';
+}
+async function dupliquerFiche(id){
+  let f=await archive("readonly",s=>s.get(decodeURIComponent(id)));
+  if(!f)return;
+  if(!confirm("Mettre cette fiche dans ton Cahier de préparation, avec la date d'aujourd'hui ? La fiche actuellement dans le cahier sera remplacée, mais elle reste dans la bibliothèque si elle y a été archivée."))return;
+  let d=Object.assign({},f.data);
+  d.c_date=new Date().toISOString().slice(0,10);
+  curCls=f.classe;curRub="cahier";
+  localStorage.setItem(key(),JSON.stringify(d));
+  renderContent();
+  alert("📋 Fiche dupliquée. Ajuste la date, le rappel et l'effectif, puis Enregistrer : elle partira dans la bibliothèque comme nouvelle fiche.");
 }
 async function supprimerFiche(id){
   if(!confirm("Supprimer cette fiche de la bibliothèque ?"))return;
