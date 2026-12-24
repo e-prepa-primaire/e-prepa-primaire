@@ -2230,12 +2230,13 @@ setF("plan_prob0",b.prob);setF("plan_prob1",b.prob);setF("plan_prob2",b.prob);
 b.manif.forEach((m,i)=>setF("plan_manif"+i,m));
 b.cause.forEach((c,i)=>setF("plan_cause"+i,c));
 setF("plan_diff",b.diff||"Non-maîtrise de certaines démarches pédagogiques ; difficultés de concrétisation et d'organisation des activités de remédiation.");
-b.oi.forEach((o,i)=>{
+let tab=x=>Array.isArray(x)?x:Object.values(x||{});
+b.oi.forEach((o,i)=>{o=tab(o);
 setF("x"+i+"c0",o[0]);setF("x"+i+"c1",o[1]);setF("x"+i+"c2",o[2]);
 setF("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissent l'activité":(100-i*10)+" % des élèves réussissent l'activité");
 setF("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
 });
-(b.appui||[]).forEach((a,i)=>{setF("plan_res"+i,a[0]);setF("plan_nat"+i,a[1]);setF("plan_per"+i,a[2]);});
+(b.appui||[]).forEach((a,i)=>{a=tab(a);setF("plan_res"+i,a[0]);setF("plan_nat"+i,a[1]);setF("plan_per"+i,a[2]);});
 alert("Proposition remplie. Vérifie et modifie ce qui ne correspond pas à ta classe, puis Enregistrer.");
 }
 function majRecap(){
