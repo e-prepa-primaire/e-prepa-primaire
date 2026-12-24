@@ -2287,7 +2287,9 @@ setF("c_objectifs",j.objectifs);setF("c_materiel",j.materiel);
 (j.etapes||[]).forEach((e,i)=>{e=Array.isArray(e)?e:Object.values(e||{});
   if(i>0)setF("c_ens"+i,e[0]);
   setF("c_app"+i,e[1]);
+  setF("c_obs"+i,e[2]);
 });
+ajusterTout();
 alert("Fiche proposée à partir de ton thème, ton titre et ton rappel. Adapte-la au niveau réel de tes élèves avant d'enregistrer.");
 }catch(e){alert("Gemini n'a pas répondu : "+e.message);}
 }
