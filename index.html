@@ -641,6 +641,13 @@ async function partagerActe(id){
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:a.nom});}
   else{let l=document.createElement("a");l.href=URL.createObjectURL(a.blob);l.download=a.nom+ext;l.click();}
 }
+async function renommerActe(id){
+  let a=await getActe(id);
+  let n=prompt("Nouveau nom du document :",a.nom);
+  if(!n||!n.trim())return;
+  a.nom=n.trim();
+  await coffre("readwrite",s=>s.put(a));listerActes();
+}
 async function supprimerActe(id){
   let a=await getActe(id);
   if(!confirm("Supprimer définitivement « "+a.nom+" » ?"))return;
