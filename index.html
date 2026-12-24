@@ -748,6 +748,38 @@ async function archiverFiche(d){
     alert("📚 Fiche archivée dans ta bibliothèque ("+toutes.length+" fiche(s) au total).");
   }catch(e){}
 }
+async function listerFiches(){
+  let zone=document.getElementById("listeFiches");if(!zone)return;
+  let q=(document.getElementById("ficheRecherche").value||"").toLowerCase();
+  let toutes=await archive("readonly",s=>s.getAll())||[];
+  toutes.sort((a,b)=>b.date.localeCompare(a.date));
+  let vues=toutes.filter(f=>!q||(f.titre+" "+f.matiere+" "+f.theme+" "+f.classe).toLowerCase().includes(q));
+  zone.innerHTML=vues.length?vues.map(f=>
+    '<div style="border:1px solid #c5cae9;border-radius:10px;padding:10px;margin-bottom:8px;background:#fff">'
+    +'<b>📄 '+f.titre.replace(/</g,"&lt;")+'</b><br>'
+    +'<small>'+f.classe+' • '+f.date+' • '+f.matiere.replace(/</g,"&lt;")+'</small><br>'
+    +'<button class="btn" onclick="supprimerFiche(\''+encodeURIComponent(f.id)+'\')">🗑️ Supprimer</button>'
+    +'</div>').join("")
+    :'<p>Aucune fiche trouvée. Enregistre une fiche dans le Cahier de préparation, elle arrivera ici toute seule.</p>';
+}
+async function supprimerFiche(id){
+  if(!confirm("Supprimer cette fiche de la bibliothèque ?"))return;
+  await archive("readwrite",s=>s.delete(decodeURIComponent(id)));
+  listerFiches();
+}
+setInterval(()=>{
+  let rech=document.getElementById("acteRecherche");
+  if(rech&&!document.getElementById("bibliothequeFiches")){
+    let d=document.createElement("div");
+    d.id="bibliothequeFiches";
+    d.style.cssText="border:2px solid #3949ab;border-radius:12px;padding:12px;margin-top:16px;background:#e8eaf6";
+    d.innerHTML='<h3 style="margin-top:0">📚 Ma bibliothèque de fiches</h3>'
+      +'<input id="ficheRecherche" placeholder="🔎 Rechercher : 35, lecture, conjugaison..." oninput="listerFiches()" style="width:100%;padding:10px;margin-bottom:10px;box-sizing:border-box">'
+      +'<div id="listeFiches"></div>';
+    rech.parentElement.appendChild(d);
+    listerFiches();
+  }
+},500);
 function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
