@@ -581,7 +581,71 @@ function seDeconnecter(){
   document.getElementById('formDir').style.display = 'none';
   document.querySelectorAll('.choixProf').forEach(function(b){ b.classList.remove('actif'); });
 }
-  function renderMenuEnseignant(){
+// ===== MES ACTES DE CARRIÈRE =====
+function ouvrirCoffre(){return new Promise((ok,ko)=>{let r=indexedDB.open("actesCarriere",1);r.onupgradeneeded=()=>r.result.createObjectStore("actes",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});}
+async function coffre(mode,fn){let db=await ouvrirCoffre();return new Promise((ok,ko)=>{let t=db.transaction("actes",mode);let q=fn(t.objectStore("actes"));t.oncomplete=()=>ok(q?q.result:undefined);t.onerror=()=>ko(t.error);});}
+const CATS=["Arrêté de nomination / intégration","Décision d'affectation","Avancement / reclassement","Diplôme / attestation","Bulletin de paie","Congé / autorisation","Autre acte"];
+function afficherMesDocuments(){
+  document.getElementById('rubriques').innerHTML='';
+  document.getElementById('content').innerHTML=
+  '<h2>📄 Mes documents</h2>'
+  +'<div style="border:2px solid #6a1b9a;padding:12px;border-radius:12px;margin-bottom:12px">'
+  +'<h3 style="margin-top:0">📁 Mes actes de carrière</h3>'
+  +'<label>Catégorie</label><select id="acteCat" style="width:100%;padding:10px;margin:4px 0 8px">'
+  +CATS.map(c=>'<option>'+c+'</option>').join('')+'</select>'
+  +'<label>Nom du document</label><input id="acteNom" placeholder="Ex : Arrêté d\'avancement 2025" style="width:100%;padding:10px;margin:4px 0 8px">'
+  +'<input type="file" id="acteFichier" accept="image/*,application/pdf" style="width:100%;margin-bottom:8px">'
+  +'<button class="btn" style="background:#6a1b9a;color:#fff;width:100%" onclick="importerActe()">📥 Importer dans mon dossier</button>'
+  +'<p style="font-size:12px;color:#666">Photo ou PDF. Les photos sont compressées automatiquement. Tout reste dans ton téléphone.</p></div>'
+  +'<input id="acteRecherche" placeholder="🔎 Rechercher : avancement, affectation..." oninput="listerActes()" style="width:100%;padding:10px;margin-bottom:10px">'
+  +'<div id="listeActes">Chargement...</div>';
+  listerActes();
+}
+async function compresser(f){
+  if(!f.type.startsWith("image/"))return f;
+  let img=await createImageBitmap(f);
+  let e=Math.min(1,1600/Math.max(img.width,img.height));
+  let c=document.createElement("canvas");c.width=img.width*e;c.height=img.height*e;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,"image/jpeg",0.8));
+}
+async function importerActe(){
+  let f=document.getElementById('acteFichier').files[0];
+  if(!f){alert("Choisis d'abord une photo ou un PDF.");return;}
+  let nom=document.getElementById('acteNom').value.trim()||f.name.replace(/\.[^.]+$/,"");
+  let blob=await compresser(f);
+  await coffre("readwrite",s=>s.put({id:Date.now(),nom:nom,cat:document.getElementById('acteCat').value,date:new Date().toLocaleDateString("fr-FR"),type:blob.type,blob:blob}));
+  alert("✅ « "+nom+" » rangé dans Mes actes de carrière.");
+  afficherMesDocuments();
+}
+async function listerActes(){
+  let z=document.getElementById('listeActes');if(!z)return;
+  let tous=await coffre("readonly",s=>s.getAll())||[];
+  let q=(document.getElementById('acteRecherche').value||"").toLowerCase();
+  tous=tous.filter(a=>(a.nom+" "+a.cat).toLowerCase().includes(q)).sort((a,b)=>b.id-a.id);
+  if(!tous.length){z.innerHTML='<p style="color:#666">Aucun document pour le moment. Importe ton premier acte ci-dessus.</p>';return;}
+  z.innerHTML=tous.map(a=>'<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px">'
+    +(a.type.startsWith("image/")?'<img src="'+URL.createObjectURL(a.blob)+'" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px">':'<div style="font-size:40px">📕</div>')
+    +'<b>'+a.nom.replace(/</g,"&lt;")+'</b><br><span style="font-size:12px;color:#666">'+a.cat+' · importé le '+a.date+' · '+Math.round(a.blob.size/1024)+' Ko</span><br>'
+    +'<button class="btn" onclick="voirActe('+a.id+')">👁️ Voir</button> '
+    +'<button class="btn" onclick="partagerActe('+a.id+')">📤 Partager</button> '
+    +'<button class="btn" style="background:#ffebee" onclick="supprimerActe('+a.id+')">🗑️</button></div>').join('');
+}
+async function getActe(id){return await coffre("readonly",s=>s.get(id));}
+async function voirActe(id){let a=await getActe(id);window.open(URL.createObjectURL(a.blob),"_blank");}
+async function partagerActe(id){
+  let a=await getActe(id);
+  let ext=a.type=="application/pdf"?".pdf":".jpg";
+  let f=new File([a.blob],a.nom+ext,{type:a.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:a.nom});}
+  else{let l=document.createElement("a");l.href=URL.createObjectURL(a.blob);l.download=a.nom+ext;l.click();}
+}
+async function supprimerActe(id){
+  let a=await getActe(id);
+  if(!confirm("Supprimer définitivement « "+a.nom+" » ?"))return;
+  await coffre("readwrite",s=>s.delete(id));listerActes();
+}  
+function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
     chargerWhatsDirecteurFirebase();
