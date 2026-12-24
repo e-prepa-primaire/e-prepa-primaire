@@ -2247,8 +2247,12 @@ setF("x"+i+"c3",eff?Math.round(eff*(1-i*0.1))+" élèves sur "+eff+" réussissen
 setF("x"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves");
 });
 (b.appui||[]).forEach((a,i)=>{a=tab(a);setF("plan_res"+i,a[0]);setF("plan_nat"+i,a[1]);setF("plan_per"+i,a[2]);});
+ajusterTout();
 alert("Proposition remplie pour les lignes 1 et 2. À toi de remplir la ligne 3 de l'analyse (II.2.3) selon tes observations, puis Enregistrer.");
 }
+function ajuster(el){el.style.height="auto";el.style.height=el.scrollHeight+"px";}
+function ajusterTout(){document.querySelectorAll("textarea").forEach(ajuster);}
+document.addEventListener("input",e=>{if(e.target.tagName=="TEXTAREA")ajuster(e.target);});
 async function proposerFicheCahier(){
 let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
 let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v)el.value=v;};
@@ -2258,6 +2262,12 @@ if(manquants.length){
   manquants.forEach(([k])=>document.querySelector('[data-k="'+k+'"]').classList.add("champ-manquant"));
   alert("Proposition bloquée : renseigne d'abord "+manquants.map(m=>m[1]).join(", ")+". C'est toi qui connais ta leçon et tes élèves.");
   let el=document.querySelector('[data-k="'+manquants[0][0]+'"]');el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();return;
+}
+let rap=get("c_ens0").toLowerCase();
+if(!rap.includes("oral")||!(rap.includes("écrit")||rap.includes("ecrit"))){
+  let el=document.querySelector('[data-k="c_ens0"]');el.classList.add("champ-manquant");
+  alert("Proposition bloquée : ton rappel doit contenir un rappel oral ET un rappel écrit. Exemple : 1. Rappel oral : ... 2. Rappel écrit : ...");
+  el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();return;
 }
 if(get("c_ens1")&&!confirm("Remplacer la fiche actuelle ? Le thème, le titre et ton rappel seront conservés, le reste sera écrasé."))return;
 let cleIA=localStorage.getItem("cleGemini");
