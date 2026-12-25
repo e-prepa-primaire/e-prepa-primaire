@@ -1153,6 +1153,7 @@ async function controleCahierAvantEnvoi(){
 async function envoyerDocumentVisa(){
   let p=getProfil();if(!p)return;
   let titre=TITRES_VISA[curRub];if(!titre)return;
+  if(curRub==="cahier"&&!(await controleCahierAvantEnvoi()))return;
   if(!confirm("Envoyer « "+titre+" » ("+curCls+") au Directeur pour visa ?\nAssure-toi de l'avoir d'abord établi et enregistré."))return;
   try{
     await db.collection("messages_directeur").add({
