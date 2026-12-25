@@ -1343,7 +1343,7 @@ async function afficherSyntheseDir(){
   let tri=window._synTri||1;
   let zone=document.getElementById("content");
   zone.innerHTML='<h2>📊 Synthèse des bilans et tableaux synoptiques</h2>'
-    +'<div style="margin:8px 0">'+[1,2,3].map(t=>'<button class="btn" style="'+(tri===t?'background:#1a56db;color:#fff':'')+'" onclick="window._synTri='+t+';afficherSyntheseDir()">Trimestre '+t+'</button>').join(" ")+'</div>'
+    +'<div style="margin:8px 0">'+[1,2,3].map(t=>'<button class="btn" style="'+(tri===t?'background:#1a56db;color:#fff':'')+'" onclick="window._synTri='+t+';afficherSyntheseDir()">Trimestre '+t+'</button>').join(" ")    +' <button class="btn" style="background:#2e7d32;color:#fff" onclick="imprimerSyntheseDir()">🖨️ Imprimer bilan et synoptiques</button></div>'
     +'<div id="syntheseDir"><p>Chargement des listes et relevés partagés…</p></div>';
   _chargementCours="";
   for(const cours of ["CP","CE","CM"])await chargerPartagesCours(cours,tri);
