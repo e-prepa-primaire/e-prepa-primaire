@@ -1834,6 +1834,13 @@ function toggleAbsent(idx){
   localStorage.setItem("absences_"+curCls,JSON.stringify(a));
   setSousEleve('absents');
 }
+function validerAppel(){
+  let a=getAbsences(curCls);
+  let date=dateAbsences();
+  if(!Object.prototype.hasOwnProperty.call(a,date))a[date]=[];
+  localStorage.setItem("absences_"+curCls,JSON.stringify(a));
+  setSousEleve('absents');
+}
 function renderAbsents(){
   const eleves=getElevesSexe(curCls);
   const date=dateAbsences();
@@ -1844,7 +1851,10 @@ function renderAbsents(){
   let h="<div style='padding:10px'><h3>🚫 Absents - "+curCls+"</h3>";
   h+="<p><input type='date' value='"+date+"' onchange=\"window._dateAbs=this.value;setSousEleve('absents')\" style='padding:8px;border-radius:8px;border:1px solid #ccc'></p>";
   h+="<p style='text-transform:capitalize'><b>"+dateFr+"</b> : "+liste.length+" absent(s), "+(eleves.length-liste.length)+" présent(s) sur "+eleves.length+"</p>";
-
+  let nbJoursAppel=Object.keys(getAbsences(curCls)).length;
+  let appelValide=Object.prototype.hasOwnProperty.call(getAbsences(curCls),date);
+  h+="<p><button class='btn' style='background:"+(appelValide?"#2e7d32":"#1a56db")+";color:#fff;padding:12px 16px;font-weight:700' onclick='validerAppel()'>"+(appelValide?"✅ Appel validé pour ce jour":"Valider l'appel, même sans absent")+"</button></p>";
+  h+="<p style='font-size:13px;color:#555'>📋 "+nbJoursAppel+" jour(s) d'appel validé(s) depuis le début de l'année.</p>";
   if(liste.length){
     h+="<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;width:100%;margin-bottom:16px'><tr><th>N°</th><th>Nom et prénom</th><th>Sexe</th></tr>";
     liste.forEach((e,i)=>{h+="<tr><td>"+(i+1)+"</td><td style='font-weight:600'>"+e.nom+"</td><td>"+e.sexe+"</td></tr>";});
