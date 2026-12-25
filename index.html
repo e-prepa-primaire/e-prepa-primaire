@@ -1102,6 +1102,46 @@ async function chargerMessagesEnvoyesFirebase(){
     zone.innerHTML = html;
   }catch(e){ console.log("Envoyés:", e); }
 }
+const TITRES_VISA={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année",evaluations:"Évaluations"};
+function snapshotDocument(){
+  let src=document.getElementById("content");
+  let clone=src.cloneNode(true);
+  let barre=clone.querySelector("#barreVisa");if(barre)barre.remove();
+  clone.querySelectorAll("button,script").forEach(e=>e.remove());
+  let champsSrc=src.querySelectorAll("input,select,textarea");
+  let champsClone=clone.querySelectorAll("input,select,textarea");
+  champsClone.forEach((c,i)=>{
+    let v=champsSrc[i]?(champsSrc[i].type==="checkbox"?(champsSrc[i].checked?"☑":"☐"):champsSrc[i].value):"";
+    let span=document.createElement("span");span.textContent=v;
+    c.replaceWith(span);
+  });
+  return clone.innerHTML;
+}
+async function envoyerDocumentVisa(){
+  let p=getProfil();if(!p)return;
+  let titre=TITRES_VISA[curRub];if(!titre)return;
+  if(!confirm("Envoyer « "+titre+" » ("+curCls+") au Directeur pour visa ?\nAssure-toi de l'avoir d'abord établi et enregistré."))return;
+  try{
+    await db.collection("messages_directeur").add({
+      code:p.code,fromNom:p.nom,fromClasse:p.classe||curCls,fromWhats:p.whats||"",
+      type:"visa",rubrique:curRub,titre:titre,
+      texte:"📄 "+titre+" — "+curCls+" : document envoyé pour visa",
+      html:snapshotDocument(),statut:"en_attente",
+      date:new Date().toISOString(),dateAffichee:new Date().toLocaleString("fr-FR"),lu:false
+    });
+    alert("✅ "+titre+" envoyé au Directeur pour visa");
+  }catch(e){alert("Erreur d'envoi. Vérifie ta connexion.");}
+}
+setInterval(()=>{
+  if(typeof vueEns==="undefined"||vueEns!=="classe")return;
+  if(!TITRES_VISA[curRub])return;
+  let zone=document.getElementById("content");
+  if(!zone||document.getElementById("barreVisa"))return;
+  let d=document.createElement("div");d.id="barreVisa";
+  d.style.cssText="margin-bottom:12px";
+  d.innerHTML='<button class="btn" style="width:100%;padding:14px;background:#6a1b9a;color:#fff;font-weight:700" onclick="envoyerDocumentVisa()">📤 Envoyer ce document au Directeur pour visa</button>';
+  zone.prepend(d);
+},500);
 const mois=["Octobre","Novembre","Décembre","Janvier","Février","Mars","Avril","Mai"];
 const L="LANGUE ET COMMUNICATION",M="MATHEMATIQUES SCIENCES ET TECHNOLOGIE",S="SCIENCES HUMAINES ET SOCIALES",E="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
 const rep={
