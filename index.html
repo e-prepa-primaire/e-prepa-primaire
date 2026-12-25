@@ -1238,6 +1238,8 @@ async function visiterClasseDir(cl){
         h+="<p>📝 Relevé T"+tri+" partagé : <b>"+n+" notes</b></p>";
       }else h+="<p>📝 Relevé T"+tri+" : non partagé</p>";
     }
+    h+="<h4>📚 Ma classe</h4>"+RUBS_DIR.map(([rub,t])=>'<button class="btn" style="margin:2px" onclick="ouvrirDocDir(\''+cl+'\',\''+rub+'\')">'+t+'</button>').join("");
+    h+="<h4>👨‍🎓 Mes élèves</h4>"+[["absents","🚫 Absents du jour"],["tous","👨‍🎓 Tous les élèves"],["meilleurs","🏆 Meilleurs élèves"],["deplaces","🧳 Élèves déplacés internes"],["difficultes","⚠️ Élèves en difficultés"],["irreguliers","📉 Élèves irréguliers"],["groupes","👥 Mes groupes de travail"]].map(([id,t])=>'<button class="btn" style="margin:2px" onclick="ouvrirElevesDir(\''+cl+'\',\''+id+'\')">'+t+'</button>').join("");
     let snap=await db.collection("messages_directeur").where("code","==",p.code).get();
     let docs=[];snap.forEach(doc=>{let m=doc.data();if(m.type==="visa"&&m.fromClasse===cl)docs.push({id:doc.id,m:m});});
     docs.sort((a,b)=>(b.m.date||"").localeCompare(a.m.date||""));
@@ -1366,6 +1368,72 @@ setInterval(()=>{
   }
   if(vueDir==="visiter"&&!document.getElementById("visiteDir"))afficherVisiteDir();
 },500);
+const RUBS_DIR=[["repartition","1. Répartition mensuelle"],["emploi","2. Emploi du temps"],["cahier","3. Cahier de préparation"],["liste","4. Liste alphabétique des élèves"],["plan","5. Plan d'amélioration"],["releve","6. Cahier de relevés de notes"],["proposition","7. Proposition de fin d'année"],["evaluations","8. Évaluations : bilan et tableau synoptique"]];
+let _syncDocsDir={};
+async function synchroniserDocsEnseignant(){
+  let p=getProfil();
+  if(!p||p.profil==="directeur"||!p.code||!p.classe||typeof db==="undefined")return;
+  for(const [rub] of RUBS_DIR){
+    if(rub==="liste"||rub==="releve"||rub==="evaluations")continue;
+    let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub);
+    if(!brut||_syncDocsDir[rub]===brut)continue;
+    _syncDocsDir[rub]=brut;
+    try{
+      await db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_"+rub).replace(/\s+/g,"_"))
+        .set({donnees:JSON.parse(brut),code:p.code,classe:p.classe,rubrique:rub,
+          modifiePar:(p.nom||"")+" ("+(p.statut||p.profil||"")+")",modifieLe:new Date().toISOString()});
+    }catch(e){console.log("Sync doc "+rub+":",e);}
+  }
+}
+setInterval(synchroniserDocsEnseignant,15000);
+setTimeout(synchroniserDocsEnseignant,3000);
+async function ouvrirDocDir(cl,rub){
+  let p=getProfil();
+  let z=document.getElementById("visiteDir");
+  if(rub!=="evaluations"){
+    z.innerHTML="<p>Chargement depuis Firebase…</p>";
+    try{
+      let doc=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_"+rub).replace(/\s+/g,"_")).get();
+      if(!doc.exists){z.innerHTML="<p>⚠️ Ce document n'est pas encore partagé par l'enseignant de "+cl+". Il le sera automatiquement dès qu'il ouvrira l'application avec internet.</p>";return;}
+      window._sauvegardeDir=window._sauvegardeDir||{};
+      let cle="eprepa5_"+cl+"_"+rub;
+      if(!(cle in window._sauvegardeDir))window._sauvegardeDir[cle]=localStorage.getItem(cle);
+      localStorage.setItem(cle,JSON.stringify(doc.data().donnees||{}));
+    }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";return;}
+  }
+  window._lectureDir=cl;
+  curCls=cl;curRub=rub;
+  renderContent();
+  document.getElementById("content").insertAdjacentHTML("afterbegin",
+    '<div style="background:#fff3cd;padding:10px;border-radius:10px;margin-bottom:10px">👀 <b>'+cl+'</b> en lecture seule. '
+    +'<button class="btn" onclick="retourVisiteDir(\''+cl+'\')">⬅️ Retour aux documents de '+cl+'</button></div>');
+}
+function retourVisiteDir(cl){
+  window._lectureDir=null;
+  afficherVisiteDir().then(()=>visiterClasseDir(cl));
+}
+async function ouvrirElevesDir(cl,sous){
+  let p=getProfil(),z=document.getElementById("visiteDir");
+  z.innerHTML="<p>Chargement depuis Firebase…</p>";
+  try{
+    let doc=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_liste").replace(/\s+/g,"_")).get();
+    if(!doc.exists){z.innerHTML="<p>⚠️ Liste non partagée par l'enseignant de "+cl+".</p>";return;}
+    let cle="eprepa5_"+cl+"_liste";
+    window._sauvegardeDir=window._sauvegardeDir||{};
+    if(!(cle in window._sauvegardeDir))window._sauvegardeDir[cle]=localStorage.getItem(cle);
+    localStorage.setItem(cle,JSON.stringify(doc.data().donnees||{}));
+    window._partages[cl+"_liste"]=doc.data().donnees||{};
+  }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";return;}
+  window._lectureDir=cl;curCls=cl;
+  setSousEleve(sous);
+  document.getElementById("content").insertAdjacentHTML("afterbegin",
+    '<div style="background:#fff3cd;padding:10px;border-radius:10px;margin-bottom:10px">👀 <b>'+cl+'</b> en lecture seule. '
+    +'<button class="btn" onclick="retourVisiteDir(\''+cl+'\')">⬅️ Retour aux documents de '+cl+'</button></div>');
+}
+setInterval(()=>{
+  if(!window._lectureDir)return;
+  document.querySelectorAll("#content input,#content textarea,#content select").forEach(el=>{el.disabled=true;});
+},600);
 const mois=["Octobre","Novembre","Décembre","Janvier","Février","Mars","Avril","Mai"];
 const L="LANGUE ET COMMUNICATION",M="MATHEMATIQUES SCIENCES ET TECHNOLOGIE",S="SCIENCES HUMAINES ET SOCIALES",E="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
 const rep={
