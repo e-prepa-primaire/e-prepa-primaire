@@ -1253,6 +1253,75 @@ async function visiterClasseDir(cl){
   }catch(e){h+='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";}
   z.innerHTML=h;
 }
+function statsBilanClasse(cl,tri){
+  let eleves=elevesSexe(cl);
+  let rel=window._partages[cl+"_releve_"+tri]||getReleve(cl,tri);
+  let s={eff:{G:0,F:0,T:0},comp:{G:0,F:0,T:0},moy:{G:0,F:0,T:0},forte:null,faible:null,somme:0};
+  eleves.forEach((el,idx)=>{
+    let sx=(el.sexe==="F")?"F":"G";
+    s.eff[sx]++;s.eff.T++;
+    let m=calcMoyenne(rel[idx]||{},cl);
+    if(m==="")return;
+    m=parseFloat(m);
+    s.comp[sx]++;s.comp.T++;s.somme+=m;
+    if(m>=5){s.moy[sx]++;s.moy.T++;}
+    if(s.forte===null||m>s.forte)s.forte=m;
+    if(s.faible===null||m<s.faible)s.faible=m;
+  });
+  let plan={};try{plan=JSON.parse(localStorage.getItem("eprepa5_"+cl+"_plan")||"{}");}catch(e){}
+  s.vise=parseFloat(plan.plan_obj_a);
+  s.atteint=s.comp.T?Math.round(s.moy.T*100/s.comp.T):null;
+  return s;
+}
+function ligneBilan(nom,s){
+  let pc=(a,b)=>b?Math.round(a*100/b)+"%":"-";
+  let f2=v=>v===null||v===undefined||isNaN(v)?"-":Number(v).toFixed(2).replace(".",",");
+  let moyClasse=s.comp.T?s.somme/s.comp.T:null;
+  let ecart=(s.atteint!==null&&!isNaN(s.vise))?(s.atteint-s.vise):null;
+  return "<tr><td><b>"+nom+"</b></td>"
+    +"<td>"+s.eff.G+"</td><td>"+s.eff.F+"</td><td><b>"+s.eff.T+"</b></td>"
+    +"<td>"+s.comp.G+"</td><td>"+s.comp.F+"</td><td><b>"+s.comp.T+"</b></td>"
+    +"<td>"+s.moy.G+"</td><td>"+s.moy.F+"</td><td><b>"+s.moy.T+"</b></td>"
+    +"<td>"+pc(s.moy.G,s.comp.G)+"</td><td>"+pc(s.moy.F,s.comp.F)+"</td><td><b>"+pc(s.moy.T,s.comp.T)+"</b></td>"
+    +"<td>"+pc(s.comp.G-s.moy.G,s.comp.G)+"</td><td>"+pc(s.comp.F-s.moy.F,s.comp.F)+"</td><td><b>"+pc(s.comp.T-s.moy.T,s.comp.T)+"</b></td>"
+    +"<td>"+f2(s.forte)+"</td><td>"+f2(s.faible)+"</td><td><b>"+f2(moyClasse)+"</b></td>"
+    +"<td>"+(isNaN(s.vise)?"-":s.vise+"%")+"</td><td>"+(s.atteint===null?"-":s.atteint+"%")+"</td><td>"+(ecart===null?"-":(ecart>0?"+":"")+ecart+"%")+"</td></tr>";
+}
+function htmlSyntheseBilanDir(tri){
+  let p=getProfil();
+  let d=new Date(),an=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;
+  let classes=["CP1","CP2","CE1","CE2","CM1","CM2"];
+  let stats=classes.map(cl=>statsBilanClasse(cl,tri));
+  let ecole={eff:{G:0,F:0,T:0},comp:{G:0,F:0,T:0},moy:{G:0,F:0,T:0},forte:null,faible:null,somme:0,vise:NaN};
+  stats.forEach(s=>{
+    ["eff","comp","moy"].forEach(k=>["G","F","T"].forEach(x=>ecole[k][x]+=s[k][x]));
+    ecole.somme+=s.somme;
+    if(s.forte!==null&&(ecole.forte===null||s.forte>ecole.forte))ecole.forte=s.forte;
+    if(s.faible!==null&&(ecole.faible===null||s.faible<ecole.faible))ecole.faible=s.faible;
+  });
+  ecole.atteint=ecole.comp.T?Math.round(ecole.moy.T*100/ecole.comp.T):null;
+  let th="border:1px solid #999;padding:5px;background:#e3f2fd";
+  let h='<div style="text-align:center"><b>CIRCONSCRIPTION D\'ÉDUCATION DE BASE DE ZAMBO</b><br>ANNÉE SCOLAIRE '+an+"-"+(an+1)
+    +"<br><b>ÉCOLE PRIMAIRE PUBLIQUE DE "+(p.ecole||"").toUpperCase()+"</b>"
+    +"<h3>Bilan de l'évaluation du "+tri+(tri===1?"er":"e")+" trimestre</h3></div>";
+  h+='<table style="border-collapse:collapse;min-width:980px;text-align:center"><tr>'
+    +'<th rowspan="2" style="'+th+'">Classes</th>'
+    +'<th colspan="3" style="'+th+'">Effectifs</th>'
+    +'<th colspan="3" style="'+th+'">Nombre d\'élèves ayant composé</th>'
+    +'<th colspan="3" style="'+th+'">Nombre d\'élèves ayant obtenu la moyenne</th>'
+    +'<th colspan="3" style="'+th+'">Pourcentages de réussite</th>'
+    +'<th colspan="3" style="'+th+'">Pourcentages d\'échec</th>'
+    +'<th rowspan="2" style="'+th+'">Plus forte moyenne</th>'
+    +'<th rowspan="2" style="'+th+'">Plus faible moyenne</th>'
+    +'<th rowspan="2" style="'+th+'">Moyenne de la classe</th>'
+    +'<th colspan="3" style="'+th+'">PAI/PAC</th></tr><tr>'
+    +"<th>G</th><th>F</th><th>T</th>".repeat(5)
+    +"<th>Visé</th><th>Atteint</th><th>Écart</th></tr>";
+  classes.forEach((cl,i)=>h+=ligneBilan(cl,stats[i]));
+  h+=ligneBilan("École",ecole);
+  h+="</table><p style='text-align:right;margin-top:18px'>Le Directeur</p>";
+  return h;
+}
 async function afficherSyntheseDir(){
   let tri=window._synTri||1;
   let zone=document.getElementById("content");
