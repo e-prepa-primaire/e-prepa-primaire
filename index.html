@@ -1330,16 +1330,11 @@ async function afficherSyntheseDir(){
     +'<div id="syntheseDir"><p>Chargement des listes et relevés partagés…</p></div>';
   _chargementCours="";
   for(const cours of ["CP","CE","CM"])await chargerPartagesCours(cours,tri);
-  let h="";
+    let h=htmlSyntheseBilanDir(tri);
   for(const cours of ["CP","CE","CM"]){
     let classesC=[cours+"1",cours+"2"];
-    h+="<h3 style='background:#e3f2fd;padding:8px;border-radius:8px'>Cours "+cours+" — Trimestre "+tri+"</h3>";
-    classesC.forEach(cl=>{
-      let nb=elevesSexe(cl).length;
-      h+="<p><b>"+cl+"</b> : "+(nb?nb+" élèves dans la liste partagée":"liste non partagée")+"</p>";
-      if(nb)h+=htmlBilan(cl,tri);
-    });
-    h+=htmlSynoptique(classesC,tri,"Tableau synoptique "+cours+" ("+classesC.join(" + ")+") - T"+tri);
+    h+="<h3 style='background:#e3f2fd;padding:8px;border-radius:8px'>Tableau synoptique "+cours+" — Trimestre "+tri+"</h3>";
+    h+=htmlSynoptique(classesC,tri,"Synthèse "+cours+" ("+classesC.join(" + ")+") - T"+tri);
   }
   let z=document.getElementById("syntheseDir");if(z)z.innerHTML=h;
 }
