@@ -819,7 +819,12 @@ async function afficherTableauBord(){
     +ligneBord(eleves.length>0,eleves.length?eleves.length+" élèves dans la liste":"Liste des élèves vide",btnOuvrir("setRub('liste')"))
     +ligneBord(nbNotes>0,nbNotes?nbNotes+" notes saisies dans le cahier de relevés":"Aucune note saisie",btnOuvrir("setRub('releve')"))
     +ligneBord(fichesMois>0,fichesMois+" fiche(s) archivée(s) ce mois-ci, "+fiches.length+" au total","")
-    +ligneBord(actes.length>0,actes.length+" acte(s) de carrière rangé(s) ci-dessous","");
+    +ligneBord(actes.length>0,actes.length+" acte(s) de carrière rangé(s) ci-dessous","")
+    +(()=>{let r=calculRatio(fiches);
+      if(!r)return ligneBord(false,"Ratio de préparation : règle d'abord la date de rentrée",'<button class="btn" onclick="reglerDebut()">Régler</button>');
+      return ligneBord(r.pct>=80,"📊 Préparations : "+r.preparees+" fiche(s) préparée(s) sur "+r.attendues+" attendues ("+r.jours+" jours ouvrés depuis le "+r.debut+", "+r.nonOuvres+" jour(s) de congé/perturbation déduit(s)), soit "+r.pct+" %",
+        '<span><button class="btn" onclick="marquerNonOuvre()">Jour sans classe</button> <button class="btn" onclick="reglerDebut()">Rentrée</button></span>');
+    })();
 }
 setInterval(()=>{
   let rech=document.getElementById("acteRecherche");
