@@ -1100,39 +1100,42 @@ async function viserDocument(id,statut){
 async function chargerInboxFirebase(){
   let p = getProfil();
   if(!p || p.profil!=='directeur') return;
+  let zone = document.getElementById('listeInbox');
   try{
-    let snap = await db.collection("messages_directeur").where("code","==",p.code).orderBy("date","desc").get();
-    let zone = document.getElementById('listeInbox');
+    let snap = await db.collection("messages_directeur").where("code","==",p.code).get();
     if(!zone) return;
     if(snap.empty){ zone.innerHTML = '<p>Aucun message pour le moment.</p>'; return; }
+    let docs=[];snap.forEach(doc=>docs.push(doc));
+    docs.sort((a,b)=>(b.data().date||"").localeCompare(a.data().date||""));
     let html = '';
-    snap.forEach(doc=>{
+    docs.forEach(doc=>{
       let m = doc.data();
-          window._docsVisa=window._docsVisa||{};window._docsVisa[doc.id]=m;
+      window._docsVisa=window._docsVisa||{};window._docsVisa[doc.id]=m;
       html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.fromNom+' ('+m.fromClasse+') — '+m.fromWhats+'</b> — '+m.dateAffichee+'<br>'+m.texte+badgeStatutVisa(m)+'<br><small>'+(m.fichier||'')+'</small><br>'
         +(m.type==="visa"?'<button class="btn" onclick="ouvrirDocumentVisa(\''+doc.id+'\')">👁️ Ouvrir le document</button> <button class="btn" style="background:#2e7d32;color:#fff" onclick="viserDocument(\''+doc.id+'\',\'vise\')">✅ Viser</button> <button class="btn" style="background:#b71c1c;color:#fff" onclick="viserDocument(\''+doc.id+'\',\'retourne\')">↩️ Retourner</button><br>':"")
         +'<a href="'+waLink(m.fromWhats,'Bonjour '+m.fromNom+', j\'ai bien reçu : '+m.texte)+'" target="_blank">📲 Répondre sur WhatsApp</a></div>';
-        });
+    });
     zone.innerHTML = html;
-  }catch(e){ console.log("Inbox:", e); }
+  }catch(e){ if(zone)zone.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+'</p>'; }
 }
-
 // NOUVEAU : Enseignant - voir ses messages envoyés
 async function chargerMessagesEnvoyesFirebase(){
   let p = getProfil();
   if(!p) return;
+  let zone = document.getElementById('listeEnvoyes');
   try{
-    let snap = await db.collection("messages_directeur").where("code","==",p.code).where("fromWhats","==",p.whats).orderBy("date","desc").get();
-    let zone = document.getElementById('listeEnvoyes');
+    let snap = await db.collection("messages_directeur").where("code","==",p.code).where("fromWhats","==",p.whats).get();
     if(!zone) return;
     if(snap.empty){ zone.innerHTML = '<p>Aucun message envoyé pour le moment.</p>'; return; }
+    let docs=[];snap.forEach(doc=>docs.push(doc));
+    docs.sort((a,b)=>(b.data().date||"").localeCompare(a.data().date||""));
     let html = '';
-    snap.forEach(doc=>{
+    docs.forEach(doc=>{
       let m = doc.data();
-    html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>À : Directeur — '+m.dateAffichee+'</b><br>'+m.texte+badgeStatutVisa(m)+'<br><small>'+(m.fichier||'')+'</small></div>';  
+      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>À : Directeur — '+m.dateAffichee+'</b><br>'+m.texte+badgeStatutVisa(m)+'<br><small>'+(m.fichier||'')+'</small></div>';
     });
     zone.innerHTML = html;
-  }catch(e){ console.log("Envoyés:", e); }
+  }catch(e){ if(zone)zone.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+'</p>'; }
 }
 const TITRES_VISA={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année",evaluations:"Évaluations"};
 function snapshotDocument(){
