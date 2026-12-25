@@ -1068,6 +1068,35 @@ async function envoyerAuDirecteur(){
 }
 
 // NOUVEAU : Directeur - charger la boîte depuis Firebase
+function badgeStatutVisa(m){
+  if(m.type!=="visa")return "";
+  if(m.statut==="vise")return '<br><b style="color:#2e7d32">✅ Visé par le Directeur'+(m.dateVisa?" le "+m.dateVisa:"")+'</b>'+(m.observation?'<br><i>Observation : '+m.observation+'</i>':"");
+  if(m.statut==="retourne")return '<br><b style="color:#b71c1c">↩️ Retourné par le Directeur'+(m.dateVisa?" le "+m.dateVisa:"")+'</b>'+(m.observation?'<br><i>Observation : '+m.observation+'</i>':"");
+  return '<br><b style="color:#e65100">⏳ En attente de visa</b>';
+}
+function ouvrirDocumentVisa(id){
+  let m=(window._docsVisa||{})[id];if(!m)return;
+  let w=window.open("","_blank");
+  w.document.write('<html><head><meta charset="utf-8"><title>'+m.titre+'</title><style>body{font-family:Arial,sans-serif;padding:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}input,select,textarea{width:100%}</style></head><body><h2>'+m.titre+' — '+m.fromClasse+'</h2><p>Envoyé par '+m.fromNom+' le '+m.dateAffichee+'</p><hr>'+(m.html||"")+'</body></html>');
+  w.document.close();
+}
+async function viserDocument(id,statut){
+  let obs="";
+  if(statut==="retourne"){
+    obs=prompt("Observation pour l'enseignant (motif du retour) :","");
+    if(obs===null)return;
+  }else{
+    obs=prompt("Observation éventuelle (laisser vide si aucune) :","")||"";
+  }
+  try{
+    await db.collection("messages_directeur").doc(id).update({
+      statut:statut,observation:obs,lu:true,
+      dateVisa:new Date().toLocaleString("fr-FR")
+    });
+    alert(statut==="vise"?"✅ Document visé":"↩️ Document retourné");
+    chargerInboxFirebase();
+  }catch(e){alert("Erreur. Vérifie ta connexion.");}
+}
 async function chargerInboxFirebase(){
   let p = getProfil();
   if(!p || p.profil!=='directeur') return;
