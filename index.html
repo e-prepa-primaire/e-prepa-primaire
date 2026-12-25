@@ -1117,6 +1117,39 @@ function snapshotDocument(){
   });
   return clone.innerHTML;
 }
+function leconsPrevues(dateStr){
+  let jour=getJourFrancais(dateStr);
+  let col={"LUNDI":2,"MARDI":3,"MERCREDI":4,"JEUDI":5,"VENDREDI":6}[jour.toUpperCase()];
+  if(col===undefined)return[];
+  let emp=(typeof emplois!=="undefined"&&emplois[curCls])?emplois[curCls].main:[];
+  let modifs={};try{modifs=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_emploi")||"{}");}catch(e){}
+  let prevues=[],derniere="";
+  emp.forEach((r,ri)=>{
+    let ligne=r.join(" ").toUpperCase();
+    if(ligne.includes("RECRE")||ligne.includes("INTER-")||ligne.includes("INTERCLASSE")){derniere="";return;}
+    let horaire=(modifs["m"+ri+"c0"]!==undefined?modifs["m"+ri+"c0"]:r[0]||"").toString().replace(/\s+/g,"");
+    let m=(modifs["m"+ri+"c"+col]!==undefined?modifs["m"+ri+"c"+col]:r[col]||"").toString().trim();
+    if(col===4&&horaire.includes("11h30")&&!m){derniere="";return;}
+    if(!m)return;
+    if(m.toUpperCase()==="RAS"||m.toUpperCase().includes("RECRE"))return;
+    if(m!==derniere)prevues.push(m);
+    derniere=m;
+  });
+  return prevues;
+}
+async function controleCahierAvantEnvoi(){
+  let cahier=lireRub("cahier");
+  let date=cahier.c_date||new Date().toISOString().slice(0,10);
+  let prevues=leconsPrevues(date);
+  let fiches=(await archive("readonly",s=>s.getAll())||[]).filter(f=>f.classe===curCls&&f.date===date);
+  if(!prevues.length)return true;
+  if(fiches.length>=prevues.length)return true;
+  let msg="⚠️ Préparation incomplète pour le "+date+" !\n\n"
+    +"Leçons prévues à l'emploi du temps ("+prevues.length+") :\n- "+prevues.join("\n- ")+"\n\n"
+    +"Fiches enregistrées ("+fiches.length+") :\n"+(fiches.length?"- "+fiches.map(f=>(f.matiere||"")+" : "+f.titre).join("\n- "):"- aucune")
+    +"\n\nIl manque "+(prevues.length-fiches.length)+" fiche(s). Pense à enregistrer chaque fiche, elle s'archive toute seule.\n\nEnvoyer quand même au Directeur ?";
+  return confirm(msg);
+}
 async function envoyerDocumentVisa(){
   let p=getProfil();if(!p)return;
   let titre=TITRES_VISA[curRub];if(!titre)return;
