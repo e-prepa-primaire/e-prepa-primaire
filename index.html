@@ -858,6 +858,53 @@ async function imprimerDossier(){
     +'<script>window.onload=function(){window.print();}<\/script></body></html>';
   w.document.write(h);w.document.close();
 }
+function joursNonOuvres(){try{return JSON.parse(localStorage.getItem("joursNonOuvres")||"[]");}catch(e){return [];}}
+function fichesParJour(){
+  let emp=(typeof emplois!=="undefined"&&emplois[curCls])?emplois[curCls].main:[];
+  let modifs={};try{modifs=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_emploi")||"{}");}catch(e){}
+  let parJour=[0,0,0,0,0,0,0];
+  for(let col=2;col<=6;col++){
+    let derniere="",n=0;
+    emp.forEach((r,ri)=>{
+      let ligne=r.join(" ").toUpperCase();
+      if(ligne.includes("RECRE")||ligne.includes("INTER-")||ligne.includes("INTERCLASSE")){derniere="";return;}
+      let horaire=(modifs["m"+ri+"c0"]!==undefined?modifs["m"+ri+"c0"]:r[0]||"").toString().replace(/\s+/g,"");
+      let m=(modifs["m"+ri+"c"+col]!==undefined?modifs["m"+ri+"c"+col]:r[col]||"").toString().trim();
+      if(col===4&&horaire.includes("11h30")&&!m){derniere="";return;}
+      if(m)derniere=m; else m=derniere;
+      if(!m||m.toUpperCase()==="RAS"||m.toUpperCase().includes("RECRE"))return;
+      n++;
+    });
+    parJour[col-1]=n;
+  }
+  return parJour;
+}
+function calculRatio(fiches){
+  let debut=localStorage.getItem("ratio_debut")||"";
+  if(!debut)return null;
+  let nonOuvres=new Set(joursNonOuvres());
+  let parJour=fichesParJour();
+  let attendues=0,jours=0,d=new Date(debut+"T12:00:00"),fin=new Date();
+  while(d<=fin){
+    let iso=d.toISOString().slice(0,10),j=d.getDay();
+    if(j>=1&&j<=5&&!nonOuvres.has(iso)){attendues+=parJour[j];jours++;}
+    d.setDate(d.getDate()+1);
+  }
+  let finIso=fin.toISOString().slice(0,10);
+  let preparees=fiches.filter(f=>f.classe===curCls&&f.date>=debut&&f.date<=finIso).length;
+  return {debut:debut,jours:jours,attendues:attendues,preparees:preparees,nonOuvres:nonOuvres.size,parJour:parJour,pct:attendues?Math.round(preparees*100/attendues):0};
+}
+function reglerDebut(){
+  let d=prompt("Date de rentrée (AAAA-MM-JJ) :",localStorage.getItem("ratio_debut")||"2026-10-01");
+  if(d){localStorage.setItem("ratio_debut",d);afficherTableauBord();}
+}
+function marquerNonOuvre(){
+  let d=prompt("Jour sans classe, congé ou perturbation (AAAA-MM-JJ) :",new Date().toISOString().slice(0,10));
+  if(!d)return;
+  let l=joursNonOuvres();if(!l.includes(d))l.push(d);
+  localStorage.setItem("joursNonOuvres",JSON.stringify(l));
+  afficherTableauBord();
+}
 function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
