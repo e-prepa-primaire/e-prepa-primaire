@@ -1211,6 +1211,80 @@ setInterval(()=>{
   d.innerHTML='<button class="btn" style="width:100%;padding:14px;background:#6a1b9a;color:#fff;font-weight:700" onclick="envoyerDocumentVisa()">📤 Envoyer ce document au Directeur pour visa</button>';
   zone.prepend(d);
 },500);
+async function afficherVisiteDir(){
+  let zone=document.getElementById("content");
+  zone.innerHTML='<h2>👀 Visiter une classe</h2><p>Choisis une classe :</p>'
+    +["CP1","CP2","CE1","CE2","CM1","CM2"].map(cl=>'<button class="btn" onclick="visiterClasseDir(\''+cl+'\')">'+cl+'</button>').join(" ")
+    +'<div id="visiteDir" style="margin-top:14px"></div>';
+}
+async function visiterClasseDir(cl){
+  let p=getProfil(),z=document.getElementById("visiteDir");
+  z.innerHTML="<p>Chargement de "+cl+" depuis Firebase…</p>";
+  let h="<h3>Classe de "+cl+"</h3>";
+  try{
+    let idListe=(p.code+"_"+cl+"_liste").replace(/\s+/g,"_");
+    let docListe=await db.collection("classes_partagees").doc(idListe).get();
+    if(docListe.exists){
+      let d=docListe.data().donnees||{};
+      let nb=Object.keys(d).filter(k=>/^x\d+c1$/.test(k)&&d[k]).length;
+      h+="<p>👥 Liste des élèves partagée : <b>"+nb+" élèves</b> (modifiée par "+(docListe.data().modifiePar||"?")+")</p>";
+    }else h+="<p>👥 Liste des élèves : <b>non partagée</b> (l'enseignant doit enregistrer sa liste)</p>";
+    for(let tri=1;tri<=3;tri++){
+      let idRel=(p.code+"_"+cl+"_releve_"+tri).replace(/\s+/g,"_");
+      let docRel=await db.collection("classes_partagees").doc(idRel).get();
+      if(docRel.exists){
+        let rel=docRel.data().donnees||{},n=0;
+        Object.values(rel).forEach(l=>Object.values(l||{}).forEach(v=>{if(v!==""&&v!=null)n++;}));
+        h+="<p>📝 Relevé T"+tri+" partagé : <b>"+n+" notes</b></p>";
+      }else h+="<p>📝 Relevé T"+tri+" : non partagé</p>";
+    }
+    let snap=await db.collection("messages_directeur").where("code","==",p.code).get();
+    let docs=[];snap.forEach(doc=>{let m=doc.data();if(m.type==="visa"&&m.fromClasse===cl)docs.push({id:doc.id,m:m});});
+    docs.sort((a,b)=>(b.m.date||"").localeCompare(a.m.date||""));
+    h+="<h4>📄 Documents envoyés pour visa ("+docs.length+")</h4>";
+    if(!docs.length)h+="<p>Aucun document reçu de cette classe pour le moment.</p>";
+    docs.forEach(x=>{
+      window._docsVisa=window._docsVisa||{};window._docsVisa[x.id]=x.m;
+      h+='<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+x.m.titre+'</b> — '+x.m.dateAffichee+badgeStatutVisa(x.m)
+        +'<br><button class="btn" onclick="ouvrirDocumentVisa(\''+x.id+'\')">👁️ Ouvrir</button> '
+        +'<button class="btn" style="background:#2e7d32;color:#fff" onclick="viserDocument(\''+x.id+'\',\'vise\')">✅ Viser</button> '
+        +'<button class="btn" style="background:#b71c1c;color:#fff" onclick="viserDocument(\''+x.id+'\',\'retourne\')">↩️ Retourner</button></div>';
+    });
+  }catch(e){h+='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";}
+  z.innerHTML=h;
+}
+async function afficherSyntheseDir(){
+  let tri=window._synTri||1;
+  let zone=document.getElementById("content");
+  zone.innerHTML='<h2>📊 Synthèse des bilans et tableaux synoptiques</h2>'
+    +'<div style="margin:8px 0">'+[1,2,3].map(t=>'<button class="btn" style="'+(tri===t?'background:#1a56db;color:#fff':'')+'" onclick="window._synTri='+t+';afficherSyntheseDir()">Trimestre '+t+'</button>').join(" ")+'</div>'
+    +'<div id="syntheseDir"><p>Chargement des listes et relevés partagés…</p></div>';
+  _chargementCours="";
+  for(const cours of ["CP","CE","CM"])await chargerPartagesCours(cours,tri);
+  let h="";
+  for(const cours of ["CP","CE","CM"]){
+    let classesC=[cours+"1",cours+"2"];
+    h+="<h3 style='background:#e3f2fd;padding:8px;border-radius:8px'>Cours "+cours+" — Trimestre "+tri+"</h3>";
+    classesC.forEach(cl=>{
+      let nb=elevesSexe(cl).length;
+      h+="<p><b>"+cl+"</b> : "+(nb?nb+" élèves dans la liste partagée":"liste non partagée")+"</p>";
+      if(nb)h+=htmlBilan(cl,tri);
+    });
+    h+=htmlSynoptique(classesC,tri,"Tableau synoptique "+cours+" ("+classesC.join(" + ")+") - T"+tri);
+  }
+  let z=document.getElementById("syntheseDir");if(z)z.innerHTML=h;
+}
+setInterval(()=>{
+  let p=getProfil();if(!p||p.profil!=="directeur")return;
+  let menu=document.getElementById("classes");
+  if(menu&&menu.innerHTML.includes("Boîte de réception")&&!document.getElementById("btnSyntheseDir")){
+    let b=document.createElement("button");b.id="btnSyntheseDir";b.className="btn";
+    b.textContent="📊 Synthèse évaluations";
+    b.onclick=()=>{vueDir="synthese";renderMenuDirecteur();afficherSyntheseDir();};
+    menu.appendChild(b);
+  }
+  if(vueDir==="visiter"&&!document.getElementById("visiteDir"))afficherVisiteDir();
+},500);
 const mois=["Octobre","Novembre","Décembre","Janvier","Février","Mars","Avril","Mai"];
 const L="LANGUE ET COMMUNICATION",M="MATHEMATIQUES SCIENCES ET TECHNOLOGIE",S="SCIENCES HUMAINES ET SOCIALES",E="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
 const rep={
