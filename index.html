@@ -1108,8 +1108,11 @@ async function chargerInboxFirebase(){
     let html = '';
     snap.forEach(doc=>{
       let m = doc.data();
-      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.fromNom+' ('+m.fromClasse+') — '+m.fromWhats+'</b> — '+m.dateAffichee+'<br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small><br><a href="'+waLink(m.fromWhats,'Bonjour '+m.fromNom+', j\'ai bien reçu : '+m.texte)+'" target="_blank">📲 Répondre sur WhatsApp</a></div>';
-    });
+          window._docsVisa=window._docsVisa||{};window._docsVisa[doc.id]=m;
+      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+m.fromNom+' ('+m.fromClasse+') — '+m.fromWhats+'</b> — '+m.dateAffichee+'<br>'+m.texte+badgeStatutVisa(m)+'<br><small>'+(m.fichier||'')+'</small><br>'
+        +(m.type==="visa"?'<button class="btn" onclick="ouvrirDocumentVisa(\''+doc.id+'\')">👁️ Ouvrir le document</button> <button class="btn" style="background:#2e7d32;color:#fff" onclick="viserDocument(\''+doc.id+'\',\'vise\')">✅ Viser</button> <button class="btn" style="background:#b71c1c;color:#fff" onclick="viserDocument(\''+doc.id+'\',\'retourne\')">↩️ Retourner</button><br>':"")
+        +'<a href="'+waLink(m.fromWhats,'Bonjour '+m.fromNom+', j\'ai bien reçu : '+m.texte)+'" target="_blank">📲 Répondre sur WhatsApp</a></div>';
+        });
     zone.innerHTML = html;
   }catch(e){ console.log("Inbox:", e); }
 }
@@ -1126,7 +1129,7 @@ async function chargerMessagesEnvoyesFirebase(){
     let html = '';
     snap.forEach(doc=>{
       let m = doc.data();
-      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>À : Directeur — '+m.dateAffichee+'</b><br>'+m.texte+'<br><small>'+(m.fichier||'')+'</small></div>';
+    html += '<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:8px"><b>À : Directeur — '+m.dateAffichee+'</b><br>'+m.texte+badgeStatutVisa(m)+'<br><small>'+(m.fichier||'')+'</small></div>';  
     });
     zone.innerHTML = html;
   }catch(e){ console.log("Envoyés:", e); }
