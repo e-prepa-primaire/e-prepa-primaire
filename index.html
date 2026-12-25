@@ -807,8 +807,7 @@ async function afficherTableauBord(){
   let abs=getAbsences(curCls);
   let appelFait=Object.prototype.hasOwnProperty.call(abs,auj);
   let nbAbs=appelFait?(abs[auj]||[]).length:0;
-  let nbNotes=0;
-  ["DIAG","T1","T2","T3"].forEach(t=>{let r=getReleve(curCls,t);Object.values(r).forEach(l=>{Object.values(l||{}).forEach(v=>{if(v!==""&&v!=null)nbNotes++;});});});
+  let statsNotes=statsNotesClasse();
   let fiches=await archive("readonly",s=>s.getAll())||[];
   let fichesMois=fiches.filter(f=>f.classe===curCls&&f.date.slice(0,7)===auj.slice(0,7)).length;
   let actes=await coffre("readonly",s=>s.getAll())||[];
@@ -817,7 +816,7 @@ async function afficherTableauBord(){
     +ligneBord(ficheOk,ficheOk?"Fiche du jour prête : "+cahier.c_titre.replace(/</g,"&lt;"):"Aucune fiche datée d'aujourd'hui",btnOuvrir("setRub('cahier')"))
     +ligneBord(appelFait,appelFait?"Appel fait : "+(eleves.length-nbAbs)+" présents, "+nbAbs+" absent(s)":"Appel pas encore fait aujourd'hui",btnOuvrir("setSousEleve('absents')"))
     +ligneBord(eleves.length>0,eleves.length?eleves.length+" élèves dans la liste":"Liste des élèves vide",btnOuvrir("setRub('liste')"))
-    +ligneBord(nbNotes>0,nbNotes?nbNotes+" notes saisies dans le cahier de relevés":"Aucune note saisie",btnOuvrir("setRub('releve')"))
+    +ligneBord(statsNotes.manquantes===0&&statsNotes.saisies>0,statsNotes.periodes.length?"📝 Notes "+curCls+" ("+statsNotes.periodes.join(", ")+") : "+statsNotes.saisies+" saisie(s), "+statsNotes.manquantes+" manquante(s) chez "+statsNotes.incomplets+" élève(s) sur "+statsNotes.eleves:"Aucune note saisie en "+curCls,btnOuvrir("setRub('releve')"))
     +ligneBord(fichesMois>0,fichesMois+" fiche(s) archivée(s) ce mois-ci, "+fiches.length+" au total","")
     +ligneBord(actes.length>0,actes.length+" acte(s) de carrière rangé(s) ci-dessous","")
     +(()=>{let r=calculRatio(fiches);
