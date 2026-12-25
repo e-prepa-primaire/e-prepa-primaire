@@ -814,7 +814,7 @@ async function afficherTableauBord(){
   zone.innerHTML='<h3 style="margin-top:0">🧭 Mon dossier d\'inspection, '+curCls+'</h3>'
     +'<button class="btn" style="width:100%;padding:14px;margin-bottom:10px;background:#1a56db;color:#fff;font-weight:700" onclick="imprimerDossier()">🖨️ Imprimer mon dossier d\'inspection</button>'
     +ligneBord(ficheOk,ficheOk?"Fiche du jour prête : "+cahier.c_titre.replace(/</g,"&lt;"):"Aucune fiche datée d'aujourd'hui",btnOuvrir("setRub('cahier')"))
-    +ligneBord(appelFait,appelFait?"Appel fait : "+(eleves.length-nbAbs)+" présents, "+nbAbs+" absent(s)":"Appel pas encore fait aujourd'hui",btnOuvrir("setSousEleve('absents')"))
+        +ligneBord(appelFait,(appelFait?"Appel fait : "+(eleves.length-nbAbs)+" présents, "+nbAbs+" absent(s)":"Appel pas encore fait aujourd'hui")+" · "+Object.keys(abs).length+" jour(s) d'appel validé(s) au total",btnOuvrir("setSousEleve('absents')"))
     +ligneBord(eleves.length>0,eleves.length?eleves.length+" élèves dans la liste":"Liste des élèves vide",btnOuvrir("setRub('liste')"))
     +ligneBord(statsNotes.manquantes===0&&statsNotes.saisies>0,statsNotes.periodes.length?"📝 Notes "+curCls+" ("+statsNotes.periodes.join(", ")+") : "+statsNotes.saisies+" saisie(s), "+statsNotes.manquantes+" manquante(s) chez "+statsNotes.incomplets+" élève(s) sur "+statsNotes.eleves:"Aucune note saisie en "+curCls,btnOuvrir("setRub('releve')"))
     +ligneBord(fichesMois>0,fichesMois+" fiche(s) archivée(s) ce mois-ci, "+fiches.length+" au total","")
