@@ -1197,11 +1197,8 @@ function htmlReleve(classe,tri){
   const mats=MATIERES_RELEVE[classe]||[];
   const d=getReleve(classe,tri);
   if(!eleves.length) return "<p style='padding:16px'>Aucun élève trouvé.<br>Va d'abord remplir la <b>Liste alphabétique</b> pour la classe "+classe+".</p>";
+    classe=curCls;
   let h="<div style='padding:10px;overflow:auto'><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>";
-  ["CP1","CP2","CE1","CE2","CM1","CM2"].forEach(c=>{
-    h+="<button onclick=\"window._classeReleve='"+c+"';window._triReleve='"+tri+"';refreshReleve()\" style='padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:"+(c===classe?"#0b6b3a;color:white":"white")+";font-weight:700'>"+c+"</button>";
-  });
-  h+="</div><div style='display:flex;gap:8px;margin-bottom:10px'>";
   h+="<button onclick=\"window._triReleve='DIAG';refreshReleve()\" style='padding:8px 12px;background:#6a1b9a;color:#fff;border-radius:8px'>Évaluation diagnostique</button>";
   [1,2,3].forEach(t=>{
     h+="<button onclick=\"window._triReleve="+t+";refreshReleve()\" style='padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:"+(t===tri?"#0b6b3a;color:white":"white")+";font-weight:700'>Trimestre "+t+"</button>";
