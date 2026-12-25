@@ -1322,6 +1322,23 @@ function htmlSyntheseBilanDir(tri){
   h+="</table><p style='text-align:right;margin-top:18px'>Le Directeur</p>";
   return h;
 }
+function imprimerSyntheseDir(){
+  let tri=window._synTri||1;
+  let contenu=document.getElementById("syntheseDir");
+  if(!contenu)return;
+  let w=window.open("","_blank");
+  w.document.write("<html><head><title>Bilan et tableaux synoptiques T"+tri+"</title><style>"
+    +"@page{size:A4 landscape;margin:10mm}"
+    +"body{font-family:Arial,sans-serif;font-size:11px;color:#000}"
+    +"table{border-collapse:collapse;width:100%;margin-bottom:12px}"
+    +"th,td{border:1px solid #666;padding:3px;text-align:center}"
+    +"h3{page-break-before:always}"
+    +"h3:first-of-type{page-break-before:avoid}"
+    +"</style></head><body>"+contenu.innerHTML+"</body></html>");
+  w.document.close();
+  w.focus();
+  setTimeout(()=>w.print(),500);
+}
 async function afficherSyntheseDir(){
   let tri=window._synTri||1;
   let zone=document.getElementById("content");
