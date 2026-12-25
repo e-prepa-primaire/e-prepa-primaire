@@ -863,26 +863,63 @@ async function imprimerDossier(){
     +'<script>window.onload=function(){window.print();}<\/script></body></html>';
   w.document.write(h);w.document.close();
 }
-function joursNonOuvres(){try{return JSON.parse(localStorage.getItem("joursNonOuvres")||"[]");}catch(e){return [];}}
-function fichesParJour(){
-  let emp=(typeof emplois!=="undefined"&&emplois[curCls])?emplois[curCls].main:[];
-  let modifs={};try{modifs=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_emploi")||"{}");}catch(e){}
-  let parJour=[0,0,0,0,0,0,0];
-  for(let col=2;col<=6;col++){
-    let derniere="",n=0;
-    emp.forEach((r,ri)=>{
-      let ligne=r.join(" ").toUpperCase();
-      if(ligne.includes("RECRE")||ligne.includes("INTER-")||ligne.includes("INTERCLASSE")){derniere="";return;}
-      let horaire=(modifs["m"+ri+"c0"]!==undefined?modifs["m"+ri+"c0"]:r[0]||"").toString().replace(/\s+/g,"");
-      let m=(modifs["m"+ri+"c"+col]!==undefined?modifs["m"+ri+"c"+col]:r[col]||"").toString().trim();
-      if(col===4&&horaire.includes("11h30")&&!m){derniere="";return;}
-      if(m)derniere=m; else m=derniere;
-      if(!m||m.toUpperCase()==="RAS"||m.toUpperCase().includes("RECRE"))return;
-      n++;
-    });
-    parJour[col-1]=n;
-  }
-  return parJour;
+function motifsNonOuvres(){
+  try{
+    let v=JSON.parse(localStorage.getItem("joursNonOuvres")||"[]");
+    if(Array.isArray(v)){let o={};v.forEach(d=>o[d]="Congé");return o;}
+    return v||{};
+  }catch(e){return {};}
+}
+function joursNonOuvres(){return Object.keys(motifsNonOuvres());}
+function marquerNonOuvre(){
+  let debut=localStorage.getItem("ratio_debut")||"2026-10-01";
+  let motifs=motifsNonOuvres();
+  let fond=document.createElement("div");
+  fond.id="calNonOuvres";
+  fond.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;overflow:auto;padding:14px";
+  let mois=[],d=new Date(debut.slice(0,7)+"-01T12:00:00"),fin=new Date();
+  while(d<=fin){mois.push(new Date(d));d.setMonth(d.getMonth()+1);}
+  let h='<div style="background:#fff;border-radius:14px;padding:16px;max-width:560px;margin:auto">'
+    +'<h3 style="margin-top:0">📅 Jours sans classe</h3>'
+    +'<p>Coche les congés, jours fériés et perturbations depuis la rentrée. Ils seront déduits du ratio et gardés pour les memoranda.</p>'
+    +'<label>Motif des jours que je coche : <select id="motifNonOuvre" style="padding:8px;border-radius:8px">'
+    +'<option>Congé</option><option>Jour férié</option><option>Perturbation</option><option>Autre</option></select></label>';
+  mois.forEach(m=>{
+    let nom=m.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+    h+='<h4 style="text-transform:capitalize;margin:16px 0 6px">'+nom+'</h4>'
+      +'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">'
+      +["Lun","Mar","Mer","Jeu","Ven"].map(j=>'<b style="text-align:center">'+j+'</b>').join("");
+    let premier=new Date(m.getFullYear(),m.getMonth(),1,12);
+    let decal=(premier.getDay()+6)%7;
+    for(let i=0;i<Math.min(decal,5);i++)h+="<span></span>";
+    let nb=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    for(let jour=1;jour<=nb;jour++){
+      let dt=new Date(m.getFullYear(),m.getMonth(),jour,12);
+      let j=dt.getDay();if(j<1||j>5)continue;
+      let iso=dt.toISOString().slice(0,10);
+      if(iso<debut||iso>fin.toISOString().slice(0,10)){h+='<span style="text-align:center;color:#bbb;padding:8px">'+jour+'</span>';continue;}
+      let coche=motifs[iso]?"checked":"";
+      h+='<label style="text-align:center;border:1px solid #ddd;border-radius:8px;padding:7px 2px;background:'+(motifs[iso]?"#ffebee":"#fff")+'" title="'+(motifs[iso]||"")+'">'
+        +'<input type="checkbox" '+coche+' onchange="basculerNonOuvre(\''+iso+'\',this)"> '+jour+'</label>';
+    }
+    h+="</div>";
+  });
+  let parMotif={};Object.values(motifs).forEach(m=>parMotif[m]=(parMotif[m]||0)+1);
+  h+='<p id="recapNonOuvres"><b>Récapitulatif memoranda :</b> '
+    +(Object.keys(parMotif).length?Object.entries(parMotif).map(e=>e[1]+" "+e[0].toLowerCase()).join(", "):"aucun jour coché")+'</p>'
+    +'<button class="btn" style="width:100%;padding:13px;background:#1a56db;color:#fff;font-weight:700" onclick="document.getElementById(\'calNonOuvres\').remove();afficherTableauBord()">Terminé</button></div>';
+  fond.innerHTML=h;
+  document.body.appendChild(fond);
+}
+function basculerNonOuvre(iso,caseCochee){
+  let motifs=motifsNonOuvres();
+  if(caseCochee.checked)motifs[iso]=document.getElementById("motifNonOuvre").value;
+  else delete motifs[iso];
+  localStorage.setItem("joursNonOuvres",JSON.stringify(motifs));
+  caseCochee.parentElement.style.background=caseCochee.checked?"#ffebee":"#fff";
+  let parMotif={};Object.values(motifs).forEach(m=>parMotif[m]=(parMotif[m]||0)+1);
+  document.getElementById("recapNonOuvres").innerHTML="<b>Récapitulatif memoranda :</b> "
+    +(Object.keys(parMotif).length?Object.entries(parMotif).map(e=>e[1]+" "+e[0].toLowerCase()).join(", "):"aucun jour coché");
 }
 function calculRatio(fiches){
   let debut=localStorage.getItem("ratio_debut")||"";
@@ -902,13 +939,6 @@ function calculRatio(fiches){
 function reglerDebut(){
   let d=prompt("Date de rentrée (AAAA-MM-JJ) :",localStorage.getItem("ratio_debut")||"2026-10-01");
   if(d){localStorage.setItem("ratio_debut",d);afficherTableauBord();}
-}
-function marquerNonOuvre(){
-  let d=prompt("Jour sans classe, congé ou perturbation (AAAA-MM-JJ) :",new Date().toISOString().slice(0,10));
-  if(!d)return;
-  let l=joursNonOuvres();if(!l.includes(d))l.push(d);
-  localStorage.setItem("joursNonOuvres",JSON.stringify(l));
-  afficherTableauBord();
 }
 function renderMenuEnseignant(){
   let p = getProfil();
