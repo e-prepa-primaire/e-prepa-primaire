@@ -979,6 +979,25 @@ function reglerDebut(){
   let d=prompt("Date de rentrée (AAAA-MM-JJ) :",localStorage.getItem("ratio_debut")||"2026-10-01");
   if(d){localStorage.setItem("ratio_debut",d);afficherTableauBord();}
 }
+function statsNotesClasse(){
+  let eleves=getEleves(curCls);
+  let mats=MATIERES_RELEVE[curCls]||[];
+  let saisies=0,manquantes=0,elevesIncomplets=new Set(),periodes=[];
+  ["DIAG",1,2,3].forEach(tri=>{
+    let d=getReleve(curCls,tri);
+    let debutee=Object.values(d).some(e=>Object.values(e||{}).some(v=>v!==""&&v!=null));
+    if(!debutee)return;
+    periodes.push(tri==="DIAG"?"Diagnostique":"T"+tri);
+    eleves.forEach((nom,idx)=>{
+      mats.forEach((m,i)=>{
+        let v=d[idx]?d[idx][i]:"";
+        if(v===""||v==null){manquantes++;elevesIncomplets.add(idx);}
+        else saisies++;
+      });
+    });
+  });
+  return {eleves:eleves.length,matieres:mats.length,saisies:saisies,manquantes:manquantes,incomplets:elevesIncomplets.size,periodes:periodes};
+}
 function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
