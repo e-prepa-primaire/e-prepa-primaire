@@ -813,6 +813,7 @@ async function afficherTableauBord(){
   let fichesMois=fiches.filter(f=>f.classe===curCls&&f.date.slice(0,7)===auj.slice(0,7)).length;
   let actes=await coffre("readonly",s=>s.getAll())||[];
   zone.innerHTML='<h3 style="margin-top:0">🧭 Mon dossier d\'inspection, '+curCls+'</h3>'
+    +'<button class="btn" style="width:100%;padding:14px;margin-bottom:10px;background:#1a56db;color:#fff;font-weight:700" onclick="imprimerDossier()">🖨️ Imprimer mon dossier d\'inspection</button>'
     +ligneBord(ficheOk,ficheOk?"Fiche du jour prête : "+cahier.c_titre.replace(/</g,"&lt;"):"Aucune fiche datée d'aujourd'hui",btnOuvrir("setRub('cahier')"))
     +ligneBord(appelFait,appelFait?"Appel fait : "+(eleves.length-nbAbs)+" présents, "+nbAbs+" absent(s)":"Appel pas encore fait aujourd'hui",btnOuvrir("setSousEleve('absents')"))
     +ligneBord(eleves.length>0,eleves.length?eleves.length+" élèves dans la liste":"Liste des élèves vide",btnOuvrir("setRub('liste')"))
@@ -830,6 +831,33 @@ setInterval(()=>{
     afficherTableauBord();
   }
 },500);
+async function imprimerDossier(){
+  let w=window.open("","_blank");
+  if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
+  let p={};try{p=getProfil()||{};}catch(e){}
+  let auj=new Date().toISOString().slice(0,10);
+  let cahier=lireRub("cahier");
+  let eleves=[];try{eleves=getElevesSexe(curCls);}catch(e){}
+  let abs=getAbsences(curCls)[auj]||[];
+  let fiches=(await archive("readonly",s=>s.getAll())||[]).filter(f=>f.classe===curCls).sort((a,b)=>b.date.localeCompare(a.date));
+  let actes=await coffre("readonly",s=>s.getAll())||[];
+  let notes="";
+  ["DIAG","T1","T2","T3"].forEach(t=>{let r=getReleve(curCls,t),n=0;Object.values(r).forEach(l=>Object.values(l||{}).forEach(v=>{if(v!==""&&v!=null)n++;}));notes+="<li>"+(t==="DIAG"?"Évaluation diagnostique":"Trimestre "+t.slice(1))+" : "+n+" notes saisies</li>";});
+  let sec=(t,c)=>'<h2 style="border-bottom:2px solid #1a56db;padding-bottom:4px;page-break-before:always">'+t+'</h2>'+c;
+  let h='<html><head><meta charset="utf-8"><title>Dossier d\'inspection '+curCls+'</title><style>body{font-family:Arial,sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}</style></head><body>'
+    +'<div style="text-align:center;margin-top:120px"><h1>DOSSIER D\'INSPECTION</h1><h2>Classe de '+curCls+'</h2>'
+    +'<p>'+(p.ecole||"")+'</p><p>Enseignant : <b>'+(p.nom||"")+'</b></p><p>'+new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</p></div>'
+    +sec("Sommaire","<ol><li>Fiche de préparation du jour</li><li>Liste des élèves et appel du jour</li><li>Cahier de relevés de notes</li><li>Bibliothèque de fiches</li><li>Actes de carrière</li></ol>")
+    +sec("1. Fiche de préparation","<p><b>Date :</b> "+(cahier.c_date||"")+"<br><b>Matière :</b> "+(cahier.c_matiere||"")+"<br><b>Thème :</b> "+(cahier.c_theme||"")+"<br><b>Titre :</b> "+(cahier.c_titre||"Aucune fiche")+"</p>")
+    +sec("2. Liste des élèves, "+eleves.length+" élèves","<p>Appel du jour : "+(eleves.length-abs.length)+" présents, "+abs.length+" absent(s)"+(abs.length?" : "+abs.join(", "):"")+"</p><table><tr><th>N°</th><th>Nom et prénom</th><th>Sexe</th></tr>"
+      +eleves.map((e,i)=>"<tr><td>"+(i+1)+"</td><td>"+e.nom+"</td><td>"+e.sexe+"</td></tr>").join("")+"</table>")
+    +sec("3. Cahier de relevés de notes","<ul>"+notes+"</ul><p>Le détail des notes s'imprime depuis la rubrique 6, Cahier de relevés de notes.</p>")
+    +sec("4. Bibliothèque de fiches, "+fiches.length+" fiche(s)","<table><tr><th>Date</th><th>Matière</th><th>Titre</th></tr>"
+      +fiches.map(f=>"<tr><td>"+f.date+"</td><td>"+f.matiere+"</td><td>"+f.titre+"</td></tr>").join("")+"</table>")
+    +sec("5. Actes de carrière, "+actes.length+" document(s)","<ul>"+actes.map(a=>"<li>"+a.nom+" ("+a.cat+", "+a.date+")</li>").join("")+"</ul>")
+    +'<script>window.onload=function(){window.print();}<\/script></body></html>';
+  w.document.write(h);w.document.close();
+}
 function renderMenuEnseignant(){
   let p = getProfil();
   let whatsDir = getWhatsDirecteur();
