@@ -1370,23 +1370,63 @@ setInterval(()=>{
 },500);
 const RUBS_DIR=[["repartition","1. Répartition mensuelle"],["emploi","2. Emploi du temps"],["cahier","3. Cahier de préparation"],["liste","4. Liste alphabétique des élèves"],["plan","5. Plan d'amélioration"],["releve","6. Cahier de relevés de notes"],["proposition","7. Proposition de fin d'année"],["evaluations","8. Évaluations : bilan et tableau synoptique"]];
 let _syncDocsDir={};
+function majVoyantSync(texte,couleur){
+  let p=getProfil();
+  if(!p||p.profil==="directeur")return;
+  let v=document.getElementById("voyantSync");
+  if(!v){
+    v=document.createElement("div");
+    v.id="voyantSync";
+    v.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;padding:10px;border-radius:12px;text-align:center;font-weight:bold;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)";
+    document.body.appendChild(v);
+  }
+  v.textContent=texte;
+  v.style.background=couleur;
+}
+window.addEventListener("offline",()=>majVoyantSync("🔴 Hors ligne : les documents partiront dès le retour d'internet","#b71c1c"));
+window.addEventListener("online",()=>majVoyantSync("🟠 Internet revenu : synchronisation en cours…","#e65100"));
 async function synchroniserDocsEnseignant(){
   let p=getProfil();
   if(!p||p.profil==="directeur"||!p.code||!p.classe||typeof db==="undefined")return;
+  if(!navigator.onLine){majVoyantSync("🔴 Hors ligne : les documents partiront dès le retour d'internet","#b71c1c");return;}
+  let envoyes=0,erreurs=0,aEnvoyer=0;
+  for(const [rub] of RUBS_DIR){
+    if(rub==="liste"||rub==="releve"||rub==="evaluations")continue;
+    let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub);
+    if(brut&&_syncDocsDir[rub]!==brut)aEnvoyer++;
+  }
+  if(aEnvoyer)majVoyantSync("🟠 Synchronisation en cours… ("+aEnvoyer+" document(s))","#e65100");
   for(const [rub] of RUBS_DIR){
     if(rub==="liste"||rub==="releve"||rub==="evaluations")continue;
     let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub);
     if(!brut||_syncDocsDir[rub]===brut)continue;
-    _syncDocsDir[rub]=brut;
     try{
       await db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_"+rub).replace(/\s+/g,"_"))
         .set({donnees:JSON.parse(brut),code:p.code,classe:p.classe,rubrique:rub,
           modifiePar:(p.nom||"")+" ("+(p.statut||p.profil||"")+")",modifieLe:new Date().toISOString()});
-    }catch(e){console.log("Sync doc "+rub+":",e);}
+      _syncDocsDir[rub]=brut;envoyes++;
+    }catch(e){erreurs++;console.log("Sync doc "+rub+":",e);}
   }
+  let heure=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  if(erreurs)majVoyantSync("🔴 Échec de synchronisation ("+erreurs+") : vérifie internet, nouvel essai automatique","#b71c1c");
+  else majVoyantSync("🟢 Synchronisé à "+heure+" : le Directeur peut consulter tes documents","#2e7d32");
 }
 setInterval(synchroniserDocsEnseignant,15000);
 setTimeout(synchroniserDocsEnseignant,3000);
+let _syncTimer=null;
+const _setItemOrig=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(cle,val){
+  _setItemOrig(cle,val);
+  if(cle.indexOf("eprepa5_")===0){
+    clearTimeout(_syncTimer);
+    _syncTimer=setTimeout(synchroniserDocsEnseignant,2000);
+  }
+};
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden")synchroniserDocsEnseignant();
+});
+window.addEventListener("online",synchroniserDocsEnseignant);
+
 async function ouvrirDocDir(cl,rub){
   let p=getProfil();
   let z=document.getElementById("visiteDir");
@@ -1394,11 +1434,20 @@ async function ouvrirDocDir(cl,rub){
     z.innerHTML="<p>Chargement depuis Firebase…</p>";
     try{
       let doc=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_"+rub).replace(/\s+/g,"_")).get();
-      if(!doc.exists){z.innerHTML="<p>⚠️ Ce document n'est pas encore partagé par l'enseignant de "+cl+". Il le sera automatiquement dès qu'il ouvrira l'application avec internet.</p>";return;}
+        if(!doc.exists){
+        let cache=localStorage.getItem("eprepa5_cache_dir_"+cl+"_"+rub);
+        if(!cache){z.innerHTML="<p>⚠️ Ce document n'est pas encore partagé par l'enseignant de "+cl+". Il le sera automatiquement dès qu'il ouvrira l'application avec internet.</p>";return;}
+        window._sauvegardeDir=window._sauvegardeDir||{};
+        let cle2="eprepa5_"+cl+"_"+rub;
+        if(!(cle2 in window._sauvegardeDir))window._sauvegardeDir[cle2]=localStorage.getItem(cle2);
+        _setItemOrig(cle2,cache);
+  }
+      }else{
       window._sauvegardeDir=window._sauvegardeDir||{};
       let cle="eprepa5_"+cl+"_"+rub;
       if(!(cle in window._sauvegardeDir))window._sauvegardeDir[cle]=localStorage.getItem(cle);
       localStorage.setItem(cle,JSON.stringify(doc.data().donnees||{}));
+      _setItemOrig("eprepa5_cache_dir_"+cl+"_"+rub,JSON.stringify(doc.data().donnees||{}));
     }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";return;}
   }
   window._lectureDir=cl;
