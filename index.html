@@ -1441,14 +1441,14 @@ async function ouvrirDocDir(cl,rub){
         let cle2="eprepa5_"+cl+"_"+rub;
         if(!(cle2 in window._sauvegardeDir))window._sauvegardeDir[cle2]=localStorage.getItem(cle2);
         _setItemOrig(cle2,cache);
-  }
       }else{
       window._sauvegardeDir=window._sauvegardeDir||{};
       let cle="eprepa5_"+cl+"_"+rub;
       if(!(cle in window._sauvegardeDir))window._sauvegardeDir[cle]=localStorage.getItem(cle);
       localStorage.setItem(cle,JSON.stringify(doc.data().donnees||{}));
       _setItemOrig("eprepa5_cache_dir_"+cl+"_"+rub,JSON.stringify(doc.data().donnees||{}));
-    }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";return;}
+      }
+  }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";return;}
   }
   window._lectureDir=cl;
   curCls=cl;curRub=rub;
