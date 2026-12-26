@@ -1480,8 +1480,20 @@ async function ouvrirElevesDir(cl,sous){
     +'<button class="btn" onclick="retourVisiteDir(\''+cl+'\')">⬅️ Retour aux documents de '+cl+'</button></div>');
 }
 setInterval(()=>{
-  if(!window._lectureDir)return;
+  let b=document.getElementById("bandeauRetourDir");
+  if(!window._lectureDir){if(b)b.remove();return;}
   document.querySelectorAll("#content input,#content textarea,#content select").forEach(el=>{el.disabled=true;});
+  document.querySelectorAll("#content button").forEach(el=>{
+    if(/Enregistrer|Proposer|Remplir|Importer|Exporter/.test(el.textContent))el.style.display="none";
+  });
+  if(!b){
+    b=document.createElement("div");
+    b.id="bandeauRetourDir";
+    b.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:#fff3cd;padding:10px;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3);font-weight:bold";
+    document.body.appendChild(b);
+  }
+  b.innerHTML="👀 "+window._lectureDir+" en lecture seule &nbsp;"
+    +'<button class="btn" onclick="retourVisiteDir(\''+window._lectureDir+'\')">⬅️ Retour aux documents</button>';
 },600);
 const mois=["Octobre","Novembre","Décembre","Janvier","Février","Mars","Avril","Mai"];
 const L="LANGUE ET COMMUNICATION",M="MATHEMATIQUES SCIENCES ET TECHNOLOGIE",S="SCIENCES HUMAINES ET SOCIALES",E="EDUCATION PHYSIQUE ET SPORTIVE, ART, CULTURE ET PRODUCTION";
