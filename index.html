@@ -1217,6 +1217,25 @@ async function afficherVisiteDir(){
     +["CP1","CP2","CE1","CE2","CM1","CM2"].map(cl=>'<button class="btn" onclick="visiterClasseDir(\''+cl+'\')">'+cl+'</button>').join(" ")
     +'<div id="visiteDir" style="margin-top:14px"></div>';
 }
+async function afficherInspectionDir(cl){
+  let p=getProfil(),z=document.getElementById("visiteDir");
+  z.innerHTML="<p>Chargement depuis Firebase…</p>";
+  try{
+    let d=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_inspection").replace(/\s+/g,"_")).get();
+    if(!d.exists){z.innerHTML="<p>⚠️ Tableau d'inspection pas encore partagé par l'enseignant de "+cl+".</p>"
+      +'<button class="btn" onclick="visiterClasseDir(\''+cl+'\')">⬅️ Retour</button>';return;}
+    let x=d.data().donnees||{},n=x.notes||{};
+    let l=(ok,t)=>"<p>"+(ok?"✅":"⚠️")+" "+t+"</p>";
+    z.innerHTML="<h3>🧭 Tableau d'inspection, "+cl+"</h3>"
+      +l(!!x.ficheJour,x.ficheJour?"Fiche du jour prête : "+x.ficheJour:"Aucune fiche datée d'aujourd'hui")
+      +l(x.appelFait,x.appelFait?"Appel fait : "+x.absents+" absent(s)":"Appel pas encore fait aujourd'hui")
+      +l(x.joursAppel>0,x.joursAppel+" jour(s) d'appel validé(s)")
+      +l(x.fichesMois>0,x.fichesMois+" fiche(s) archivée(s) ce mois-ci, "+x.fichesTotal+" au total")
+      +l((n[1]||0)>0,"Notes : DIAG "+(n.DIAG||0)+", T1 "+(n[1]||0)+", T2 "+(n[2]||0)+", T3 "+(n[3]||0))
+      +"<p>Mis à jour par "+(d.data().modifiePar||"?")+" le "+new Date(d.data().modifieLe).toLocaleString("fr-FR")+"</p>"
+      +'<button class="btn" onclick="visiterClasseDir(\''+cl+'\')">⬅️ Retour aux documents de '+cl+'</button>';
+  }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";}
+}
 async function visiterClasseDir(cl){
   let p=getProfil(),z=document.getElementById("visiteDir");
   z.innerHTML="<p>Chargement de "+cl+" depuis Firebase…</p>";
@@ -1239,6 +1258,7 @@ async function visiterClasseDir(cl){
       }else h+="<p>📝 Relevé T"+tri+" : non partagé</p>";
     }
     h+="<h4>📚 Ma classe</h4>"+RUBS_DIR.map(([rub,t])=>'<button class="btn" style="margin:2px" onclick="ouvrirDocDir(\''+cl+'\',\''+rub+'\')">'+t+'</button>').join("");
+    h+='<br><button class="btn" style="margin:6px 2px;background:#1a56db;color:#fff" onclick="afficherInspectionDir(\''+cl+'\')">🧭 Tableau d\'inspection</button>';
     h+="<h4>👨‍🎓 Mes élèves</h4>"+[["absents","🚫 Absents du jour"],["tous","👨‍🎓 Tous les élèves"],["meilleurs","🏆 Meilleurs élèves"],["deplaces","🧳 Élèves déplacés internes"],["difficultes","⚠️ Élèves en difficultés"],["irreguliers","📉 Élèves irréguliers"],["groupes","👥 Mes groupes de travail"]].map(([id,t])=>'<button class="btn" style="margin:2px" onclick="ouvrirElevesDir(\''+cl+'\',\''+id+'\')">'+t+'</button>').join("");
     let snap=await db.collection("messages_directeur").where("code","==",p.code).get();
     let docs=[];snap.forEach(doc=>{let m=doc.data();if(m.type==="visa"&&m.fromClasse===cl)docs.push({id:doc.id,m:m});});
