@@ -1430,6 +1430,20 @@ window.addEventListener("online",synchroniserDocsEnseignant);
 async function ouvrirDocDir(cl,rub){
   let p=getProfil();
   let z=document.getElementById("visiteDir");
+    if(rub==="releve"){
+    z.innerHTML="<p>Chargement depuis Firebase…</p>";
+    try{
+      for(const tri of ["DIAG",1,2,3]){
+        let d=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_releve_"+tri).replace(/\s+/g,"_")).get();
+        if(d.exists)_setItemOrig("releve_"+cl+"_"+tri,JSON.stringify(d.data().donnees||{}));
+      }
+      let dl=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_liste").replace(/\s+/g,"_")).get();
+      if(dl.exists)_setItemOrig("eprepa5_"+cl+"_liste",JSON.stringify(dl.data().donnees||{}));
+    }catch(e){z.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+"</p>";return;}
+    window._lectureDir=cl;curCls=cl;curRub="releve";
+    renderContent();
+    return;
+  }
   if(rub!=="evaluations"){
     z.innerHTML="<p>Chargement depuis Firebase…</p>";
     try{
