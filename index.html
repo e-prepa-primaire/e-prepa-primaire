@@ -1392,14 +1392,14 @@ async function synchroniserDocsEnseignant(){
   let envoyes=0,erreurs=0,aEnvoyer=0;
   for(const [rub] of RUBS_DIR){
     if(rub==="liste"||rub==="releve"||rub==="evaluations")continue;
-    let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub);
-    if(brut&&_syncDocsDir[rub]!==brut)aEnvoyer++;
+    let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub)||"{}";
+    if(_syncDocsDir[rub]!==brut)aEnvoyer++;
   }
   if(aEnvoyer)majVoyantSync("🟠 Synchronisation en cours… ("+aEnvoyer+" document(s))","#e65100");
   for(const [rub] of RUBS_DIR){
     if(rub==="liste"||rub==="releve"||rub==="evaluations")continue;
-    let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub);
-    if(!brut||_syncDocsDir[rub]===brut)continue;
+    let brut=localStorage.getItem("eprepa5_"+p.classe+"_"+rub)||"{}";
+    if(_syncDocsDir[rub]===brut)continue;
     try{
       await db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_"+rub).replace(/\s+/g,"_"))
         .set({donnees:JSON.parse(brut),code:p.code,classe:p.classe,rubrique:rub,
