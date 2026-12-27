@@ -1407,6 +1407,20 @@ async function synchroniserDocsEnseignant(){
       _syncDocsDir[rub]=brut;envoyes++;
     }catch(e){erreurs++;console.log("Sync doc "+rub+":",e);}
   }
+  try{
+    let auj=new Date().toISOString().slice(0,10);
+    let cah={};try{cah=JSON.parse(localStorage.getItem("eprepa5_"+p.classe+"_cahier")||"{}");}catch(e){}
+    let abs=getAbsences(p.classe);
+    let fiches=(await archive("readonly",s=>s.getAll())||[]).filter(f=>f.classe===p.classe);
+    let notes={};["DIAG",1,2,3].forEach(t=>{let r=getReleve(p.classe,t),n=0;
+      Object.values(r).forEach(l=>Object.values(l||{}).forEach(v=>{if(v!==""&&v!=null)n++;}));notes[t]=n;});
+    await db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_inspection").replace(/\s+/g,"_"))
+      .set({donnees:{ficheJour:cah.c_date===auj?(cah.c_titre||""):"",appelFait:auj in abs,
+        absents:(abs[auj]||[]).length,joursAppel:Object.keys(abs).length,
+        fichesMois:fiches.filter(f=>f.date.slice(0,7)===auj.slice(0,7)).length,
+        fichesTotal:fiches.length,notes:notes},
+        code:p.code,classe:p.classe,modifiePar:p.nom||"",modifieLe:new Date().toISOString()});
+  }catch(e){console.log("Sync inspection:",e);}
   let heure=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   if(erreurs)majVoyantSync("🔴 Échec de synchronisation ("+erreurs+") : vérifie internet, nouvel essai automatique","#b71c1c");
   else majVoyantSync("🟢 Synchronisé à "+heure+" : le Directeur peut consulter tes documents","#2e7d32");
