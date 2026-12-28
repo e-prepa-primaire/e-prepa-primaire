@@ -3542,12 +3542,5 @@ function telechargerWord(){
   a.click();URL.revokeObjectURL(a.href);
 }
 </script>
-try{
-  const _getAbsOrig=getAbsences;
-  getAbsences=function(cl){
-    if(window._lectureDir&&window._absDir)return window._absDir;
-    return _getAbsOrig(cl);
-  };
-}catch(e){}
 </body>
 </html>
