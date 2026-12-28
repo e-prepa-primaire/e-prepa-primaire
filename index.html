@@ -1434,6 +1434,11 @@ async function synchroniserDocsEnseignant(){
     let fiches=(await archive("readonly",s=>s.getAll())||[]).filter(f=>f.classe===p.classe);
     let notes={};["DIAG",1,2,3].forEach(t=>{let r=getReleve(p.classe,t),n=0;
       Object.values(r).forEach(l=>Object.values(l||{}).forEach(v=>{if(v!==""&&v!=null)n++;}));notes[t]=n;});
+    let refAbs=db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_absences").replace(/\s+/g,"_"));
+    let ancien=await refAbs.get();
+    let fusion=Object.assign({},ancien.exists?(ancien.data().donnees||{}):{},abs);
+    await refAbs.set({donnees:fusion,code:p.code,classe:p.classe,
+      modifiePar:p.nom||"",modifieLe:new Date().toISOString()});
     await db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_inspection").replace(/\s+/g,"_"))
       .set({donnees:{ficheJour:cah.c_date===auj?(cah.c_titre||""):"",appelFait:auj in abs,
         absents:(abs[auj]||[]).length,joursAppel:Object.keys(abs).length,
