@@ -3403,25 +3403,104 @@ setInterval(()=>{
     document.body.appendChild(b);
   }
 },500);
-
-function telechargerWord(){
-  let copie=document.body.cloneNode(true);
-  copie.querySelectorAll("script,button,#btnWord").forEach(el=>el.remove());
-  copie.querySelectorAll("input,select,textarea").forEach(el=>{
-    let s=document.createElement("span");
-    if(el.type==="checkbox"||el.type==="radio")s.textContent=el.checked?"☑ ":"☐ ";
-    else if(el.tagName==="SELECT")s.textContent=el.options[el.selectedIndex]?el.options[el.selectedIndex].text:"";
-    else s.textContent=el.value||"";
-    el.replaceWith(s);
+function _escXml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function _texteNoeud(el){
+  let t="";
+  el.childNodes.forEach(n=>{
+    if(n.nodeType===3)t+=n.textContent;
+    else if(n.nodeType===1){
+      if(n.tagName==="BR")t+="\n";
+      else if(n.tagName==="INPUT")t+=(n.type==="checkbox"||n.type==="radio")?(n.checked?"☑ ":"☐ "):(n.value||"");
+      else if(n.tagName==="SELECT")t+=n.options[n.selectedIndex]?n.options[n.selectedIndex].text:"";
+      else if(n.tagName==="TEXTAREA")t+=n.value||"";
+      else if(n.tagName!=="BUTTON"&&n.tagName!=="SCRIPT")t+=_texteNoeud(n);
+    }
   });
-  let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">'
-    +'<head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif}'
-    +'table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:4px;font-size:11pt}</style></head>'
-    +'<body>'+copie.innerHTML+'</body></html>';
-  let blob=new Blob(['\ufeff'+html],{type:"application/msword"});
+  return t.replace(/[ \t]+/g," ").trim();
+}
+function _paraXml(txt,gras,taille){
+  return txt.split("\n").filter(l=>l.trim()).map(l=>
+    '<w:p><w:r><w:rPr>'+(gras?"<w:b/>":"")+'<w:sz w:val="'+(taille||20)+'"/></w:rPr>'
+    +'<w:t xml:space="preserve">'+_escXml(l.trim())+"</w:t></w:r></w:p>").join("");
+}
+function _tableXml(table){
+  let rows=[...table.rows];if(!rows.length)return "";
+  let nb=Math.max(...rows.map(r=>r.cells.length));
+  let larg=Math.floor(15000/nb);
+  let xml='<w:tbl><w:tblPr><w:tblW w:w="15000" w:type="dxa"/><w:tblBorders>'
+    +["top","left","bottom","right","insideH","insideV"].map(b=>'<w:'+b+' w:val="single" w:sz="6"/>').join("")
+    +'</w:tblBorders></w:tblPr><w:tblGrid>'+("<w:gridCol w:w=\""+larg+"\"/>").repeat(nb)+"</w:tblGrid>";
+  rows.forEach(r=>{
+    xml+="<w:tr>";
+    [...r.cells].forEach(c=>{
+      let span=c.colSpan||1;
+      xml+='<w:tc><w:tcPr><w:tcW w:w="'+(larg*span)+'" w:type="dxa"/>'
+        +(span>1?'<w:gridSpan w:val="'+span+'"/>':"")+"</w:tcPr>"
+        +(_paraXml(_texteNoeud(c),c.tagName==="TH",18)||"<w:p/>")+"</w:tc>";
+    });
+    xml+="</w:tr>";
+  });
+  return xml+"</w:tbl><w:p/>";
+}
+function _crc32(buf){
+  let table=_crc32.t;
+  if(!table){table=_crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c;}}
+  let crc=0xFFFFFFFF;
+  for(let i=0;i<buf.length;i++)crc=table[(crc^buf[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function _zipStore(fichiers){
+  let enc=new TextEncoder(),morceaux=[],central=[],offset=0;
+  fichiers.forEach(f=>{
+    let nom=enc.encode(f.nom),data=enc.encode(f.contenu),crc=_crc32(data);
+    let h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0x0800,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+    h.setUint16(26,nom.length,true);
+    morceaux.push(new Uint8Array(h.buffer),nom,data);
+    let c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+    c.setUint16(12,0x0800,true);c.setUint32(16,crc,true);
+    c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+    c.setUint16(28,nom.length,true);c.setUint32(42,offset,true);
+    central.push(new Uint8Array(c.buffer),nom);
+    offset+=30+nom.length+data.length;
+  });
+  let tailleCentral=central.reduce((s,m)=>s+m.length,0);
+  let fin=new DataView(new ArrayBuffer(22));
+  fin.setUint32(0,0x06054b50,true);
+  fin.setUint16(8,fichiers.length,true);fin.setUint16(10,fichiers.length,true);
+  fin.setUint32(12,tailleCentral,true);fin.setUint32(16,offset,true);
+  return new Blob([...morceaux,...central,new Uint8Array(fin.buffer)],
+    {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function telechargerWord(){
+  let corps="";
+  function parcourir(el){
+    [...el.children].forEach(enf=>{
+      let st=getComputedStyle(enf);
+      if(st.display==="none"||st.visibility==="hidden")return;
+      if(enf.tagName==="TABLE")corps+=_tableXml(enf);
+      else if(/^H[1-4]$/.test(enf.tagName))corps+=_paraXml(_texteNoeud(enf),true,26);
+      else if(enf.tagName==="P"||enf.tagName==="LI")corps+=_paraXml(_texteNoeud(enf),false,20);
+      else if(enf.tagName!=="BUTTON"&&enf.tagName!=="SCRIPT"&&enf.id!=="btnWord")parcourir(enf);
+    });
+  }
+  parcourir(document.body);
+  let documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    +corps
+    +'<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>'
+    +'<w:pgMar w:top="567" w:bottom="567" w:left="567" w:right="567"/></w:sectPr>'
+    +"</w:body></w:document>";
+  let blob=_zipStore([
+    {nom:"[Content_Types].xml",contenu:'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {nom:"_rels/.rels",contenu:'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {nom:"word/document.xml",contenu:documentXml}
+  ]);
   let a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download="ePrepa_"+(typeof curCls!=="undefined"?curCls:"")+"_"+(typeof curRub!=="undefined"?curRub:"document")+".doc";
+  a.download="ePrepa_"+(typeof curCls!=="undefined"?curCls:"")+"_"+(typeof curRub!=="undefined"?curRub:"document")+".docx";
   a.click();URL.revokeObjectURL(a.href);
 }
 </script>
