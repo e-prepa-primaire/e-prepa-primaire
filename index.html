@@ -1469,7 +1469,13 @@ window.addEventListener("online",synchroniserDocsEnseignant);
 async function ouvrirDocDir(cl,rub){
   let p=getProfil();
   let z=document.getElementById("visiteDir");
-    if(rub==="releve"){
+  try{
+    let da=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_absences").replace(/\s+/g,"_")).get();
+    if(da.exists){window._absDir=da.data().donnees||{};
+      _setItemOrig("absences_"+cl,JSON.stringify(window._absDir));
+      _setItemOrig("eprepa5_"+cl+"_absences",JSON.stringify(window._absDir));}
+  }catch(e){}  
+  if(rub==="releve"){
     z.innerHTML="<p>Chargement depuis Firebase…</p>";
     try{
       for(const tri of ["DIAG",1,2,3]){
@@ -3536,5 +3542,12 @@ function telechargerWord(){
   a.click();URL.revokeObjectURL(a.href);
 }
 </script>
+try{
+  const _getAbsOrig=getAbsences;
+  getAbsences=function(cl){
+    if(window._lectureDir&&window._absDir)return window._absDir;
+    return _getAbsOrig(cl);
+  };
+}catch(e){}
 </body>
 </html>
