@@ -3425,19 +3425,46 @@ function _paraXml(txt,gras,taille){
 }
 function _tableXml(table){
   let rows=[...table.rows];if(!rows.length)return "";
-  let nb=Math.max(...rows.map(r=>r.cells.length));
-  let larg=Math.floor(15000/nb);
-  let xml='<w:tbl><w:tblPr><w:tblW w:w="15000" w:type="dxa"/><w:tblBorders>'
+  let nb=0,ref=null;
+  rows.forEach(r=>{
+    let total=[...r.cells].reduce((s,c)=>s+(c.colSpan||1),0);
+    if(total>nb){nb=total;ref=r;}
+  });
+  let largeurs=new Array(nb).fill(0),pos=0;
+  [...ref.cells].forEach(c=>{
+    let span=c.colSpan||1,w=(c.offsetWidth||100)/span;
+    for(let i=0;i<span;i++)largeurs[pos+i]=w;
+    pos+=span;
+  });
+  let somme=largeurs.reduce((s,w)=>s+w,0)||nb;
+  largeurs=largeurs.map(w=>Math.max(300,Math.round(15000*(w||somme/nb)/somme)));
+  let xml='<w:tbl><w:tblPr><w:tblW w:w="15000" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>'
     +["top","left","bottom","right","insideH","insideV"].map(b=>'<w:'+b+' w:val="single" w:sz="6"/>').join("")
-    +'</w:tblBorders></w:tblPr><w:tblGrid>'+("<w:gridCol w:w=\""+larg+"\"/>").repeat(nb)+"</w:tblGrid>";
+    +'</w:tblBorders></w:tblPr><w:tblGrid>'
+    +largeurs.map(w=>'<w:gridCol w:w="'+w+'"/>').join("")+"</w:tblGrid>";
+  let fusionV=new Array(nb).fill(0);
   rows.forEach(r=>{
     xml+="<w:tr>";
-    [...r.cells].forEach(c=>{
-      let span=c.colSpan||1;
-      xml+='<w:tc><w:tcPr><w:tcW w:w="'+(larg*span)+'" w:type="dxa"/>'
-        +(span>1?'<w:gridSpan w:val="'+span+'"/>':"")+"</w:tcPr>"
+    let col=0,cellules=[...r.cells],idx=0;
+    while(col<nb){
+      if(fusionV[col]>0){
+        xml+='<w:tc><w:tcPr><w:tcW w:w="'+largeurs[col]+'" w:type="dxa"/><w:vMerge/></w:tcPr><w:p/></w:tc>';
+        fusionV[col]--;col++;continue;
+      }
+      let c=cellules[idx++];
+      if(!c){
+        xml+='<w:tc><w:tcPr><w:tcW w:w="'+largeurs[col]+'" w:type="dxa"/></w:tcPr><w:p/></w:tc>';
+        col++;continue;
+      }
+      let span=c.colSpan||1,rspan=c.rowSpan||1;
+      let w=largeurs.slice(col,col+span).reduce((s,x)=>s+x,0);
+      xml+='<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'
+        +(span>1?'<w:gridSpan w:val="'+span+'"/>':"")
+        +(rspan>1?'<w:vMerge w:val="restart"/>':"")+"</w:tcPr>"
         +(_paraXml(_texteNoeud(c),c.tagName==="TH",18)||"<w:p/>")+"</w:tc>";
-    });
+      if(rspan>1)for(let i=0;i<span;i++)fusionV[col+i]=rspan-1;
+      col+=span;
+    }
     xml+="</w:tr>";
   });
   return xml+"</w:tbl><w:p/>";
