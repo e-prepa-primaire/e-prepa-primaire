@@ -3385,5 +3385,45 @@ function basculerFiliation(btn){
   btn.style.background=ouvert?"#c62828":"#6a1b9a";
 }
 </script>
+<script>
+// Lecture seule stricte + téléchargement Word
+setInterval(()=>{
+  if(window._lectureDir){
+    document.querySelectorAll("input,select,textarea").forEach(el=>{el.disabled=true;});
+    document.querySelectorAll("button").forEach(el=>{
+      if(/Générer|Effacer|Valider|Supprimer|Enregistrer|Proposer|Remplir|Importer|Exporter|Ajouter|Modifier|Réinitialiser/i.test(el.textContent))
+        el.style.display="none";
+    });
+  }
+  if(!document.getElementById("btnWord")){
+    let b=document.createElement("button");
+    b.id="btnWord";b.textContent="📄 Télécharger en Word";
+    b.style.cssText="position:fixed;left:10px;bottom:70px;z-index:9998;background:#1a56db;color:#fff;border:none;border-radius:24px;padding:12px 16px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)";
+    b.onclick=telechargerWord;
+    document.body.appendChild(b);
+  }
+},500);
+
+function telechargerWord(){
+  let copie=document.body.cloneNode(true);
+  copie.querySelectorAll("script,button,#btnWord").forEach(el=>el.remove());
+  copie.querySelectorAll("input,select,textarea").forEach(el=>{
+    let s=document.createElement("span");
+    if(el.type==="checkbox"||el.type==="radio")s.textContent=el.checked?"☑ ":"☐ ";
+    else if(el.tagName==="SELECT")s.textContent=el.options[el.selectedIndex]?el.options[el.selectedIndex].text:"";
+    else s.textContent=el.value||"";
+    el.replaceWith(s);
+  });
+  let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">'
+    +'<head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif}'
+    +'table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:4px;font-size:11pt}</style></head>'
+    +'<body>'+copie.innerHTML+'</body></html>';
+  let blob=new Blob(['\ufeff'+html],{type:"application/msword"});
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ePrepa_"+(typeof curCls!=="undefined"?curCls:"")+"_"+(typeof curRub!=="undefined"?curRub:"document")+".doc";
+  a.click();URL.revokeObjectURL(a.href);
+}
+</script>
 </body>
 </html>
