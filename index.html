@@ -1392,12 +1392,6 @@ async function afficherSyntheseDir(){
 setInterval(()=>{
   let p=getProfil();if(!p||p.profil!=="directeur")return;
   let menu=document.getElementById("classes");
-  if(menu&&menu.innerHTML.includes("Boîte de réception")&&!document.getElementById("btnSyntheseDir")){
-    let b=document.createElement("button");b.id="btnSyntheseDir";b.className="btn";
-    b.textContent="📊 Synthèse évaluations";
-    b.onclick=()=>{vueDir="synthese";renderMenuDirecteur();afficherSyntheseDir();};
-    menu.appendChild(b);
-  }
  if(vueDir==="visiter"&&!window._lectureDir&&!document.getElementById("visiteDir"))afficherVisiteDir(); 
   },500);
 const RUBS_DIR=[["repartition","1. Répartition mensuelle"],["emploi","2. Emploi du temps"],["cahier","3. Cahier de préparation"],["liste","4. Liste alphabétique des élèves"],["plan","5. Plan d'amélioration"],["releve","6. Cahier de relevés de notes"],["proposition","7. Proposition de fin d'année"],["evaluations","8. Évaluations : bilan et tableau synoptique"]];
@@ -3531,6 +3525,11 @@ try{
     return _getAbsOrig(cl);
   };
 }catch(e){}
+function setSousEcole(id){
+  vueDir=id;
+  renderMenuDirecteur();
+  if(id==='synthese')afficherSyntheseDir();
+}
 function telechargerWord(){
   let corps="";
   function parcourir(el){
