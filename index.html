@@ -3703,8 +3703,7 @@ async function afficherRegistreEns(){
   }catch(e){}
   let vu={};
   liste=liste.filter(d=>{let k=(d.matricule||d.nom||"")+"|"+(d.whats||"");if(vu[k])return false;vu[k]=1;return true;});
-  let ordre={CP1:1,CP2:2,CE1:3,CE2:4,CM1:5,CM2:6};
-  liste.sort((a,b)=>(ordre[a.classe||a.classeDirecteur]||99)-(ordre[b.classe||b.classeDirecteur]||99));
+  liste.sort((a,b)=>String(a.datePriseService||"9999").localeCompare(String(b.datePriseService||"9999")));
   let sauve=[];try{sauve=JSON.parse(localStorage.getItem("registre_ens_"+p.code)||"[]");}catch(e){}
   let parCle={};sauve.forEach(r=>{parCle[r[0]||r[1]]=r;});
   let anciennete=d=>{
@@ -3714,7 +3713,7 @@ async function afficherRegistreEns(){
   };
   window._regEns=liste.map(d=>{
     let base=[d.matricule||"",d.nom||"",fmtDate(d.dateNaissance)==="-"?"":fmtDate(d.dateNaissance),
-      "","",d.statut||"",anciennete(d.dateIntegration),"",
+      "","","",anciennete(d.dateIntegration),"",
       fmtDate(d.dateIntegration)==="-"?"":fmtDate(d.dateIntegration),"",
       fmtDate(d.datePriseService)==="-"?"":fmtDate(d.datePriseService),""];
     let s=parCle[base[0]||base[1]];
