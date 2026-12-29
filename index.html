@@ -3533,6 +3533,7 @@ function setSousEcole(id){
   if(id==='synthese')afficherSyntheseDir();
   if(id==='planCollectif')afficherPAC(); 
   if(id==='registreEns')afficherRegistreEns();
+  if(id==='registreEleves')afficherRegistreEleves();
 }
 async function docPartagePAC(cl,type){
   let p=getProfil();
@@ -3762,6 +3763,92 @@ function saveRegistreEns(){
   window._regEns=lignes.length?lignes:[Array(12).fill("")];
   rendreRegistreEns();
   alert("Registre matricule des enseignants enregistré !");
+}
+const COLS_REG_EL=["N° Matricule","Nom et Prénoms","Sexe","Date et lieu de naissance","Filiation (Père / Mère) ou Tuteur","Contact parent / tuteur","Date d'entrée","Classe d'entrée","Étab. de provenance","Classes successives (Année : Classe)","Date de sortie","Motif de sortie","Observations"];
+async function afficherRegistreEleves(){
+  let p=getProfil(),zone=document.getElementById("content");
+  zone.innerHTML="<h2>🧒 Registre matricule des élèves</h2><p>Collecte des listes des six classes…</p>";
+  let sauve=[];try{sauve=JSON.parse(localStorage.getItem("registre_el_"+p.code)||"[]");}catch(e){}
+  let cleEl=(nom,naiss)=>(nom+"|"+naiss).toUpperCase().normalize("NFD").replace(/[^A-Z0-9|]/g,"");
+  let connus={};sauve.forEach(r=>{connus[cleEl(r[1],r[3])]=r;});
+  let d=new Date(),anRentree=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;
+  let anneeScol=anRentree+"-"+(anRentree+1);
+  let maxNum={};
+  sauve.forEach(r=>{
+    let m=String(r[0]).match(/^(\d{4})-(\d+)$/);
+    if(m)maxNum[m[1]]=Math.max(maxNum[m[1]]||0,parseInt(m[2]));
+  });
+  let nouveaux=0;
+  for(let cl of ["CP1","CP2","CE1","CE2","CM1","CM2"]){
+    let liste=await docPartagePAC(cl,"liste");
+    for(let i=0;i<80;i++){
+      let nom=(liste["x"+i+"c1"]||"").trim();if(!nom)continue;
+      let naiss=liste["x"+i+"c3"]||"",lieu=liste["x"+i+"c4"]||"";
+      let naissFr=naiss?new Date(naiss+"T12:00:00").toLocaleDateString("fr-FR"):"";
+      let dateLieu=(naissFr+(lieu?" à "+lieu:"")).trim();
+      let existant=connus[cleEl(nom,dateLieu)]||connus[cleEl(nom,"")];
+      if(existant){
+        if(existant[9]&&existant[9].indexOf(anneeScol)===-1)existant[9]+=" ; "+anneeScol+" : "+cl;
+        else if(!existant[9])existant[9]=anneeScol+" : "+cl;
+        continue;
+      }
+      let pere=liste["x"+i+"c1_pere"]||"",mere=liste["x"+i+"c1_mere"]||"";
+      let filiation=[pere?"Père : "+pere:"",mere?"Mère : "+mere:""].filter(Boolean).join(" / ");
+      maxNum[anRentree]=(maxNum[anRentree]||0)+1;
+      let matricule=anRentree+"-"+String(maxNum[anRentree]).padStart(3,"0");
+      let ligne=[matricule,nom.toUpperCase(),liste["x"+i+"c2"]||"",dateLieu,filiation,"",
+        d.toLocaleDateString("fr-FR"),cl,cl==="CP1"?"— (Nouvelle inscription)":"",
+        anneeScol+" : "+cl,"","",""];
+      sauve.push(ligne);connus[cleEl(nom,dateLieu)]=ligne;nouveaux++;
+    }
+  }
+  window._regEl=sauve;window._regElNouveaux=nouveaux;
+  rendreRegistreEleves();
+}
+function rendreRegistreEleves(){
+  let p=getProfil();
+  document.getElementById("content").innerHTML=
+    "<h2>🧒 Registre matricule des élèves</h2>"
+    +"<p style='color:#555'>"+(p.ecole||"")+" - "+window._regEl.length+" élève(s) au registre"
+    +(window._regElNouveaux?", dont "+window._regElNouveaux+" nouveau(x) depuis les listes : vérifie leur date d'entrée et leur provenance, puis Enregistrer.":".")+"</p>"
+    +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
+    +'<input id="rechRegEl" placeholder="🔎 Rechercher un élève" oninput="filtrerRegEl(this.value)" style="flex:1;min-width:160px">'
+    +'<button class="btn" onclick="ajouterLigneRegEl()">➕ Ajouter une ligne</button>'
+    +'<button class="btn save" onclick="saveRegistreEleves()">💾 Enregistrer</button>'
+    +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
+    +'<div style="overflow-x:auto"><table><tr><th>N° d\'ordre</th>'
+    +COLS_REG_EL.map(c=>"<th>"+c+"</th>").join("")+"</tr>"
+    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"><td>'+String(i+1).padStart(3,"0")+"</td>"
+      +r.map((v,j)=>'<td><input data-regel="'+i+"_"+j+'" value="'+String(v||"").replace(/"/g,"&quot;")+'" style="min-width:'+(j===1||j===4||j===9?"150px":"95px")+'"></td>').join("")
+      +"</tr>").join("")
+    +"</table></div>";
+}
+function filtrerRegEl(q){
+  q=q.toUpperCase();
+  document.querySelectorAll(".ligneRegEl").forEach(tr=>{
+    let nom=tr.querySelector('[data-regel$="_1"]');
+    tr.style.display=!q||(nom&&nom.value.toUpperCase().includes(q))?"":"none";
+  });
+}
+function collecterRegEl(){
+  document.querySelectorAll("[data-regel]").forEach(el=>{
+    let [i,j]=el.dataset.regel.split("_").map(Number);
+    if(window._regEl[i])window._regEl[i][j]=el.value;
+  });
+}
+function ajouterLigneRegEl(){
+  collecterRegEl();
+  window._regEl.push(Array(13).fill(""));
+  rendreRegistreEleves();
+}
+function saveRegistreEleves(){
+  collecterRegEl();
+  let p=getProfil();
+  let lignes=window._regEl.filter(r=>r.some(v=>String(v).trim()));
+  localStorage.setItem("registre_el_"+p.code,JSON.stringify(lignes));
+  window._regEl=lignes;window._regElNouveaux=0;
+  rendreRegistreEleves();
+  alert("Registre matricule des élèves enregistré !");
 }
 function telechargerWord(){
   let corps="";
