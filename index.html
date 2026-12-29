@@ -3779,6 +3779,7 @@ async function afficherRegistreEleves(){
     if(m)maxNum[m[1]]=Math.max(maxNum[m[1]]||0,parseInt(m[2]));
   });
   let nouveaux=0;
+  let aInscrire=[];
   for(let cl of ["CP1","CP2","CE1","CE2","CM1","CM2"]){
     let liste=await docPartagePAC(cl,"liste");
     for(let i=0;i<80;i++){
@@ -3794,14 +3795,20 @@ async function afficherRegistreEleves(){
       }
       let pere=liste["x"+i+"c1_pere"]||"",mere=liste["x"+i+"c1_mere"]||"";
       let filiation=[pere?"Père : "+pere:"",mere?"Mère : "+mere:""].filter(Boolean).join(" / ");
-      maxNum[anRentree]=(maxNum[anRentree]||0)+1;
-      let matricule=anRentree+"-"+String(maxNum[anRentree]).padStart(3,"0");
-      let ligne=[matricule,nom.toUpperCase(),liste["x"+i+"c2"]||"",dateLieu,filiation,"",
-        d.toLocaleDateString("fr-FR"),cl,cl==="CP1"?"— (Nouvelle inscription)":"",
-        anneeScol+" : "+cl,"","",""];
-      sauve.push(ligne);connus[cleEl(nom,dateLieu)]=ligne;nouveaux++;
+      let niveau=["CP1","CP2","CE1","CE2","CM1","CM2"].indexOf(cl)+1;
+      aInscrire.push({niveau:niveau,cle:cleEl(nom,dateLieu),ligne:[
+        "",nom.toUpperCase(),liste["x"+i+"c2"]||"",dateLieu,filiation,"",
+        "","CP1","— (Nouvelle inscription)",anneeScol+" : "+cl,"","",""]});
     }
   }
+   aInscrire.sort((a,b)=>b.niveau-a.niveau);
+   aInscrire.forEach(x=>{
+    let anEntree=anRentree-(x.niveau-1);
+    maxNum[anEntree]=(maxNum[anEntree]||0)+1;
+    x.ligne[0]=anEntree+"-"+String(maxNum[anEntree]).padStart(3,"0");
+    x.ligne[6]="01/09/"+anEntree;
+    sauve.push(x.ligne);connus[x.cle]=x.ligne;nouveaux++;
+  }); 
   window._regEl=sauve;window._regElNouveaux=nouveaux;
   rendreRegistreEleves();
 }
