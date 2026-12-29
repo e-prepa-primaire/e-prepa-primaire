@@ -526,7 +526,7 @@ function renderMenuDirecteur(){
   let c = compterPersonnel(p.code);
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueDir==='dashboard'?'active':'')+'" onclick="vueDir=\'dashboard\';renderMenuDirecteur()">🏠 Tableau de bord</button>'
-    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
+    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
     + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
     + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
     + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
@@ -534,14 +534,15 @@ function renderMenuDirecteur(){
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
   document.getElementById('rubriques').innerHTML = '';
-    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves'].includes(vueDir)){
+    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire'].includes(vueDir)){
     let sousEcole=[
       {id:'personnel',t:'Mon personnel',i:'👨‍🏫'},
       {id:'visiter',t:'Visiter une classe',i:'👀'},
       {id:'synthese',t:'Synthèse évaluations',i:'📊'},
       {id:'planCollectif',t:"Plan d'amélioration collectif",i:'📈'},
       {id:'registreEns',t:'Registre matricule des enseignants',i:'📒'},
-      {id:'registreEleves',t:'Registre matricule des élèves',i:'🧒'}
+      {id:'registreEleves',t:'Registre matricule des élèves',i:'📘'},
+      {id:'inventaire',t:"Registre d'inventaire du matériel",i:'📖'}
     ];
     document.getElementById('rubriques').innerHTML="<h3>Mon École :</h3><div class='grille-rubriques'>"
       +sousEcole.map(s=>"<div class='carte-rubrique "+(s.id===vueDir?'active':'')+"' onclick=\"setSousEcole('"+s.id+"')\"><span class='icone'>"+s.i+"</span><span class='titre'>"+s.t+"</span></div>").join('')
@@ -3534,6 +3535,7 @@ function setSousEcole(id){
   if(id==='planCollectif')afficherPAC(); 
   if(id==='registreEns')afficherRegistreEns();
   if(id==='registreEleves')afficherRegistreEleves();
+  if(id==='inventaire')afficherInventaire();
 }
 async function docPartagePAC(cl,type){
   let p=getProfil();
@@ -3937,6 +3939,85 @@ function renumeroterParAnneeRegEl(){
       r[0]=an+"-"+String(compteurs[an]).padStart(3,"0");
     }
   });
+}
+const COLS_INV=["N° d'inventaire","Date d'entrée","Désignation","Catégorie","Origine","Référence de la pièce","Quantité entrée","Valeur par unité (F CFA)","Affectation","État","Quantité sortie / réformée","Quantité restante","Observations"];
+const LISTES_INV={3:["Mobilier","Didactique","Informatique","Sport","Cuisine/Cantine","Entretien","Bureau","Autre"],4:["Dotation État","Commune","APE/COGES","Don/ONG","Achat école","Transfert","Autre"],8:["Bureau","Magasin","Cantine","Cour","CP1","CP2","CE1","CE2","CM1","CM2","Autre"],9:["Neuf","Bon","Moyen","À réparer","Hors d'usage"]};
+const MODELE_INV=[
+["","2024-09-15","Tables-bancs 2 places","Mobilier","Dotation État","BL n°001","60","25000","CP1","Bon","","",""],
+["","2024-09-15","Bureau du directeur","Mobilier","Dotation État","BL n°001","1","75000","Bureau","Bon","","",""],
+["","2024-10-02","Globe terrestre","Didactique","Don/ONG","PV de réception","2","15000","Magasin","Bon","","",""],
+["","2024-10-02","Cartes murales (lot)","Didactique","Don/ONG","PV de réception","6","5000","Magasin","Moyen","","",""],
+["","2025-01-20","Ordinateur portable","Informatique","Commune","Facture n°12","1","250000","Bureau","Neuf","","",""],
+["","2025-02-10","Ballons de football","Sport","APE/COGES","Reçu n°04","4","8000","Magasin","Bon","","",""],
+["","2025-03-05","Marmite cantine 50L","Cuisine/Cantine","Dotation État","BL n°007","2","40000","Cantine","Bon","","",""],
+["","2025-03-05","Chaises plastiques","Mobilier","Achat école","Facture n°21","20","6000","Bureau","Bon","","",""]];
+function afficherInventaire(){
+  let p=getProfil();
+  let sauve=null;try{sauve=JSON.parse(localStorage.getItem("inventaire_"+p.code)||"null");}catch(e){}
+  window._inv=(sauve&&sauve.length)?sauve:JSON.parse(JSON.stringify(MODELE_INV));
+  rendreInventaire();
+}
+function celluleInv(v,i,j){
+  let attr='data-inv="'+i+"_"+j+'"';
+  if(LISTES_INV[j])return '<td><select '+attr+' style="min-width:110px"><option value=""></option>'
+    +LISTES_INV[j].map(o=>'<option '+(v===o?"selected":"")+'>'+o+'</option>').join("")+'</select></td>';
+  let type=j===1?"date":([6,7,10].includes(j)?"number":"text");
+  let larg=j===2?"170px":(j===12?"140px":"95px");
+  let maj=(j===6||j===10)?' oninput="majRestInv('+i+')"':"";
+  return '<td><input type="'+type+'" '+attr+' value="'+String(v||"").replace(/"/g,"&quot;")+'" style="min-width:'+larg+'"'+maj+'></td>';
+}
+function rendreInventaire(){
+  let p=getProfil();
+  document.getElementById("content").innerHTML=
+    "<h2>📖 Registre d'inventaire du matériel</h2>"
+    +"<p style='color:#555'>"+(p.ecole||"")+" - Code : "+(p.code||"")+". Modèle prédéfini : adapte les lignes à ton école, puis Enregistrer.</p>"
+    +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
+    +'<input id="rechInv" placeholder="🔎 Rechercher un matériel" oninput="filtrerInv(this.value)" style="flex:1;min-width:160px">'
+    +'<button class="btn" onclick="ajouterLigneInv()">➕ Ajouter une ligne</button>'
+    +'<button class="btn save" onclick="saveInventaire()">💾 Enregistrer</button>'
+    +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
+    +'<div style="overflow-x:auto"><table><tr>'
+    +COLS_INV.map(c=>"<th>"+c+"</th>").join("")+'<th class="no-print"></th></tr>'
+    +window._inv.map((r,i)=>'<tr class="ligneInv"><td><b>'+String(i+1).padStart(3,"0")+'</b></td>'
+      +r.slice(1,11).map((v,k)=>celluleInv(v,i,k+1)).join("")
+      +'<td id="restInv'+i+'"><b>'+((parseInt(r[6])||0)-(parseInt(r[10])||0))+'</b></td>'
+      +celluleInv(r[12],i,12)
+      +'<td class="no-print"><button onclick="supprimerLigneInv('+i+')" title="Supprimer">🗑️</button></td></tr>').join("")
+    +"</table></div>";
+}
+function majRestInv(i){
+  let e=document.querySelector('[data-inv="'+i+'_6"]'),s=document.querySelector('[data-inv="'+i+'_10"]');
+  document.getElementById("restInv"+i).innerHTML="<b>"+((parseInt(e.value)||0)-(parseInt(s.value)||0))+"</b>";
+}
+function filtrerInv(q){
+  q=q.toLowerCase();
+  document.querySelectorAll(".ligneInv").forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)||[...tr.querySelectorAll("input,select")].some(el=>el.value.toLowerCase().includes(q))?"":"none";
+  });
+}
+function collecterInv(){
+  document.querySelectorAll("[data-inv]").forEach(el=>{
+    let [i,j]=el.dataset.inv.split("_").map(Number);
+    if(window._inv[i])window._inv[i][j]=el.value;
+  });
+  window._inv.forEach((r,i)=>{r[0]=String(i+1).padStart(3,"0");r[11]=String((parseInt(r[6])||0)-(parseInt(r[10])||0));});
+}
+function ajouterLigneInv(){collecterInv();window._inv.push(Array(13).fill(""));rendreInventaire();}
+function supprimerLigneInv(i){
+  collecterInv();
+  if(!confirm("Supprimer la ligne "+String(i+1).padStart(3,"0")+" ?"))return;
+  window._inv.splice(i,1);
+  if(!window._inv.length)window._inv=[Array(13).fill("")];
+  rendreInventaire();
+}
+function saveInventaire(){
+  collecterInv();
+  let p=getProfil();
+  let lignes=window._inv.filter(r=>r.slice(1).some(v=>String(v).trim()));
+  localStorage.setItem("inventaire_"+p.code,JSON.stringify(lignes));
+  window._inv=lignes.length?lignes:[Array(13).fill("")];
+  rendreInventaire();
+  alert("Registre d'inventaire enregistré !");
 }
 function telechargerWord(){
   let corps="";
