@@ -3928,6 +3928,16 @@ function validerReorgRegEl(){
   window._reorgOuvert=false;
   rendreRegistreEleves();
 }
+function renumeroterParAnneeRegEl(){
+  let compteurs={};
+  window._regEl.forEach(r=>{
+    let an=String(r[0]||"").slice(0,4);
+    if(/^\d{4}$/.test(an)){
+      compteurs[an]=(compteurs[an]||0)+1;
+      r[0]=an+"-"+String(compteurs[an]).padStart(3,"0");
+    }
+  });
+}
 function telechargerWord(){
   let corps="";
   function parcourir(el){
