@@ -3530,7 +3530,8 @@ function setSousEcole(id){
   vueDir=id;
   renderMenuDirecteur();
   if(id==='synthese')afficherSyntheseDir();
-  if(id==='planCollectif')afficherPAC();  
+  if(id==='planCollectif')afficherPAC(); 
+  if(id==='registreEns')afficherRegistreEns();
 }
 async function docPartagePAC(cl,type){
   let p=getProfil();
@@ -3687,6 +3688,80 @@ function savePAC(){
   }
   localStorage.setItem("pac_"+p.code,JSON.stringify(d));
   alert("PAC enregistré !");
+}
+const COLS_REG_ENS=["Matricule","Nom et prénom","Date de naissance","Lieu de naissance","Catégorie","Grade","Ancienneté","Diplômes prof./aca.","Date d'intégration","École de formation","Date de prise de service","Date de cessation de service"];
+async function afficherRegistreEns(){
+  let p=getProfil(),zone=document.getElementById("content");
+  zone.innerHTML="<h2>📒 Registre matricule des enseignants</h2><p>Chargement du personnel…</p>";
+  let liste=[];
+  try{
+    let snap=await db.collection("utilisateurs").where("code","==",p.code).get();
+    snap.forEach(doc=>{
+      let d=doc.data(),roles=d.roles||[d.profil];
+      if(roles.includes("enseignant")||(roles.includes("directeur")&&d.classeDirecteur))liste.push(d);
+    });
+  }catch(e){}
+  let vu={};
+  liste=liste.filter(d=>{let k=(d.matricule||d.nom||"")+"|"+(d.whats||"");if(vu[k])return false;vu[k]=1;return true;});
+  let ordre={CP1:1,CP2:2,CE1:3,CE2:4,CM1:5,CM2:6};
+  liste.sort((a,b)=>(ordre[a.classe||a.classeDirecteur]||99)-(ordre[b.classe||b.classeDirecteur]||99));
+  let sauve=[];try{sauve=JSON.parse(localStorage.getItem("registre_ens_"+p.code)||"[]");}catch(e){}
+  let parCle={};sauve.forEach(r=>{parCle[r[0]||r[1]]=r;});
+  let anciennete=d=>{
+    if(!d)return "";
+    let a=(Date.now()-new Date(d))/31557600000;
+    return a>=0?Math.floor(a)+" an(s)":"";
+  };
+  window._regEns=liste.map(d=>{
+    let base=[d.matricule||"",d.nom||"",fmtDate(d.dateNaissance)==="-"?"":fmtDate(d.dateNaissance),
+      "","",d.statut||"",anciennete(d.dateIntegration),"",
+      fmtDate(d.dateIntegration)==="-"?"":fmtDate(d.dateIntegration),"",
+      fmtDate(d.datePriseService)==="-"?"":fmtDate(d.datePriseService),""];
+    let s=parCle[base[0]||base[1]];
+    if(s)base=base.map((v,i)=>s[i]||v);
+    return base;
+  });
+  sauve.forEach(r=>{
+    if(!window._regEns.some(x=>(x[0]||x[1])===(r[0]||r[1])))window._regEns.push(r);
+  });
+  if(!window._regEns.length)window._regEns=[Array(12).fill("")];
+  rendreRegistreEns();
+}
+function rendreRegistreEns(){
+  let p=getProfil();
+  document.getElementById("content").innerHTML=
+    "<h2>📒 Registre matricule des enseignants</h2>"
+    +"<p style='color:#555'>"+(p.ecole||"")+" - pré-rempli depuis Mon personnel, complète les cases vides puis Enregistrer.</p>"
+    +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button class="btn" onclick="ajouterLigneRegEns()">➕ Ajouter une ligne</button>'
+    +'<button class="btn save" onclick="saveRegistreEns()">💾 Enregistrer</button>'
+    +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
+    +'<div style="overflow-x:auto"><table><tr><th>Nº d\'ordre</th>'
+    +COLS_REG_ENS.map(c=>"<th>"+c+"</th>").join("")+"</tr>"
+    +window._regEns.map((r,i)=>"<tr><td>"+(i+1)+"</td>"
+      +r.map((v,j)=>'<td><input data-reg="'+i+"_"+j+'" value="'+String(v||"").replace(/"/g,"&quot;")+'" style="min-width:'+(j===1?"150px":"95px")+'"></td>').join("")
+      +"</tr>").join("")
+    +"</table></div>";
+}
+function collecterRegEns(){
+  document.querySelectorAll("[data-reg]").forEach(el=>{
+    let [i,j]=el.dataset.reg.split("_").map(Number);
+    if(window._regEns[i])window._regEns[i][j]=el.value;
+  });
+}
+function ajouterLigneRegEns(){
+  collecterRegEns();
+  window._regEns.push(Array(12).fill(""));
+  rendreRegistreEns();
+}
+function saveRegistreEns(){
+  collecterRegEns();
+  let p=getProfil();
+  let lignes=window._regEns.filter(r=>r.some(v=>String(v).trim()));
+  localStorage.setItem("registre_ens_"+p.code,JSON.stringify(lignes));
+  window._regEns=lignes.length?lignes:[Array(12).fill("")];
+  rendreRegistreEns();
+  alert("Registre matricule des enseignants enregistré !");
 }
 function telechargerWord(){
   let corps="";
