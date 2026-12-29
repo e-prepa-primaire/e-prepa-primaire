@@ -4055,6 +4055,12 @@ function champFiche(cle,label,val){
   return '<label style="display:block;margin-bottom:8px"><b>'+label+'</b><br>'
     +'<input data-fiche="'+cle+'" value="'+escF(val)+'" style="width:100%;padding:8px"></label>';
 }
+function ligneFiche(paire,f,labels){
+  return '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">'
+    +paire.map(cle=>'<label style="flex:'+(cle==="sexe"||cle==="race"?"0 0 110px":"1")+';min-width:150px"><b>'+labels[cle]+'</b> '
+      +'<input data-fiche="'+cle+'" value="'+escF(f[cle])+'" style="width:100%;padding:4px;border:none;border-bottom:2px dotted #555;background:transparent"></label>').join("")
+    +'</div>';
+}
 function ouvrirFicheSco(i){
   let r=window._elevesFiches[i],p=getProfil();
   let cle=r[0]||r[1];
@@ -4062,6 +4068,9 @@ function ouvrirFicheSco(i){
   let base={nom:r[1],sexe:r[2],naissance:r[3],pere:r[4],contact:r[5],entree:r[6],provenance:r[8],sortie:r[10],motif:r[11],obsDir:r[12],matricule:r[0],ecole:p.ecole};
   Object.keys(base).forEach(k=>{if(!f[k])f[k]=base[k];});
   window._ficheCle=cle;
+  let labels={};CHAMPS_FICHE.concat(CHAMPS_MED).forEach(c=>labels[c[0]]=c[1]);
+  let paires=[["nom","sexe"],["naissance"],["pere","profPere"],["mere","profMere"],["domicile"],["race","religion"],["matricule","ecole"],["logeur"],["contact"],["entree","provenance"],["sortie","destination"],["motif"],["diplomes"],["obsDir"]];
+  let pairesMed=[["antFam"],["antMed"],["hemoglobine","antChir"],["bcg","dtcp"],["antirougeoleux","antiamaril"],["antimeningo"],["conclusion"],["obsMed"]];
   let classes=["CP1/EB1","CP2","CE1/EB2","CE2/EB3","CM1/EB4","CM2/EB5"];
   let cours=classes.map((cl,j)=>"<tr><td><b>"+cl+"</b></td>"
     +["date","moy","rang"].map(x=>'<td><input data-fiche="cours'+j+x+'" value="'+escF(f["cours"+j+x])+'" style="min-width:90px"></td>').join("")+"</tr>").join("");
@@ -4074,14 +4083,17 @@ function ouvrirFicheSco(i){
     +'<button class="btn" onclick="afficherFichesSco()">⬅ Retour à la liste</button>'
     +'<button class="btn save" onclick="saveFicheSco()">💾 Enregistrer</button>'
     +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
+    +"<div style='border:2px solid #333;padding:16px;background:#fff'>"
     +"<div style='text-align:center'><b>BURKINA FASO</b><br>MINISTÈRE DE L'ENSEIGNEMENT DE BASE, DE L'ALPHABÉTISATION ET DE LA PROMOTION DES LANGUES NATIONALES<br>DIRECTION RÉGIONALE DU DJÔRÔ<br>DIRECTION PROVINCIALE DU IOBA<h2>FICHE DE SCOLARITÉ</h2></div>"
-    +CHAMPS_FICHE.map(c=>champFiche(c[0],c[1],f[c[0]])).join("")
-    +"<h3>Cours suivis</h3><div style='overflow-x:auto'><table><tr><th>Classe</th><th>Date</th><th>Moyenne générale</th><th>Classement (ex : 7e/39)</th></tr>"+cours+"</table></div>"
-    +"<p>Signature du Directeur : ____________________</p>"
+    +paires.map(pa=>ligneFiche(pa,f,labels)).join("")
+    +"<h3>Cours suivis</h3><div style='overflow-x:auto'><table><tr><th>Classe</th><th>Date</th><th>Moyenne générale</th><th>Classement (1)</th></tr>"+cours+"</table></div>"
+    +"<p style='font-size:13px'>(1) Indiquer le classement sous forme de fraction : 7e/39</p>"
+    +"<p style='text-align:right'>Signature du Directeur<br><br>____________________</p></div>"
+    +"<div style='border:2px solid #333;padding:16px;background:#fff;margin-top:16px'>"
     +"<h2 style='text-align:center'>FICHE MÉDICO-SCOLAIRE</h2>"
-    +CHAMPS_MED.map(c=>champFiche(c[0],c[1],f[c[0]])).join("")
+    +pairesMed.map(pa=>ligneFiche(pa,f,labels)).join("")
     +"<h3>Examen clinique</h3><div style='overflow-x:auto'><table><tr><th>Année</th><th>Poids</th><th>Taille</th><th>AV OD</th><th>AV OG</th><th>AA OD</th><th>AA OG</th><th>Urines Alb.</th><th>Urines Sucre</th></tr>"+examens+"</table></div>"
-    +"<p style='font-size:13px;color:#555'>Observations générales : la présente fiche de scolarité n'est en aucun cas remise à l'enfant à sa sortie définitive de l'école. Il ne peut en être délivré qu'une copie conforme. En cas de mutation, la fiche est transmise directement et sur sa demande au nouveau Directeur.</p>";
+    +"<p style='font-size:13px;color:#555'>Observations générales : la présente fiche de scolarité n'est en aucun cas remise à l'enfant à sa sortie définitive de l'école. Il ne peut en être délivré qu'une copie conforme. En cas de mutation, la fiche est transmise directement et sur sa demande au nouveau Directeur.</p></div>";
 }
 function saveFicheSco(){
   let p=getProfil(),toutes=fichesScoToutes(),f={};
