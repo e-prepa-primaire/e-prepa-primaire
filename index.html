@@ -526,7 +526,7 @@ function renderMenuDirecteur(){
   let c = compterPersonnel(p.code);
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueDir==='dashboard'?'active':'')+'" onclick="vueDir=\'dashboard\';renderMenuDirecteur()">🏠 Tableau de bord</button>'
-    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
+    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','fichesSco'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
     + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
     + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
     + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
@@ -534,7 +534,7 @@ function renderMenuDirecteur(){
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
   document.getElementById('rubriques').innerHTML = '';
-    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire'].includes(vueDir)){
+    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','fichesSco'].includes(vueDir)){
     let sousEcole=[
       {id:'personnel',t:'Mon personnel',i:'👨‍🏫'},
       {id:'visiter',t:'Visiter une classe',i:'👀'},
@@ -542,7 +542,8 @@ function renderMenuDirecteur(){
       {id:'planCollectif',t:"Plan d'amélioration collectif",i:'📈'},
       {id:'registreEns',t:'Registre matricule des enseignants',i:'📒'},
       {id:'registreEleves',t:'Registre matricule des élèves',i:'📘'},
-      {id:'inventaire',t:"Registre d'inventaire du matériel",i:'📖'}
+      {id:'inventaire',t:"Registre d'inventaire du matériel",i:'📖'},
+      {id:'fichesSco',t:'Fiches de scolarité',i:'🎓'}
     ];
     document.getElementById('rubriques').innerHTML="<h3>Mon École :</h3><div class='grille-rubriques'>"
       +sousEcole.map(s=>"<div class='carte-rubrique "+(s.id===vueDir?'active':'')+"' onclick=\"setSousEcole('"+s.id+"')\"><span class='icone'>"+s.i+"</span><span class='titre'>"+s.t+"</span></div>").join('')
@@ -3536,6 +3537,7 @@ function setSousEcole(id){
   if(id==='registreEns')afficherRegistreEns();
   if(id==='registreEleves')afficherRegistreEleves();
   if(id==='inventaire')afficherInventaire();
+  if(id==='fichesSco')afficherFichesSco();
 }
 async function docPartagePAC(cl,type){
   let p=getProfil();
@@ -4018,6 +4020,75 @@ function saveInventaire(){
   window._inv=lignes.length?lignes:[Array(13).fill("")];
   rendreInventaire();
   alert("Registre d'inventaire enregistré !");
+}
+function escF(v){return String(v||"").replace(/"/g,"&quot;");}
+function elevesPourFiches(){
+  if(window._regEl&&window._regEl.length)return window._regEl;
+  let p=getProfil();
+  for(let k of ["registre_eleves_","registre_el_","regEl_"]){
+    try{let d=JSON.parse(localStorage.getItem(k+p.code)||"[]");if(d.length)return d;}catch(e){}
+  }
+  return [];
+}
+function fichesScoToutes(){
+  let p=getProfil();
+  try{return JSON.parse(localStorage.getItem("fiches_sco_"+p.code)||"{}");}catch(e){return {};}
+}
+function afficherFichesSco(){
+  let eleves=elevesPourFiches().filter(r=>r[1]);
+  document.getElementById("content").innerHTML=
+    "<h2>🎓 Fiches de scolarité</h2>"
+    +(eleves.length
+      ?"<p style='color:#555'>Choisis un élève : sa fiche s'ouvre pré-remplie depuis le registre matricule.</p>"
+       +'<input placeholder="🔎 Rechercher un élève" oninput="filtrerFiches(this.value)" style="width:100%;padding:10px;margin-bottom:10px">'
+       +eleves.map((r,i)=>'<button class="btn ligneFiche" style="display:block;width:100%;text-align:left;margin-bottom:6px" onclick="ouvrirFicheSco('+i+')"><b>'+escF(r[0])+'</b> - '+escF(r[1])+'</button>').join("")
+      :"<p>Ouvre d'abord le <b>Registre matricule des élèves</b> une fois, puis reviens ici : les élèves apparaîtront.</p>");
+  window._elevesFiches=eleves;
+}
+function filtrerFiches(q){
+  q=q.toLowerCase();
+  document.querySelectorAll(".ligneFiche").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"":"none");
+}
+const CHAMPS_FICHE=[["nom","Nom et prénoms"],["sexe","Sexe"],["naissance","Né(e) le / à"],["pere","Fils/fille de"],["profPere","Profession du père"],["mere","Et de"],["profMere","Profession de la mère"],["domicile","Domicilié à"],["race","Race"],["religion","Religion"],["matricule","N° Matricule"],["ecole","École"],["logeur","Nom et adresse du logeur (père ou tuteur)"],["contact","Contact parent / tuteur"],["entree","Entré(e) le"],["provenance","Venant de"],["sortie","Sorti(e) le"],["destination","Allant à"],["motif","Motif du départ"],["diplomes","Diplômes obtenus"],["obsDir","Observations du Directeur"]];
+const CHAMPS_MED=[["antFam","Antécédents familiaux (diabète, asthme, HTA, autres)"],["antMed","Antécédents personnels médicaux"],["hemoglobine","Hémoglobine / groupe sanguin rhésus"],["antChir","Antécédents chirurgicaux"],["bcg","Vaccination B.C.G"],["dtcp","Vaccination D.T.C.P"],["antirougeoleux","Vaccination antirougeoleux"],["antiamaril","Vaccination antiamaril"],["antimeningo","Vaccination anti méningococcique"],["conclusion","Conclusion (Apte / À surveiller / Inapte temporaire / Inapte définitif)"],["obsMed","Observations médicales"]];
+function champFiche(cle,label,val){
+  return '<label style="display:block;margin-bottom:8px"><b>'+label+'</b><br>'
+    +'<input data-fiche="'+cle+'" value="'+escF(val)+'" style="width:100%;padding:8px"></label>';
+}
+function ouvrirFicheSco(i){
+  let r=window._elevesFiches[i],p=getProfil();
+  let cle=r[0]||r[1];
+  let f=fichesScoToutes()[cle]||{};
+  let base={nom:r[1],sexe:r[2],naissance:r[3],pere:r[4],contact:r[5],entree:r[6],provenance:r[8],sortie:r[10],motif:r[11],obsDir:r[12],matricule:r[0],ecole:p.ecole};
+  Object.keys(base).forEach(k=>{if(!f[k])f[k]=base[k];});
+  window._ficheCle=cle;
+  let classes=["CP1/EB1","CP2","CE1/EB2","CE2/EB3","CM1/EB4","CM2/EB5"];
+  let cours=classes.map((cl,j)=>"<tr><td><b>"+cl+"</b></td>"
+    +["date","moy","rang"].map(x=>'<td><input data-fiche="cours'+j+x+'" value="'+escF(f["cours"+j+x])+'" style="min-width:90px"></td>').join("")+"</tr>").join("");
+  let examens="";
+  for(let j=0;j<8;j++){
+    examens+="<tr>"+["annee","poids","taille","avod","avog","aaod","aaog","alb","sucre"].map(x=>'<td><input data-fiche="ex'+j+x+'" value="'+escF(f["ex"+j+x])+'" style="min-width:60px"></td>').join("")+"</tr>";
+  }
+  document.getElementById("content").innerHTML=
+    '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+    +'<button class="btn" onclick="afficherFichesSco()">⬅ Retour à la liste</button>'
+    +'<button class="btn save" onclick="saveFicheSco()">💾 Enregistrer</button>'
+    +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
+    +"<div style='text-align:center'><b>BURKINA FASO</b><br>MINISTÈRE DE L'ENSEIGNEMENT DE BASE, DE L'ALPHABÉTISATION ET DE LA PROMOTION DES LANGUES NATIONALES<br>DIRECTION RÉGIONALE DU DJÔRÔ<br>DIRECTION PROVINCIALE DU IOBA<h2>FICHE DE SCOLARITÉ</h2></div>"
+    +CHAMPS_FICHE.map(c=>champFiche(c[0],c[1],f[c[0]])).join("")
+    +"<h3>Cours suivis</h3><div style='overflow-x:auto'><table><tr><th>Classe</th><th>Date</th><th>Moyenne générale</th><th>Classement (ex : 7e/39)</th></tr>"+cours+"</table></div>"
+    +"<p>Signature du Directeur : ____________________</p>"
+    +"<h2 style='text-align:center'>FICHE MÉDICO-SCOLAIRE</h2>"
+    +CHAMPS_MED.map(c=>champFiche(c[0],c[1],f[c[0]])).join("")
+    +"<h3>Examen clinique</h3><div style='overflow-x:auto'><table><tr><th>Année</th><th>Poids</th><th>Taille</th><th>AV OD</th><th>AV OG</th><th>AA OD</th><th>AA OG</th><th>Urines Alb.</th><th>Urines Sucre</th></tr>"+examens+"</table></div>"
+    +"<p style='font-size:13px;color:#555'>Observations générales : la présente fiche de scolarité n'est en aucun cas remise à l'enfant à sa sortie définitive de l'école. Il ne peut en être délivré qu'une copie conforme. En cas de mutation, la fiche est transmise directement et sur sa demande au nouveau Directeur.</p>";
+}
+function saveFicheSco(){
+  let p=getProfil(),toutes=fichesScoToutes(),f={};
+  document.querySelectorAll("[data-fiche]").forEach(el=>f[el.dataset.fiche]=el.value);
+  toutes[window._ficheCle]=f;
+  localStorage.setItem("fiches_sco_"+p.code,JSON.stringify(toutes));
+  alert("Fiche de scolarité enregistrée !");
 }
 function telechargerWord(){
   let corps="";
