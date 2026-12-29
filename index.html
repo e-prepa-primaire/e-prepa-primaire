@@ -3818,6 +3818,7 @@ function rendreRegistreEleves(){
     "<h2>🧒 Registre matricule des élèves</h2>"
     +"<p style='color:#555'>"+(p.ecole||"")+" - "+window._regEl.length+" élève(s) au registre"
     +(window._regElNouveaux?", dont "+window._regElNouveaux+" nouveau(x) depuis les listes : vérifie leur date d'entrée et leur provenance, puis Enregistrer.":".")+"</p>"
+    +"<p style='color:#555;font-size:13px'>Pour classer : touche ⠿ devant un élève, puis ⠿ devant celui au-dessus duquel il doit se placer.</p>"
     +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
     +'<input id="rechRegEl" placeholder="🔎 Rechercher un élève" oninput="filtrerRegEl(this.value)" style="flex:1;min-width:160px">'
     +'<button class="btn" onclick="ajouterLigneRegEl()">➕ Ajouter une ligne</button>'
@@ -3825,7 +3826,7 @@ function rendreRegistreEleves(){
     +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
     +'<div style="overflow-x:auto"><table><tr><th>N° d\'ordre</th>'
     +COLS_REG_EL.map(c=>"<th>"+c+"</th>").join("")+"</tr>"
-    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"><td><span class="poigneeRegEl" data-i="'+i+'" style="cursor:grab;touch-action:none;padding:8px 8px;font-size:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">⠿</span>'+String(i+1).padStart(3,"0")+"</td>"
+    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"'+(window._regElSel===i?' style="background:#ffe08a"':"")+'><td><span class="poigneeRegEl" data-i="'+i+'" style="cursor:grab;touch-action:none;padding:8px 8px;font-size:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">⠿</span>'+String(i+1).padStart(3,"0")+"</td>"
       +r.map((v,j)=>'<td><input data-regel="'+i+"_"+j+'" value="'+String(v||"").replace(/"/g,"&quot;")+'" style="min-width:'+(j===1||j===4||j===9?"150px":"95px")+'"></td>').join("")
       +"</tr>").join("")
     +"</table></div>";
@@ -3860,38 +3861,23 @@ function saveRegistreEleves(){
 }
 function activerGlisserRegEl(){
   document.querySelectorAll(".poigneeRegEl").forEach(poignee=>{
-    poignee.oncontextmenu=e=>e.preventDefault();
-    poignee.addEventListener("pointerdown",e=>{
-      e.preventDefault();
-      if(document.getSelection)document.getSelection().removeAllRanges();
+    poignee.onclick=()=>{
       collecterRegEl();
-      let tr=poignee.closest("tr"),depart=parseInt(poignee.dataset.i);
-      let y0=e.clientY,h=tr.offsetHeight,cible=depart;
-      tr.style.position="relative";tr.style.zIndex="5";
-      tr.style.background="#fff3cd";tr.style.boxShadow="0 2px 8px rgba(0,0,0,.3)";
-      tr.style.userSelect="none";tr.style.webkitUserSelect="none";
-      try{poignee.setPointerCapture(e.pointerId);}catch(err){}
-      let bouger=ev=>{
-        ev.preventDefault();
-        let dy=ev.clientY-y0;
-        tr.style.transform="translateY("+dy+"px)";
-        cible=Math.max(0,Math.min(window._regEl.length-1,depart+Math.round(dy/h)));
-      };
-      let relacher=()=>{
-        poignee.removeEventListener("pointermove",bouger);
-        poignee.removeEventListener("pointerup",relacher);
-        poignee.removeEventListener("pointercancel",relacher);
-        if(cible!==depart){
-          let ligne=window._regEl.splice(depart,1)[0];
-          window._regEl.splice(cible,0,ligne);
-          renumeroterParAnneeRegEl();
-        }
-        rendreRegistreEleves();
-      };
-      poignee.addEventListener("pointermove",bouger);
-      poignee.addEventListener("pointerup",relacher);
-      poignee.addEventListener("pointercancel",relacher);
-    });
+      let i=parseInt(poignee.dataset.i);
+      if(window._regElSel===undefined||window._regElSel===null){
+        window._regElSel=i;
+      }else if(window._regElSel===i){
+        window._regElSel=null;
+      }else{
+        let depart=window._regElSel;
+        let ligne=window._regEl.splice(depart,1)[0];
+        let cible=depart<i?i-1:i;
+        window._regEl.splice(cible,0,ligne);
+        window._regElSel=null;
+        renumeroterParAnneeRegEl();
+      }
+      rendreRegistreEleves();
+    };
   });
 }
 function telechargerWord(){
