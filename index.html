@@ -539,7 +539,8 @@ function renderMenuDirecteur(){
       {id:'personnel',t:'Mon personnel',i:'👨‍🏫'},
       {id:'visiter',t:'Visiter une classe',i:'👀'},
       {id:'synthese',t:'Synthèse évaluations',i:'📊'},
-      {id:'planCollectif',t:"Plan d'amélioration collectif",i:'📈'}
+      {id:'planCollectif',t:"Plan d'amélioration collectif",i:'📈'},
+      {id:'registreEns',t:'Registre matricule des enseignants',i:'📒'}
     ];
     document.getElementById('rubriques').innerHTML="<h3>Mon École :</h3><div class='grille-rubriques'>"
       +sousEcole.map(s=>"<div class='carte-rubrique "+(s.id===vueDir?'active':'')+"' onclick=\"setSousEcole('"+s.id+"')\"><span class='icone'>"+s.i+"</span><span class='titre'>"+s.t+"</span></div>").join('')
