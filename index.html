@@ -3519,6 +3519,30 @@ try{
     return _getAbsOrig(cl);
   };
 }catch(e){}
+setInterval(function(){
+  let boutons=[...document.querySelectorAll("button")];
+  let trouver=t=>boutons.find(b=>b.textContent.includes(t));
+  let personnel=trouver("Mon personnel"),visiter=trouver("Visiter une classe"),
+      synthese=trouver("Synthèse évaluations"),code=trouver("Mon Code École");
+  if(!personnel||!visiter||!synthese||!code)return;
+  let ecole=trouver("🏫 Mon École");
+  if(!ecole){
+    ecole=document.createElement("button");
+    ecole.textContent="🏫 Mon École";
+    ecole.className=code.className;
+    ecole.onclick=function(){
+      window._ecoleOuvert=!window._ecoleOuvert;
+    };
+    code.parentNode.insertBefore(ecole,code);
+    [personnel,visiter,synthese].forEach(b=>{
+      code.parentNode.insertBefore(b,code);
+    });
+  }
+  let aff=window._ecoleOuvert?"":"none";
+  [personnel,visiter,synthese].forEach(b=>{b.style.display=aff;});
+  ecole.style.background=window._ecoleOuvert?"#1a56db":"";
+  ecole.style.color=window._ecoleOuvert?"#fff":"";
+},800);
 function telechargerWord(){
   let corps="";
   function parcourir(el){
