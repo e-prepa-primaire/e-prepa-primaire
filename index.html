@@ -3825,10 +3825,11 @@ function rendreRegistreEleves(){
     +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
     +'<div style="overflow-x:auto"><table><tr><th>N° d\'ordre</th>'
     +COLS_REG_EL.map(c=>"<th>"+c+"</th>").join("")+"</tr>"
-    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"><td>'+String(i+1).padStart(3,"0")+"</td>"
+    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"><td><span class="poigneeRegEl" data-i="'+i+'" style="cursor:grab;touch-action:none;padding:4px 6px;font-size:18px">⠿</span>'+String(i+1).padStart(3,"0")+"</td>"
       +r.map((v,j)=>'<td><input data-regel="'+i+"_"+j+'" value="'+String(v||"").replace(/"/g,"&quot;")+'" style="min-width:'+(j===1||j===4||j===9?"150px":"95px")+'"></td>').join("")
       +"</tr>").join("")
     +"</table></div>";
+    activerGlisserRegEl();
 }
 function filtrerRegEl(q){
   q=q.toUpperCase();
@@ -3856,6 +3857,45 @@ function saveRegistreEleves(){
   window._regEl=lignes;window._regElNouveaux=0;
   rendreRegistreEleves();
   alert("Registre matricule des élèves enregistré !");
+}
+function activerGlisserRegEl(){
+  document.querySelectorAll(".poigneeRegEl").forEach(poignee=>{
+    poignee.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      collecterRegEl();
+      let tr=poignee.closest("tr"),depart=parseInt(poignee.dataset.i);
+      let y0=e.clientY,h=tr.offsetHeight,cible=depart;
+      tr.style.position="relative";tr.style.zIndex="5";
+      tr.style.background="#fff3cd";tr.style.boxShadow="0 2px 8px rgba(0,0,0,.3)";
+      poignee.setPointerCapture(e.pointerId);
+      let bouger=ev=>{
+        let dy=ev.clientY-y0;
+        tr.style.transform="translateY("+dy+"px)";
+        cible=Math.max(0,Math.min(window._regEl.length-1,depart+Math.round(dy/h)));
+      };
+      let relacher=()=>{
+        poignee.removeEventListener("pointermove",bouger);
+        poignee.removeEventListener("pointerup",relacher);
+        if(cible!==depart){
+          let ligne=window._regEl.splice(depart,1)[0];
+          window._regEl.splice(cible,0,ligne);
+          renumeroterParAnneeRegEl();
+        }
+        rendreRegistreEleves();
+      };
+      poignee.addEventListener("pointermove",bouger);
+      poignee.addEventListener("pointerup",relacher);
+    });
+  });
+}
+function renumeroterParAnneeRegEl(){
+  let compteurs={};
+  window._regEl.forEach(r=>{
+    let m=String(r[0]).match(/^(\d{4})-\d+$/);
+    if(!m)return;
+    compteurs[m[1]]=(compteurs[m[1]]||0)+1;
+    r[0]=m[1]+"-"+String(compteurs[m[1]]).padStart(3,"0");
+  });
 }
 function telechargerWord(){
   let corps="";
