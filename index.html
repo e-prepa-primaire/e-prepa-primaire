@@ -3529,6 +3529,163 @@ function setSousEcole(id){
   vueDir=id;
   renderMenuDirecteur();
   if(id==='synthese')afficherSyntheseDir();
+  if(id==='planCollectif')afficherPAC();  
+}
+async function docPartagePAC(cl,type){
+  let p=getProfil();
+  try{
+    let d=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_"+type).replace(/\s+/g,"_")).get();
+    if(d.exists)return d.data().donnees||{};
+  }catch(e){}
+  try{return JSON.parse(localStorage.getItem("eprepa5_"+cl+"_"+type)||"{}");}catch(e){return {};}
+}
+async function afficherPAC(){
+  let p=getProfil(),zone=document.getElementById("content");
+  zone.innerHTML="<h2>📈 Plan d'amélioration collectif</h2><p>Collecte des PAI des six classes…</p>";
+  let classesPAC=["CP1","CP2","CE1","CE2","CM1","CM2"],plans={},listes={},diags={};
+  for(let cl of classesPAC){
+    plans[cl]=await docPartagePAC(cl,"plan");
+    listes[cl]=await docPartagePAC(cl,"liste");
+    diags[cl]=await docPartagePAC(cl,"releve_DIAG");
+    if(!Object.keys(diags[cl]).length){try{diags[cl]=getReleve(cl,"DIAG")||{};}catch(e){}}
+  }
+  let sauve={};try{sauve=JSON.parse(localStorage.getItem("pac_"+p.code)||"{}");}catch(e){}
+  let V=(k,def)=>sauve[k]!=null&&sauve[k]!==""?sauve[k]:(def||"");
+  let escPAC=s=>String(s).replace(/</g,"&lt;");
+  let inp=(k,def,ph)=>'<input data-pac="'+k+'" value="'+escPAC(V(k,def)).replace(/"/g,"&quot;")+'" placeholder="'+(ph||"")+'" style="width:100%">';
+  let ta=(k,def,rows,ph)=>'<textarea data-pac="'+k+'" rows="'+(rows||2)+'" placeholder="'+(ph||"")+'" style="width:100%">'+escPAC(V(k,def))+"</textarea>";
+  // Effectifs école
+  let effF=0,effG=0;
+  classesPAC.forEach(cl=>{Object.keys(listes[cl]).forEach(k=>{
+    if(/^x\d+c1$/.test(k)&&String(listes[cl][k]).trim()){
+      let s=listes[cl][k.replace(/c1$/,"c2")];if(s=="F")effF++;else if(s=="M")effG++;
+    }});});
+  // Discipline-problème par classe + fréquences
+  let parClasse=classesPAC.map(cl=>{
+    let pl=plans[cl];
+    return {cl:cl,disc:(pl.plan_obj_disc||pl.plan_choix||"").trim(),taux:(pl.plan_obj_de||"").trim()};
+  });
+  let freq={};
+  parClasse.forEach(o=>{if(o.disc){let k=o.disc.toLowerCase();freq[k]=freq[k]||{disc:o.disc,n:0};freq[k].n++;}});
+  // Taux école par discipline, relevés diagnostiques réunis
+  let pool={};
+  classesPAC.forEach(cl=>{
+    (MATIERES_RELEVE[cl]||[]).forEach((m,i)=>{
+      let k=m[0].toLowerCase();pool[k]=pool[k]||{disc:m[0],nb:0,ok:0};
+      Object.keys(diags[cl]).forEach(idx=>{
+        let v=parseFloat(diags[cl][idx]&&diags[cl][idx][i]);
+        if(!isNaN(v)){pool[k].nb++;if(v>=m[1]/2)pool[k].ok++;}
+      });
+    });
+  });
+  let tauxEcole=k=>pool[k]&&pool[k].nb?Math.round(pool[k].ok/pool[k].nb*100):null;
+  let candidates=Object.keys(freq).map(k=>({k:k,disc:freq[k].disc,n:freq[k].n,t:tauxEcole(k)}))
+    .sort((a,b)=>b.n-a.n||((a.t==null?999:a.t)-(b.t==null?999:b.t)));
+  let choix=candidates[0]||{disc:"",n:0,t:null};
+  let discRet=V("pac_disc",choix.disc);
+  let tauxDep=V("pac_de",choix.t!=null?choix.t+" %":"");
+  let tauxCible=V("pac_a",choix.t!=null?Math.min(85,choix.t+30)+" %":"");
+  // Analyse pré-remplie depuis les PAI des classes concernées
+  let concernees=parClasse.filter(o=>o.disc&&o.disc.toLowerCase()===String(discRet).toLowerCase()).map(o=>o.cl);
+  let ramasser=champ=>{
+    let out=[];
+    concernees.forEach(cl=>{for(let i=0;i<3;i++){
+      let v=(plans[cl][champ+i]||"").trim();
+      if(v&&!out.includes(v))out.push(cl+" : "+v);
+    }});
+    return out;
+  };
+  let probs=ramasser("plan_prob"),manifs=ramasser("plan_manif"),causes=ramasser("plan_cause");
+  let anaRows="";
+  for(let i=0;i<3;i++){
+    let ph=i==2?"✍️ À remplir par le Directeur, selon ses observations":"";
+    anaRows+="<tr><td>"+ta("pac_prob"+i,i<2?probs[i]:"",3,ph)+"</td><td>"+ta("pac_manif"+i,i<2?manifs[i]:"",3,ph)+"</td><td>"+ta("pac_cause"+i,i<2?causes[i]:"",3,ph)+"</td></tr>";
+  }
+  let oiRows="",appuiRows="";
+  for(let i=0;i<4;i++)oiRows+="<tr><td>O.I. "+(i+1)+"<br>"+ta("pac_oi"+i+"c0","",2)+"</td><td>"+ta("pac_oi"+i+"c1","",2)+"</td><td>"+ta("pac_oi"+i+"c2","",2)+"</td><td>"+ta("pac_oi"+i+"c3","",2)+"</td><td>"+ta("pac_oi"+i+"c4","",2)+"</td></tr>";
+  for(let i=0;i<3;i++)appuiRows+="<tr><td>"+inp("pac_res"+i)+"</td><td>"+inp("pac_nat"+i)+"</td><td>"+inp("pac_per"+i)+"</td></tr>";
+  let persRows=["IA","IAC","IC","IP"].map(e=>"<tr><td>"+e+"</td><td>"+inp("pac_pers_"+e+"_F")+"</td><td>"+inp("pac_pers_"+e+"_H")+"</td></tr>").join("");
+  zone.innerHTML='<div class="plan-page">'
+  +'<div class="note"><b>Plan d\'amélioration collectif</b><br>OUTIL D\'APPUI / CONSEIL A L\'ENCADREMENT PÉDAGOGIQUE ET ADMINISTRATIF (à l\'usage du directeur d\'école)</div>'
+  +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
+  +'<button class="btn" style="background:#6a1b9a;color:#fff" onclick="remplirPACAuto()">✨ Remplir automatiquement</button>'
+  +'<button class="btn save" onclick="savePAC()">💾 Enregistrer</button>'
+  +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
+  +"<h3>I. IDENTIFICATION</h3><table>"
+  +'<tr><td style="text-align:left">Circonscription d\'éducation de Base de :</td><td>'+inp("pac_ceb")+"</td></tr>"
+  +'<tr><td style="text-align:left">École :</td><td>'+inp("pac_ecole",p.ecole)+"</td></tr>"
+  +'<tr><td style="text-align:left">Publique / Privée :</td><td>'+inp("pac_type","","Publique / Privée")+"</td></tr>"
+  +'<tr><td style="text-align:left">Secteur / Village :</td><td>'+inp("pac_secteur")+"</td></tr>"
+  +'<tr><td style="text-align:left">Directeur - Nom et prénoms :</td><td>'+inp("pac_dir",p.nom)+"</td></tr>"
+  +'<tr><td style="text-align:left">Chargé / Déchargé - Sexe - Emploi :</td><td>'+inp("pac_dir2","","Chargé / Déchargé - Sexe - Emploi")+"</td></tr>"
+  +'<tr><td style="text-align:left">Nombre d\'années de fonction :</td><td>'+inp("pac_annees")+"</td></tr>"
+  +'<tr><td style="text-align:left">Nombre de classes / dont innovées (CMG, Bilingue, Autres) :</td><td>'+inp("pac_classes","6")+"</td></tr>"
+  +'<tr><td style="text-align:left">Effectif de l\'école :</td><td><b>'+(effF+effG)+"</b> &nbsp; F : <b>"+effF+"</b> &nbsp; G : <b>"+effG+"</b> (depuis les listes des classes)</td></tr>"
+  +"</table>"
+  +"<h3>II. DÉMARCHE - II.1. CUEILLETTE D'INFORMATIONS</h3>"
+  +"<h3>II.1.1. DONNÉES SUR L'ASPECT ADMINISTRATIF - Personnel enseignant</h3>"
+  +"<table><tr><th>Emploi</th><th>F</th><th>H</th></tr>"+persRows+"</table>"
+  +ta("pac_admin","",3,"Autres données administratives : infrastructures, matériel, fréquentation…")
+  +"<h3>II.1.2. DONNÉES SUR L'ASPECT PÉDAGOGIQUE</h3>"
+  +"<h3>II.1.2.1. DISCIPLINE-PROBLÈME RETENUE PAR CLASSE</h3>"
+  +"<table><tr><th>Classes</th><th>Disciplines à améliorer</th><th>Pourcentage</th></tr>"
+  +parClasse.map(o=>"<tr><td>"+o.cl+"</td><td>"+(o.disc?escPAC(o.disc):"<i>PAI non renseigné</i>")+"</td><td>"+escPAC(o.taux)+"</td></tr>").join("")
+  +"</table>"
+  +"<p style='text-align:left'><b>Lecture de l'école :</b> "
+  +(candidates.length?candidates.map(c=>escPAC(c.disc)+" retenue par "+c.n+" classe(s)"+(c.t!=null?", taux école "+c.t+" %":"")).join(" ; "):"aucun PAI collecté pour le moment.")
+  +"</p>"
+  +"<h3>II.1.2.2. IDENTIFICATION D'UNE DISCIPLINE À AMELIORER PAR L'ÉCOLE</h3>"
+  +"<p style='text-align:left;font-size:13px;color:#555'>(Retenir la discipline-problème à améliorer en tenant compte de sa fréquence, de son impact sur les autres disciplines et de sa facilité de résolution)</p>"
+  +inp("pac_disc",discRet,"Discipline retenue pour l'école")
+  +"<h3>II.1.2.3. ANALYSE DE LA DISCIPLINE-PROBLÈME</h3>"
+  +"<p style='text-align:left;font-size:13px;color:#555'>(Se référer aux manifestations/constats de chaque discipline-problème par classe"
+  +(concernees.length?" : "+concernees.join(", "):"")+')</p>'
+  +"<table><tr><th>PROBLÈME</th><th>MANIFESTATIONS / CONSTATS</th><th>CAUSES (liées à la pratique de l'enseignant et aux conditions d'apprentissage)</th></tr>"+anaRows+"</table>"
+  +"<p style='text-align:left'>Les élèves sont faibles en : "+inp("pac_faibles_en",String(discRet).toLowerCase())+"</p>"
+  +"<h3>II.1.2.4. PLAN D'AMÉLIORATION</h3>"
+  +"<p style='text-align:left'>Objectif général du plan : Contribuer à améliorer les résultats des élèves en "
+  +inp("pac_disc2",discRet)+" de "+inp("pac_de",tauxDep,"...%")+" à "+inp("pac_a",tauxCible,"...%")+"</p>"
+  +"<p style='text-align:left;font-size:13px;color:#555'>Les objectifs intermédiaires doivent être en lien avec les manifestations, les activités en lien avec les objectifs intermédiaires. Déterminer au moins deux objectifs intermédiaires.</p>"
+  +"<table><tr><th>OBJECTIFS INTERMÉDIAIRES</th><th>ACTIVITÉS DU DIRECTEUR ET DES ENSEIGNANTS</th><th>CALENDRIER D'EXÉCUTION</th><th>INDICATEURS DE PROGRÈS</th><th>MÉTHODES DE COLLECTE DES DONNÉES</th></tr>"+oiRows+"</table>"
+  +"<h3>III. APPUI / CONSEIL</h3>"
+  +"<table><tr><th>Personnes de ressources</th><th>Nature du soutien</th><th>Période souhaitée</th></tr>"+appuiRows+"</table>"
+  +"<p style='text-align:left;margin-top:18px'>Date : "+inp("pac_date",new Date().toLocaleDateString("fr-FR"))+"</p>"
+  +"<table><tr><td>Signature des enseignants</td><td>Signature du Directeur d'école</td><td>Visa de l'encadreur pédagogique</td></tr>"
+  +"<tr><td style='height:70px'></td><td></td><td></td></tr></table>"
+  +"</div>";
+}
+function remplirPACAuto(){
+  let set=(k,v)=>{let el=document.querySelector('[data-pac="'+k+'"]');if(el&&v)el.value=v;};
+  let disc=(document.querySelector('[data-pac="pac_disc"]').value||"la discipline retenue").trim();
+  let oi=[
+    ["Maîtriser les notions de base en "+disc,"Conseil des maîtres : harmonisation des démarches ; leçons modèles du Directeur ; reprise des prérequis dans chaque classe","Novembre - Décembre"],
+    ["Réussir les exercices d'application en "+disc,"Visites de classes et appui-conseil ; travaux en groupes, correction collective, remédiation ciblée","Janvier - Février"],
+    ["Réinvestir les acquis en "+disc,"Évaluations communes par cours ; exercices de synthèse ; remédiation des derniers échecs","Mars - Avril"],
+    ["Consolider les acquis en "+disc,"Révisions harmonisées ; évaluations de synthèse ; bilan du plan en conseil des maîtres","Mai - Juin"]];
+  oi.forEach((o,i)=>{
+    set("pac_oi"+i+"c0",o[0]);set("pac_oi"+i+"c1",o[1]);set("pac_oi"+i+"c2",o[2]);
+    set("pac_oi"+i+"c3",(100-i*10)+" % des élèves de l'école réussissent l'activité");
+    set("pac_oi"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves ; visites de classes");
+  });
+  [["Encadreur pédagogique","Visite de classe et leçon modèle","Novembre"],
+   ["COGES / APE / AME","Appui en matériel didactique et suivi de la fréquentation","Chaque trimestre"],
+   ["Collègues directeurs","Échanges de pratiques entre écoles","Chaque trimestre"]
+  ].forEach((a,i)=>{set("pac_res"+i,a[0]);set("pac_nat"+i,a[1]);set("pac_per"+i,a[2]);});
+  alert("Proposition remplie. À toi de remplir la 3e ligne de l'analyse (II.1.2.3), puis Enregistrer.");
+}
+function savePAC(){
+  let p=getProfil(),d={};
+  document.querySelectorAll("[data-pac]").forEach(el=>{d[el.dataset.pac]=el.value;});
+  let manquants=[["pac_prob2","le problème"],["pac_manif2","les manifestations"],["pac_cause2","les causes"]]
+    .filter(([k])=>(d[k]||"").trim().length<10);
+  if(manquants.length){
+    alert("Enregistrement bloqué : la 3e ligne de l'analyse (II.1.2.3) doit être remplie par le Directeur. Il manque : "+manquants.map(m=>m[1]).join(", ")+".");
+    let el=document.querySelector('[data-pac="'+manquants[0][0]+'"]');
+    if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}
+    return;
+  }
+  localStorage.setItem("pac_"+p.code,JSON.stringify(d));
+  alert("PAC enregistré !");
 }
 function telechargerWord(){
   let corps="";
