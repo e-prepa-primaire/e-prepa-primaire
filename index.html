@@ -526,7 +526,7 @@ function renderMenuDirecteur(){
   let c = compterPersonnel(p.code);
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueDir==='dashboard'?'active':'')+'" onclick="vueDir=\'dashboard\';renderMenuDirecteur()">🏠 Tableau de bord</button>'
-    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
+    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
     + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
     + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
     + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
@@ -534,7 +534,7 @@ function renderMenuDirecteur(){
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
   document.getElementById('rubriques').innerHTML = '';
-    if(['ecole','personnel','visiter','synthese','planCollectif'].includes(vueDir)){
+    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns'].includes(vueDir)){
     let sousEcole=[
       {id:'personnel',t:'Mon personnel',i:'👨‍🏫'},
       {id:'visiter',t:'Visiter une classe',i:'👀'},
