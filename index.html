@@ -3512,6 +3512,13 @@ function _zipStore(fichiers){
   return new Blob([...morceaux,...central,new Uint8Array(fin.buffer)],
     {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
 }
+try{
+  const _getAbsOrig=getAbsences;
+  getAbsences=function(cl){
+    if(window._lectureDir&&window._absDir)return window._absDir;
+    return _getAbsOrig(cl);
+  };
+}catch(e){}
 function telechargerWord(){
   let corps="";
   function parcourir(el){
