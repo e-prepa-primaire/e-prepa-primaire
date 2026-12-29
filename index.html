@@ -3612,7 +3612,7 @@ async function afficherPAC(){
   let oiRows="",appuiRows="";
   for(let i=0;i<4;i++)oiRows+="<tr><td>O.I. "+(i+1)+"<br>"+ta("pac_oi"+i+"c0","",2)+"</td><td>"+ta("pac_oi"+i+"c1","",2)+"</td><td>"+ta("pac_oi"+i+"c2","",2)+"</td><td>"+ta("pac_oi"+i+"c3","",2)+"</td><td>"+ta("pac_oi"+i+"c4","",2)+"</td></tr>";
   for(let i=0;i<3;i++)appuiRows+="<tr><td>"+inp("pac_res"+i)+"</td><td>"+inp("pac_nat"+i)+"</td><td>"+inp("pac_per"+i)+"</td></tr>";
-  let persRows=["IA","IAC","IC","IP"].map(e=>"<tr><td>"+e+"</td><td>"+inp("pac_pers_"+e+"_F")+"</td><td>"+inp("pac_pers_"+e+"_H")+"</td></tr>").join("");
+  let persRows=["IA","IAC","PE","PCE"].map(e=>"<tr><td>"+e+"</td><td>"+inp("pac_pers_"+e+"_F")+"</td><td>"+inp("pac_pers_"+e+"_H")+"</td></tr>").join("");
   zone.innerHTML='<div class="plan-page">'
   +'<div class="note"><b>Plan d\'amélioration collectif</b><br>OUTIL D\'APPUI / CONSEIL A L\'ENCADREMENT PÉDAGOGIQUE ET ADMINISTRATIF (à l\'usage du directeur d\'école)</div>'
   +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
