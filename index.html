@@ -3676,7 +3676,7 @@ function remplirPACAuto(){
     set("pac_oi"+i+"c4","Évaluations journalières et hebdomadaires ; observation des productions des élèves ; visites de classes");
   });
   [["Encadreur pédagogique","Visite de classe et leçon modèle","Novembre"],
-   ["COGES / APE / AME","Appui en matériel didactique et suivi de la fréquentation","Chaque trimestre"],
+   ["Conseil d'école (CE)","Appui en matériel didactique et suivi de la fréquentation","Chaque trimestre"],
    ["Collègues directeurs","Échanges de pratiques entre écoles","Chaque trimestre"]
   ].forEach((a,i)=>{set("pac_res"+i,a[0]);set("pac_nat"+i,a[1]);set("pac_per"+i,a[2]);});
   alert("Proposition remplie. À toi de remplir la 3e ligne de l'analyse (II.1.2.3), puis Enregistrer.");
@@ -3943,14 +3943,14 @@ function renumeroterParAnneeRegEl(){
   });
 }
 const COLS_INV=["N° d'inventaire","Date d'entrée","Désignation","Catégorie","Origine","Référence de la pièce","Quantité entrée","Valeur par unité (F CFA)","Affectation","État","Quantité sortie / réformée","Quantité restante","Observations"];
-const LISTES_INV={3:["Mobilier","Didactique","Informatique","Sport","Cuisine/Cantine","Entretien","Bureau","Autre"],4:["Dotation État","Commune","APE/COGES","Don/ONG","Achat école","Transfert","Autre"],8:["Bureau","Magasin","Cantine","Cour","CP1","CP2","CE1","CE2","CM1","CM2","Autre"],9:["Neuf","Bon","Moyen","À réparer","Hors d'usage"]};
+const LISTES_INV={3:["Mobilier","Didactique","Informatique","Sport","Cuisine/Cantine","Entretien","Bureau","Autre"],4:["Dotation État","Commune","CE","Don/ONG","Achat école","Transfert","Autre"],8:["Bureau","Magasin","Cantine","Cour","CP1","CP2","CE1","CE2","CM1","CM2","Autre"],9:["Neuf","Bon","Moyen","À réparer","Hors d'usage"]};
 const MODELE_INV=[
 ["","2024-09-15","Tables-bancs 2 places","Mobilier","Dotation État","BL n°001","60","25000","CP1","Bon","","",""],
 ["","2024-09-15","Bureau du directeur","Mobilier","Dotation État","BL n°001","1","75000","Bureau","Bon","","",""],
 ["","2024-10-02","Globe terrestre","Didactique","Don/ONG","PV de réception","2","15000","Magasin","Bon","","",""],
 ["","2024-10-02","Cartes murales (lot)","Didactique","Don/ONG","PV de réception","6","5000","Magasin","Moyen","","",""],
 ["","2025-01-20","Ordinateur portable","Informatique","Commune","Facture n°12","1","250000","Bureau","Neuf","","",""],
-["","2025-02-10","Ballons de football","Sport","APE/COGES","Reçu n°04","4","8000","Magasin","Bon","","",""],
+["","2025-02-10","Ballons de football","Sport","CE","Reçu n°04","4","8000","Magasin","Bon","","",""],
 ["","2025-03-05","Marmite cantine 50L","Cuisine/Cantine","Dotation État","BL n°007","2","40000","Cantine","Bon","","",""],
 ["","2025-03-05","Chaises plastiques","Mobilier","Achat école","Facture n°21","20","6000","Bureau","Bon","","",""]];
 function afficherInventaire(){
