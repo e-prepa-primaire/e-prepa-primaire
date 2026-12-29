@@ -3818,7 +3818,17 @@ function rendreRegistreEleves(){
     "<h2>🧒 Registre matricule des élèves</h2>"
     +"<p style='color:#555'>"+(p.ecole||"")+" - "+window._regEl.length+" élève(s) au registre"
     +(window._regElNouveaux?", dont "+window._regElNouveaux+" nouveau(x) depuis les listes : vérifie leur date d'entrée et leur provenance, puis Enregistrer.":".")+"</p>"
-    +"<p style='color:#555;font-size:13px'>Pour classer : touche ⠿ devant un élève, puis ⠿ devant celui au-dessus duquel il doit se placer.</p>"
+       +'<div class="no-print" style="margin:8px 0"><button onclick="basculerReorgRegEl()" style="padding:8px 14px">↕ Réorganiser</button>'
+    +(window._reorgOuvert
+      ?'<div style="border:1px solid #999;border-radius:8px;padding:10px;margin-top:8px;background:#fff8e1">'
+       +'<label>Position actuelle <input id="reorgDe" type="number" min="1" max="'+window._regEl.length+'" style="width:70px;padding:6px" oninput="apercuReorgRegEl()"></label> '
+       +'<label>Nouvelle position <input id="reorgVers" type="number" min="1" max="'+window._regEl.length+'" style="width:70px;padding:6px" oninput="apercuReorgRegEl()"></label>'
+       +'<div id="reorgApercu" style="margin:8px 0;color:#333">Tape les deux positions.</div>'
+       +'<button onclick="validerReorgRegEl()" style="padding:8px 14px;background:#2e7d32;color:#fff;border:none;border-radius:6px">Valider</button> '
+       +'<button onclick="basculerReorgRegEl()" style="padding:8px 14px">Annuler</button>'
+       +'</div>'
+      :"")
+    +"</div>"
     +'<div class="no-print" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">'
     +'<input id="rechRegEl" placeholder="🔎 Rechercher un élève" oninput="filtrerRegEl(this.value)" style="flex:1;min-width:160px">'
     +'<button class="btn" onclick="ajouterLigneRegEl()">➕ Ajouter une ligne</button>'
@@ -3826,7 +3836,7 @@ function rendreRegistreEleves(){
     +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
     +'<div style="overflow-x:auto"><table><tr><th>N° d\'ordre</th>'
     +COLS_REG_EL.map(c=>"<th>"+c+"</th>").join("")+"</tr>"
-    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"'+(window._regElSel===i?' style="background:#ffe08a"':"")+'><td><span class="poigneeRegEl" data-i="'+i+'" style="cursor:grab;touch-action:none;padding:8px 8px;font-size:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">⠿</span>'+String(i+1).padStart(3,"0")+"</td>"
+    +window._regEl.map((r,i)=>'<tr class="ligneRegEl"'+(window._regElSel===i?' style="background:#ffe08a"':"")+'><td>'+String(i+1).padStart(3,"0")+"</td>"
       +r.map((v,j)=>'<td><input data-regel="'+i+"_"+j+'" value="'+String(v||"").replace(/"/g,"&quot;")+'" style="min-width:'+(j===1||j===4||j===9?"150px":"95px")+'"></td>').join("")
       +"</tr>").join("")
     +"</table></div>";
@@ -3876,6 +3886,44 @@ function activerGlisserRegEl(){
         window._regElSel=null;
         renumeroterParAnneeRegEl();
       }
+        function basculerReorgRegEl(){
+  collecterRegEl();
+  window._reorgOuvert=!window._reorgOuvert;
+  window._regElSel=null;
+  rendreRegistreEleves();
+}
+function apercuReorgRegEl(){
+  let de=parseInt(document.getElementById("reorgDe").value);
+  let vers=parseInt(document.getElementById("reorgVers").value);
+  let zone=document.getElementById("reorgApercu");
+  let n=window._regEl.length;
+  if(!(de>=1&&de<=n)){zone.textContent="Position actuelle : entre 1 et "+n+".";return;}
+  let eleve=window._regEl[de-1];
+  if(!(vers>=1&&vers<=n)){zone.textContent=eleve[1]+" ("+eleve[0]+") : tape la nouvelle position, entre 1 et "+n+".";return;}
+  let dest=window._regEl[vers-1];
+  let texte=eleve[1]+" ("+eleve[0]+") → position "+String(vers).padStart(3,"0");
+  texte+=de===vers?" : il y est déjà.":" , devant "+dest[1]+" ("+dest[0]+").";
+  let anneeE=String(eleve[0]).slice(0,4),anneeD=String(dest[0]).slice(0,4);
+  if(anneeE!==anneeD)texte+=" ⚠️ Cette position est dans la promotion "+anneeD+", pas "+anneeE+".";
+  zone.textContent=texte;
+}
+function validerReorgRegEl(){
+  let de=parseInt(document.getElementById("reorgDe").value);
+  let vers=parseInt(document.getElementById("reorgVers").value);
+  let n=window._regEl.length;
+  if(!(de>=1&&de<=n&&vers>=1&&vers<=n)){alert("Positions entre 1 et "+n+".");return;}
+  if(de===vers)return;
+  collecterRegEl();
+  let eleve=window._regEl[de-1],dest=window._regEl[vers-1];
+  if(String(eleve[0]).slice(0,4)!==String(dest[0]).slice(0,4)
+     &&!confirm("Attention : "+eleve[1]+" est de la promotion "+String(eleve[0]).slice(0,4)
+       +", la position "+vers+" est dans la promotion "+String(dest[0]).slice(0,4)+". Continuer ?"))return;
+  window._regEl.splice(de-1,1);
+  window._regEl.splice(vers-1,0,eleve);
+  renumeroterParAnneeRegEl();
+  window._reorgOuvert=false;
+  rendreRegistreEleves();
+}
       rendreRegistreEleves();
     };
   });
