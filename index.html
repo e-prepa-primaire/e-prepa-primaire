@@ -4056,9 +4056,9 @@ function champFiche(cle,label,val){
     +'<input data-fiche="'+cle+'" value="'+escF(val)+'" style="width:100%;padding:8px"></label>';
 }
 function ligneFiche(paire,f,labels){
-  return '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">'
-    +paire.map(cle=>'<label style="flex:'+(cle==="sexe"||cle==="race"?"0 0 110px":"1")+';min-width:150px"><b>'+labels[cle]+'</b> '
-      +'<input data-fiche="'+cle+'" value="'+escF(f[cle])+'" style="width:100%;padding:4px;border:none;border-bottom:2px dotted #555;background:transparent"></label>').join("")
+  return '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px">'
+    +paire.map(cle=>'<label style="flex:'+(cle==="sexe"||cle==="race"?"0 0 130px":"1")+';min-width:150px;display:flex;align-items:baseline;gap:6px"><b style="white-space:nowrap">'+labels[cle]+'</b>'
+      +'<input data-fiche="'+cle+'" value="'+escF(f[cle])+'" style="flex:1;min-width:40px;padding:2px;border:none;border-bottom:2px dotted #555;background:transparent;font-size:16px;box-sizing:border-box"></label>').join("")
     +'</div>';
 }
 function ouvrirFicheSco(i){
