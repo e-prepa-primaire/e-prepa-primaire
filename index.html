@@ -4336,8 +4336,16 @@ function genererCertificat(){
   }
   let numero=consommerNumero("certificat"+c.modele);
   let corps=corpsCertificat(c.modele,e,numero,decision);
+  let stylePrint="<style>@media print{"
+    +"@page{size:A4 portrait;margin:10mm}"
+    +"header,#classes,#rubriques,.no-print{display:none!important}"
+    +".wrap{max-width:none!important;width:auto!important;padding:0!important;margin:0!important}"
+    +"body{margin:0!important}"
+    +".certif{page-break-inside:avoid}"
+    +"}</style>";
   document.getElementById("content").innerHTML=
-    "<div class='no-print' style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>"
+    stylePrint
+    +"<div class='no-print' style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>"
     +"<button class='btn' onclick='afficherCertificats()'>⬅ Retour à la liste</button>"
     +"<button class='btn print' onclick='window.print()'>🖨️ Imprimer</button></div>"
     +(c.modele===1
