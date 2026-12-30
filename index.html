@@ -4065,7 +4065,15 @@ function ouvrirFicheSco(i){
   let r=window._elevesFiches[i],p=getProfil();
   let cle=r[0]||r[1];
   let f=fichesScoToutes()[cle]||{};
-  let base={nom:r[1],sexe:r[2],naissance:r[3],pere:r[4],contact:r[5],entree:r[6],provenance:r[8],sortie:r[10],motif:r[11],obsDir:r[12],matricule:r[0],ecole:p.ecole};
+  let fil=String(r[4]||"");
+  let nomPere=fil, nomMere="";
+  let morceaux=fil.split("/");
+  if(morceaux.length>1){
+    nomPere=morceaux[0].replace(/Père\s*:/i,"").trim();
+    nomMere=morceaux.slice(1).join("/").replace(/Mère\s*:/i,"").trim();
+  }
+  if(f.pere&&f.pere.includes("Mère")){delete f.pere;delete f.mere;}
+  let base={nom:r[1],sexe:r[2],naissance:r[3],pere:nomPere,mere:nomMere,contact:r[5],entree:r[6],provenance:r[8],sortie:r[10],motif:r[11],obsDir:r[12],matricule:r[0],ecole:p.ecole};
   Object.keys(base).forEach(k=>{if(!f[k])f[k]=base[k];});
   window._ficheCle=cle;
   let labels={};CHAMPS_FICHE.concat(CHAMPS_MED).forEach(c=>labels[c[0]]=c[1]);
