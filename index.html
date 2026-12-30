@@ -526,7 +526,7 @@ function renderMenuDirecteur(){
   let c = compterPersonnel(p.code);
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueDir==='dashboard'?'active':'')+'" onclick="vueDir=\'dashboard\';renderMenuDirecteur()">🏠 Tableau de bord</button>'
-    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
+    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco','certificats'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
     + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
     + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
     + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
@@ -534,7 +534,7 @@ function renderMenuDirecteur(){
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
   document.getElementById('rubriques').innerHTML = '';
-    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco'].includes(vueDir)){
+    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco','certificats'].includes(vueDir)){
     let sousEcole=[
       {id:'personnel',t:'Mon personnel',i:'👨‍🏫'},
       {id:'visiter',t:'Visiter une classe',i:'👀'},
@@ -544,6 +544,7 @@ function renderMenuDirecteur(){
       {id:'registreEleves',t:'Registre matricule des élèves',i:'📘'},
       {id:'inventaire',t:"Registre d'inventaire du matériel",i:'📖'},
       {id:'fichesSco',t:'Fiches de scolarité',i:'🎓'},
+      {id:'certificats',t:'Certificats de scolarité',i:'📜'},
       {id:'profilEcole',t:"Profil école et en-tête officiel",i:'🏛️'}
     ];
     document.getElementById('rubriques').innerHTML="<h3>Mon École :</h3><div class='grille-rubriques'>"
@@ -4184,6 +4185,127 @@ function saveFicheSco(){
   toutes[window._ficheCle]=f;
   localStorage.setItem("fiches_sco_"+p.code,JSON.stringify(toutes));
   alert("Fiche de scolarité enregistrée ! Référence : "+referenceDoc("ficheScolarite",f.numeroDoc));
+}
+// ===== CERTIFICATS DE SCOLARITÉ =====
+function infosCertificat(r){
+  let fil=String(r[4]||""),pere=fil,mere="";
+  let m=fil.split("/");
+  if(m.length>1){pere=m[0].replace(/Père\s*:/i,"").trim();mere=m.slice(1).join("/").replace(/Mère\s*:/i,"").trim();}
+  let classes=String(r[9]||"").match(/CP1|CP2|CE1|CE2|CM1|CM2/g);
+  return {matricule:r[0]||"",nom:r[1]||"",sexe:String(r[2]||"").toUpperCase(),
+    naissance:r[3]||"",pere:pere,mere:mere,entree:r[6]||"",
+    classe:classes?classes[classes.length-1]:""};
+}
+function afficherCertificats(){
+  let eleves=elevesPourFiches().filter(r=>r[1]);
+  window._elevesCertif=eleves;
+  document.getElementById("content").innerHTML=
+    "<h2>📜 Certificats de scolarité</h2>"
+    +(eleves.length
+      ?"<p style='color:#555'>Choisis l'élève, puis le modèle demandé par le parent. N°1 : CM2, en double exemplaire. N°2 : toutes classes, un exemplaire.</p>"
+       +"<input placeholder='🔎 Rechercher un élève' oninput='filtrerFiches(this.value)' style='width:100%;padding:10px;margin-bottom:10px'>"
+       +eleves.map((r,i)=>{let e=infosCertificat(r);
+         return "<div class='ligneFiche' style='display:flex;gap:8px;align-items:center;margin-bottom:6px'>"
+         +"<span style='flex:1'><b>"+escF(e.matricule)+"</b> - "+escF(e.nom)+" ("+escF(e.classe||"?")+")</span>"
+         +(e.classe==="CM2"?"<button class='btn' onclick='preparerCertificat("+i+",1)'>N°1 CM2</button>":"")
+         +"<button class='btn' onclick='preparerCertificat("+i+",2)'>N°2</button></div>";}).join("")
+      :"<p>Ouvre d'abord le <b>Registre matricule des élèves</b> une fois, puis reviens ici.</p>");
+}
+function decisionProposition(classe,nomEleve){
+  let eleves=getElevesFull(classe);
+  eleves.forEach((e,si)=>{
+    let vals=[1,2,3].map(t=>moyTri(classe,t,si)).filter(v=>v!==null);
+    e.nbTri=vals.length;
+    e.moyG=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+    e.age=ageAu31Dec(e.naiss);
+    e.exclus=(e.age!==''&&e.age>16);
+    e.partant=['Deces','Transfert Depart','Abandon declare','Abandon non declare'].includes(e.statut);
+  });
+  let evalues=eleves.filter(e=>e.moyG!==null&&!e.partant&&!e.exclus);
+  let redoub=new Set();
+  if(classe==='CP2'||classe==='CE2'){
+    let nb=Math.ceil(evalues.length*0.10);
+    [...evalues].sort((a,b)=>a.moyG-b.moyG).slice(0,nb).forEach(e=>redoub.add(e));
+  }
+  let cep=getCEP(classe),cible=null;
+  eleves.forEach((e,si)=>{
+    if(e.partant)e.prop='';
+    else if(e.exclus)e.prop='exclu';
+    else if(classe==='CM2'){let c=cep[si]||'';e.prop=(c==='Admis')?'promu':(c==='Echec')?'redouble':'';}
+    else if(redoub.has(e))e.prop='redouble';
+    else e.prop='promu';
+    if(e.nom===String(nomEleve).toUpperCase())cible=e;
+  });
+  if(!cible)return{decision:'',base:'élève introuvable dans la liste de '+classe};
+  let base=cible.nbTri>=3?'proposition de fin d’année'
+    :cible.nbTri>0?'provisoire, sur la base de '+cible.nbTri+' trimestre(s)'
+    :'aucune note saisie, choisis la décision';
+  return{decision:cible.prop,base:base};
+}
+function preparerCertificat(i,modele){
+  let e=infosCertificat(window._elevesCertif[i]);
+  window._certif={i:i,modele:modele,e:e};
+  let manquants=[];
+  if(!e.pere)manquants.push("nom du père");
+  if(!e.mere)manquants.push("nom de la mère");
+  if(!e.matricule)manquants.push("n° au registre matricule");
+  if(modele===1&&!e.entree)manquants.push("date d'entrée");
+  let h="<h2>📜 Certificat N°"+modele+" - "+escF(e.nom)+"</h2>"
+    +"<p>Classe : <b>"+escF(e.classe)+"</b> | Matricule : <b>"+escF(e.matricule)+"</b><br>"
+    +"Né(e) : "+escF(e.naissance)+"<br>Père : "+escF(e.pere||"—")+" | Mère : "+escF(e.mere||"—")+"</p>";
+  if(manquants.length)h+="<p style='color:#b71c1c'><b>Il manque : "+manquants.join(", ")+".</b> Complète dans le Registre matricule des élèves, puis reviens. Zéro bic, même sur le certificat.</p>";
+  if(modele===2){
+    let d=decisionProposition(e.classe,e.nom);
+    let lib={promu:"est promu(e) en classe supérieure",redouble:"redouble la classe",exclu:"est exclu(e)"};
+    h+="<p>Décision résultant de la proposition de fin d'année ("+d.base+") : <b>"
+      +(d.decision?lib[d.decision]:"à déterminer")+"</b>.<br>Confirme, ou change de décision :</p>"
+      +"<select id='decisionCertif' style='width:100%;padding:12px;font-size:16px;margin-bottom:12px'>"
+      +"<option value=''>-- Choisir la décision --</option>"
+      +Object.keys(lib).map(k=>"<option value='"+k+"'"+(d.decision===k?" selected":"")+">"+lib[k]+"</option>").join("")
+      +"</select>";
+  }
+  h+="<div style='display:flex;gap:8px;flex-wrap:wrap'>"
+    +"<button class='btn' onclick='afficherCertificats()'>⬅ Retour</button>"
+    +"<button class='btn save' onclick='genererCertificat()'>✅ Générer le certificat</button></div>"
+    +"<p style='color:#555'>Le numéro de référence n'est consommé qu'à la génération.</p>";
+  document.getElementById("content").innerHTML=h;
+}
+function corpsCertificat(modele,e,numero,decision){
+  let p=getProfil(),ent=getEntete();
+  let fille=e.sexe.startsWith("F");
+  let ecole=(p.ecole||"").replace(/^(ÉCOLE|ECOLE)\s+(DE\s+|DU\s+|DES\s+)?/i,"");
+  let typeEcole=ent.typeEcole==="privée"?"Privée":"Publique";
+  let an=new Date().getMonth()>=8?new Date().getFullYear():new Date().getFullYear()-1;
+  let texte;
+  if(modele===1){
+    texte="Je soussigné, <b>"+escF(p.nom)+"</b>, Directeur de l'École Primaire "+typeEcole+" de <b>"+escF(ecole)+"</b>, certifie que l'élève <b>"+escF(e.nom)+"</b>, né"+(fille?"e":"")+" le "+escF(e.naissance)+", "+(fille?"fille":"fils")+" de <b>"+escF(e.pere)+"</b> et de <b>"+escF(e.mere)+"</b>, inscrit"+(fille?"e":"")+" dans le registre matricule de l'école sous le n° <b>"+escF(e.matricule)+"</b> à la date du <b>"+escF(e.entree)+"</b>, est élève de la classe de <b>CM2</b>.";
+  }else{
+    let phrase={promu:"est promu"+(fille?"e":"")+" en classe supérieure",
+      redouble:"redouble la classe",exclu:"est exclu"+(fille?"e":"")}[decision];
+    texte="Le Directeur de l'École Primaire "+typeEcole+" de <b>"+escF(ecole)+"</b> certifie que "+(fille?"la nommée":"le nommé")+" <b>"+escF(e.nom)+"</b>, né"+(fille?"e":"")+" le "+escF(e.naissance)+", "+(fille?"fille":"fils")+" de <b>"+escF(e.pere)+"</b> et de <b>"+escF(e.mere)+"</b>, a fréquenté mon établissement où "+(fille?"elle":"il")+" était élève en classe de <b>"+escF(e.classe)+"</b> et inscrit"+(fille?"e":"")+" sous le matricule n° <b>"+escF(e.matricule)+"</b>."
+      +"<br><br>À la rentrée prochaine, "+(fille?"cette élève":"cet élève")+" <b>"+phrase+"</b>.";
+  }
+  return "<div style='border:2px solid #333;padding:16px;background:#fff'>"
+    +enteteOfficiel("CERTIFICAT DE SCOLARITÉ N°"+modele,"certificat"+modele,numero)
+    +"<p style='text-align:center;margin:0 0 10px'>Année scolaire "+an+" - "+(an+1)+"</p>"
+    +"<p style='font-size:16px;line-height:1.7;text-align:justify'>"+texte+"</p>"
+    +"<p style='text-align:right;margin-top:24px'>Le Directeur<br><br><br><b>"+escF(p.nom)+"</b></p></div>";
+}
+function genererCertificat(){
+  let c=window._certif,e=c.e,decision="";
+  if(c.modele===2){
+    decision=document.getElementById("decisionCertif").value;
+    if(!decision){alert("Choisis d'abord la décision : promu(e), redouble ou exclu(e).");return;}
+  }
+  let numero=consommerNumero("certificat"+c.modele);
+  let corps=corpsCertificat(c.modele,e,numero,decision);
+  document.getElementById("content").innerHTML=
+    "<div class='no-print' style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'>"
+    +"<button class='btn' onclick='afficherCertificats()'>⬅ Retour à la liste</button>"
+    +"<button class='btn print' onclick='window.print()'>🖨️ Imprimer</button></div>"
+    +(c.modele===1
+      ?corps+"<p class='no-print' style='text-align:center;color:#555'>✂ - - - trait de coupe - - - ✂</p>"+corps
+      :corps);
 }
 function telechargerWord(){
   let corps="";
