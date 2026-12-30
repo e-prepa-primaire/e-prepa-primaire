@@ -543,7 +543,8 @@ function renderMenuDirecteur(){
       {id:'registreEns',t:'Registre matricule des enseignants',i:'📒'},
       {id:'registreEleves',t:'Registre matricule des élèves',i:'📘'},
       {id:'inventaire',t:"Registre d'inventaire du matériel",i:'📖'},
-      {id:'fichesSco',t:'Fiches de scolarité',i:'🎓'}
+      {id:'fichesSco',t:'Fiches de scolarité',i:'🎓'},
+      {id:'profilEcole',t:"Profil école et en-tête officiel",i:'🏛️'}
     ];
     document.getElementById('rubriques').innerHTML="<h3>Mon École :</h3><div class='grille-rubriques'>"
       +sousEcole.map(s=>"<div class='carte-rubrique "+(s.id===vueDir?'active':'')+"' onclick=\"setSousEcole('"+s.id+"')\"><span class='icone'>"+s.i+"</span><span class='titre'>"+s.t+"</span></div>").join('')
