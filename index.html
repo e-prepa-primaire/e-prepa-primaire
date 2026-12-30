@@ -4178,9 +4178,11 @@ function ouvrirFicheSco(i){
 function saveFicheSco(){
   let p=getProfil(),toutes=fichesScoToutes(),f={};
   document.querySelectorAll("[data-fiche]").forEach(el=>f[el.dataset.fiche]=el.value);
+  let ancienne=toutes[window._ficheCle]||{};
+  f.numeroDoc=ancienne.numeroDoc||consommerNumero("ficheScolarite");
   toutes[window._ficheCle]=f;
   localStorage.setItem("fiches_sco_"+p.code,JSON.stringify(toutes));
-  alert("Fiche de scolarité enregistrée !");
+  alert("Fiche de scolarité enregistrée ! Référence : "+referenceDoc("ficheScolarite",f.numeroDoc));
 }
 function telechargerWord(){
   let corps="";
