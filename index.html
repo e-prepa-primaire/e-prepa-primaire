@@ -1648,6 +1648,8 @@ function saisirNote(el,classe,tri,idx,mat){
   saveReleve(classe,tri,idx,mat,val);
 }
 function saveReleve(classe,tri,idx,mat,val){
+  let maxNote=((MATIERES_RELEVE[classe]||[])[mat]||[])[1];
+  if(maxNote!==undefined&&!noteValide(val,maxNote))return;
   const d=getReleve(classe,tri);
   if(!d[idx]) d[idx]={};
   d[idx][mat]=val;
