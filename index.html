@@ -4322,7 +4322,7 @@ function corpsCertificat(modele,e,numero,decision){
     texte="Le Directeur de l'École Primaire "+typeEcole+" de <b>"+escF(ecole)+"</b> certifie que "+(fille?"la nommée":"le nommé")+" <b>"+escF(e.nom)+"</b>, né"+(fille?"e":"")+" le "+escF(e.naissance)+", "+(fille?"fille":"fils")+" de <b>"+escF(e.pere)+"</b> et de <b>"+escF(e.mere)+"</b>, a fréquenté mon établissement où "+(fille?"elle":"il")+" était élève en classe de <b>"+escF(e.classe)+"</b> et inscrit"+(fille?"e":"")+" sous le matricule n° <b>"+escF(e.matricule)+"</b>."
       +"<br><br>À la rentrée prochaine, "+(fille?"cette élève":"cet élève")+" <b>"+phrase+"</b>.";
   }
-  return "<div style='border:2px solid #333;padding:16px;background:#fff'>"
+  return "<div class='certif' style='border:2px solid #333;padding:16px;background:#fff'>"
     +enteteOfficiel("CERTIFICAT DE SCOLARITÉ N°"+modele,"certificat"+modele,numero)
     +"<p style='text-align:center;margin:0 0 10px'>Année scolaire "+an+" - "+(an+1)+"</p>"
     +"<p style='font-size:16px;line-height:1.7;text-align:justify'>"+texte+"</p>"
