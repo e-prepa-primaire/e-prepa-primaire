@@ -4164,7 +4164,7 @@ function ouvrirFicheSco(i){
     +'<button class="btn save" onclick="saveFicheSco()">💾 Enregistrer</button>'
     +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
     +"<div style='border:2px solid #333;padding:16px;background:#fff'>"
-    +"<div style='text-align:center'><b>BURKINA FASO</b><br>MINISTÈRE DE L'ENSEIGNEMENT DE BASE, DE L'ALPHABÉTISATION ET DE LA PROMOTION DES LANGUES NATIONALES<br>DIRECTION RÉGIONALE DU DJÔRÔ<br>DIRECTION PROVINCIALE DU IOBA<h2>FICHE DE SCOLARITÉ</h2></div>"
+    +enteteOfficiel("FICHE DE SCOLARITÉ","ficheScolarite",f.numeroDoc)
     +paires.map(pa=>ligneFiche(pa,f,labels)).join("")
     +"<h3>Cours suivis</h3><div style='overflow-x:auto'><table><tr><th>Classe</th><th>Date</th><th>Moyenne générale</th><th>Classement (1)</th></tr>"+cours+"</table></div>"
     +"<p style='font-size:13px'>(1) Indiquer le classement sous forme de fraction : 7e/39</p>"
