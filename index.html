@@ -4204,12 +4204,21 @@ function afficherCertificats(){
     +(eleves.length
       ?"<p style='color:#555'>Choisis l'élève, puis le modèle demandé par le parent. N°1 : CM2, en double exemplaire. N°2 : toutes classes, un exemplaire.</p>"
        +"<input placeholder='🔎 Rechercher un élève' oninput='filtrerFiches(this.value)' style='width:100%;padding:10px;margin-bottom:10px'>"
+       +"<select onchange='filtrerCertifClasse(this.value)' style='width:100%;padding:10px;margin-bottom:10px'>"
++"<option value=''>Toutes les classes</option>"
++["CP1","CP2","CE1","CE2","CM1","CM2"].map(c=>"<option value='"+c+"'>"+c+(c==="CM2"?" (certificat N°1)":"")+"</option>").join("")
++"</select>"
        +eleves.map((r,i)=>{let e=infosCertificat(r);
-         return "<div class='ligneFiche' style='display:flex;gap:8px;align-items:center;margin-bottom:6px'>"
+         return "<div class='ligneFiche' data-classe='"+escF(e.classe)+"' style='display:flex;gap:8px;align-items:center;margin-bottom:6px'>"
          +"<span style='flex:1'><b>"+escF(e.matricule)+"</b> - "+escF(e.nom)+" ("+escF(e.classe||"?")+")</span>"
          +(e.classe==="CM2"?"<button class='btn' onclick='preparerCertificat("+i+",1)'>N°1 CM2</button>":"")
          +"<button class='btn' onclick='preparerCertificat("+i+",2)'>N°2</button></div>";}).join("")
       :"<p>Ouvre d'abord le <b>Registre matricule des élèves</b> une fois, puis reviens ici.</p>");
+}
+function filtrerCertifClasse(cl){
+  document.querySelectorAll(".ligneFiche[data-classe]").forEach(d=>{
+    d.style.display=(!cl||d.dataset.classe===cl)?"flex":"none";
+  });
 }
 function decisionProposition(classe,nomEleve){
   let eleves=getElevesFull(classe);
