@@ -4042,7 +4042,7 @@ function consommerNumero(type){
 }
 function referenceDoc(type,numero){
   let e=getEntete();
-  return "N°"+numero+"/MEBAPLN/SG/DREPPNF-"+(e.codeRegion||"…")+"/DPEPPNF-"+(e.codeProvince||"…")+"/CEB-"+(e.codeCeb||"…");
+    return "N°"+numero+"/MEBAPLN/SG/DREPPNF-"+(e.codeRegion||"…")+"/DPEPPNF-"+(e.codeProvince||"…")+"/CEB-"+(e.codeCeb||"…")+(e.codeEcole?"/"+e.codeEcole:"");
 }
 function dateLongue(d){
   let mois=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -4080,6 +4080,7 @@ function afficherProfilEcole(){
     +champ("codeRegion","Code région","Ex : DJR")
     +champ("codeProvince","Code province","Ex : IB")
     +champ("codeCeb","Code circonscription","Ex : ZMB")
+    +champ("codeEcole","Code école (laisser vide si CCEB)","Ex : EPP-ZMB-A")
     +"<button class='btn save' onclick='saveEntete()'>💾 Enregistrer le profil</button>"
     +"<h3>Aperçu de l'en-tête</h3><div style='border:2px solid #333;padding:16px;background:#fff'>"
     +enteteOfficiel("TITRE DU DOCUMENT","apercu")+"</div>";
@@ -4087,7 +4088,7 @@ function afficherProfilEcole(){
 function saveEntete(){
   let p=getProfil(),e={};
   document.querySelectorAll("[data-entete]").forEach(el=>e[el.dataset.entete]=el.value.trim());
-  ["codeRegion","codeProvince","codeCeb"].forEach(k=>e[k]=(e[k]||"").toUpperCase());
+  ["codeRegion","codeProvince","codeCeb","codeEcole"].forEach
   localStorage.setItem("entete_"+p.code,JSON.stringify(e));
   alert("Profil école enregistré !");
   afficherProfilEcole();
