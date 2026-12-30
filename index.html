@@ -1621,6 +1621,32 @@ function releveKey(classe, tri){
 function getReleve(classe,tri){
   try{return JSON.parse(localStorage.getItem(releveKey(classe,tri))||"{}");}catch(e){return {};}
 }
+function noteValide(val,max){
+  if(val===""||val===null||val===undefined)return true;
+  let s=String(val).trim().replace(",",".");
+  if(!/^\d+(\.\d+)?$/.test(s))return false;
+  let dec=s.split(".")[1];
+  if(dec!==undefined&&dec!=="0"&&dec!=="5"&&dec!=="50")return false;
+  let n=parseFloat(s);
+  return n>=0&&n<=max;
+}
+function saisirNote(el,classe,tri,idx,mat){
+  let max=(MATIERES_RELEVE[classe]||[])[mat][1];
+  let nomMat=(MATIERES_RELEVE[classe]||[])[mat][0];
+  let val=el.value.trim().replace(",",".");
+  if(!noteValide(val,max)){
+    alert("⛔ Note refusée : "+el.value+"\n"+nomMat+" est notée sur "+max+".\nLa note doit être entre 0 et "+max+", avec seulement ,0 ou ,5 après la virgule. Ex : 7 ou 7,5");
+    let d=getReleve(classe,tri);
+    el.value=(d[idx]&&d[idx][mat])||"";
+    el.style.outline="3px solid #d32f2f";el.style.background="#ffebee";
+    el.focus();el.select();
+    return;
+  }
+  el.style.outline="";el.style.background="";
+  if(val.endsWith(".0"))val=val.slice(0,-2);
+  el.value=val;
+  saveReleve(classe,tri,idx,mat,val);
+}
 function saveReleve(classe,tri,idx,mat,val){
   const d=getReleve(classe,tri);
   if(!d[idx]) d[idx]={};
