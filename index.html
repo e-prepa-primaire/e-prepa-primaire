@@ -4023,6 +4023,75 @@ function saveInventaire(){
   rendreInventaire();
   alert("Registre d'inventaire enregistré !");
 }
+// ===== EN-TÊTE OFFICIEL UNIQUE =====
+function getEntete(){
+  let p=getProfil();
+  try{return JSON.parse(localStorage.getItem("entete_"+p.code)||"{}");}catch(e){return {};}
+}
+function apercuNumero(type){
+  let p=getProfil(),an=new Date().getFullYear();
+  let n=parseInt(localStorage.getItem("compteur_"+p.code+"_"+type+"_"+an)||"0")+1;
+  return an+"-"+String(n).padStart(3,"0");
+}
+function consommerNumero(type){
+  let p=getProfil(),an=new Date().getFullYear();
+  let cle="compteur_"+p.code+"_"+type+"_"+an;
+  let n=parseInt(localStorage.getItem(cle)||"0")+1;
+  localStorage.setItem(cle,n);
+  return an+"-"+String(n).padStart(3,"0");
+}
+function referenceDoc(type,numero){
+  let e=getEntete();
+  return "N°"+numero+"/MEBAPLN/SG/DREPPNF-"+(e.codeRegion||"…")+"/DPEPPNF-"+(e.codeProvince||"…")+"/CEB-"+(e.codeCeb||"…");
+}
+function dateLongue(d){
+  let mois=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  d=d||new Date();
+  return String(d.getDate()).padStart(2,"0")+" "+mois[d.getMonth()]+" "+d.getFullYear();
+}
+function enteteOfficiel(titre,type,numero){
+  let p=getProfil(),e=getEntete();
+  numero=numero||apercuNumero(type);
+  return "<div style='display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:1.35'>"
+    +"<div style='flex:1.4;text-align:center'><b>MINISTÈRE DE L'ENSEIGNEMENT DE BASE, DE L'ALPHABÉTISATION ET DE LA PROMOTION DES LANGUES NATIONALES</b><br>*************<br>SECRETARIAT GENERAL<br>*************<br>"
+    +"Direction Régionale de l'Éducation Préscolaire, Primaire et Non Formelle du <b>"+escF((e.region||"…………").toUpperCase())+"</b><br>*************<br>"
+    +"Direction Provinciale de l'Éducation Préscolaire, Primaire et Non Formelle du <b>"+escF((e.province||"…………").toUpperCase())+"</b><br>*************<br>"
+    +"Circonscription d'Éducation de Base de <b>"+escF((e.ceb||"…………").toUpperCase())+"</b><br>*************<br>"
+    +"<b>ÉCOLE PRIMAIRE "+(e.typeEcole==="privée"?"PRIVÉE":"PUBLIQUE")+" DE "+escF((p.ecole||"").toUpperCase())+"</b><br>"
+    +referenceDoc(type,numero)+"</div>"
+    +"<div style='flex:1;text-align:center'><b>BURKINA FASO</b><br>*********<br><i>La Patrie ou la Mort nous Vaincrons</i><br><br>"
+    +escF(e.lieu||"…………")+", le "+dateLongue()+"</div></div>"
+    +(titre?"<h2 style='text-align:center;text-decoration:underline;margin:14px 0'>"+titre+"</h2>":"");
+}
+function afficherProfilEcole(){
+  let p=getProfil(),e=getEntete();
+  let champ=(cle,label,ex)=>"<label style='display:block;margin-bottom:10px'><b>"+label+"</b><br><input data-entete='"+cle+"' value=\""+escF(e[cle])+"\" placeholder='"+ex+"' style='width:100%;padding:10px;font-size:16px;box-sizing:border-box'></label>";
+  document.getElementById("content").innerHTML=
+    "<h2>🏛️ Profil école et en-tête officiel</h2>"
+    +"<p style='color:#555'>Ces informations alimentent l'en-tête de tous les documents. École : <b>"+escF(p.ecole)+"</b></p>"
+    +champ("region","Région","Ex : DJORO")
+    +champ("province","Province","Ex : IOBA")
+    +champ("ceb","Circonscription d'Éducation de Base","Ex : ZAMBO")
+    +"<label style='display:block;margin-bottom:10px'><b>Type d'école</b><br><select data-entete='typeEcole' style='width:100%;padding:10px;font-size:16px'>"
+    +"<option value='publique'"+(e.typeEcole!=="privée"?" selected":"")+">Publique</option>"
+    +"<option value='privée'"+(e.typeEcole==="privée"?" selected":"")+">Privée</option></select></label>"
+    +champ("lieu","Lieu de signature","Ex : Zambo")
+    +"<h3>Codes pour la référence des documents</h3>"
+    +champ("codeRegion","Code région","Ex : DJR")
+    +champ("codeProvince","Code province","Ex : IB")
+    +champ("codeCeb","Code circonscription","Ex : ZMB")
+    +"<button class='btn save' onclick='saveEntete()'>💾 Enregistrer le profil</button>"
+    +"<h3>Aperçu de l'en-tête</h3><div style='border:2px solid #333;padding:16px;background:#fff'>"
+    +enteteOfficiel("TITRE DU DOCUMENT","apercu")+"</div>";
+}
+function saveEntete(){
+  let p=getProfil(),e={};
+  document.querySelectorAll("[data-entete]").forEach(el=>e[el.dataset.entete]=el.value.trim());
+  ["codeRegion","codeProvince","codeCeb"].forEach(k=>e[k]=(e[k]||"").toUpperCase());
+  localStorage.setItem("entete_"+p.code,JSON.stringify(e));
+  alert("Profil école enregistré !");
+  afficherProfilEcole();
+}
 function escF(v){return String(v||"").replace(/"/g,"&quot;");}
 function elevesPourFiches(){
   if(window._regEl&&window._regEl.length)return window._regEl;
