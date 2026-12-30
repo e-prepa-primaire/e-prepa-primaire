@@ -4053,7 +4053,7 @@ function enteteOfficiel(titre,type,numero){
   let p=getProfil(),e=getEntete();
   numero=numero||apercuNumero(type);
   return "<div style='display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:1.35'>"
-    +"<div style='flex:1.4;text-align:center'><b>MINISTÈRE DE L'ENSEIGNEMENT DE BASE, DE L'ALPHABÉTISATION ET DE LA PROMOTION DES LANGUES NATIONALES</b><br>*************<br>SECRETARIAT GENERAL<br>*************<br>"
+    +"<div style='flex:1.4;text-align:center'><b>MINISTÈRE DE L'ENSEIGNEMENT DE BASE, DE L'ALPHABÉTISATION ET DE LA PROMOTION DES LANGUES NATIONALES</b><br>*************<br>SECRÉTARIAT GÉNÉRAL<br>*************<br>"
     +"Direction Régionale de l'Éducation Préscolaire, Primaire et Non Formelle du <b>"+escF((e.region||"…………").toUpperCase())+"</b><br>*************<br>"
     +"Direction Provinciale de l'Éducation Préscolaire, Primaire et Non Formelle du <b>"+escF((e.province||"…………").toUpperCase())+"</b><br>*************<br>"
     +"Circonscription d'Éducation de Base de <b>"+escF((e.ceb||"…………").toUpperCase())+"</b><br>*************<br>"
