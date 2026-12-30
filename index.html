@@ -4057,7 +4057,7 @@ function enteteOfficiel(titre,type,numero){
     +"Direction Régionale de l'Éducation Préscolaire, Primaire et Non Formelle du <b>"+escF((e.region||"…………").toUpperCase())+"</b><br>*************<br>"
     +"Direction Provinciale de l'Éducation Préscolaire, Primaire et Non Formelle du <b>"+escF((e.province||"…………").toUpperCase())+"</b><br>*************<br>"
     +"Circonscription d'Éducation de Base de <b>"+escF((e.ceb||"…………").toUpperCase())+"</b><br>*************<br>"
-    +"<b>ÉCOLE PRIMAIRE "+(e.typeEcole==="privée"?"PRIVÉE":"PUBLIQUE")+" DE "+escF((p.ecole||"").toUpperCase())+"</b><br>"
+    +"<b>ÉCOLE PRIMAIRE "+(e.typeEcole==="privée"?"PRIVÉE":"PUBLIQUE")+" DE "+escF((p.ecole||"").replace(/^(ÉCOLE|ECOLE)\s+(DE\s+|DU\s+|DES\s+)?/i,"").toUpperCase())+"</b><br>"
     +referenceDoc(type,numero)+"</div>"
     +"<div style='flex:1;text-align:center'><b>BURKINA FASO</b><br>*********<br><i>La Patrie ou la Mort nous Vaincrons</i><br><br>"
     +escF(e.lieu||"…………")+", le "+dateLongue()+"</div></div>"
