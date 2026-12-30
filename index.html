@@ -4193,7 +4193,7 @@ function ouvrirFicheSco(i){
     +'<button class="btn" onclick="afficherFichesSco()">⬅ Retour à la liste</button>'
     +'<button class="btn save" onclick="saveFicheSco()">💾 Enregistrer</button>'
     +'<button class="btn print" onclick="window.print()">🖨️ Imprimer</button></div>'
-    +"<div style='border:2px solid #333;padding:16px;background:#fff'>"
+    +"<div class='certif' style='border:2px solid #333;padding:16px;background:#fff'>"
     +enteteOfficiel("FICHE DE SCOLARITÉ","ficheScolarite",f.numeroDoc)
     +paires.map(pa=>ligneFiche(pa,f,labels)).join("")
     +"<h3>Cours suivis</h3><div style='overflow-x:auto'><table><tr><th>Classe</th><th>Date</th><th>Moyenne générale</th><th>Classement (1)</th></tr>"+cours+"</table></div>"
