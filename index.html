@@ -1167,7 +1167,7 @@ async function chargerMessagesEnvoyesFirebase(){
     zone.innerHTML = html;
   }catch(e){ if(zone)zone.innerHTML='<p style="color:#b71c1c">Erreur Firebase : '+e.message+'</p>'; }
 }
-const TITRES_VISA={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année",evaluations:"Évaluations"};
+const TITRES_VISA={repartition:"Répartition mensuelle",emploi:"Emploi du temps",cahier:"Cahier de préparation",liste:"Liste des élèves",plan:"Plan d'amélioration",releve:"Cahier de notes",proposition:"Proposition de fin d'année",evaluations:"Évaluations",memorandum:"Mémorandum"};
 function snapshotDocument(){
   let src=document.getElementById("content");
   let clone=src.cloneNode(true);
