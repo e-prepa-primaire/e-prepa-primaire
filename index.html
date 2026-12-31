@@ -81,6 +81,12 @@ p{font-size:7px!important;margin:1px 0}
 .scroll{max-height:75vh;overflow:auto}
 .scroll thead th{position:sticky;top:0;z-index:6;background:#d9e2f3}
 .champ-manquant{outline:3px solid #d32f2f!important;background:#ffebee!important}
+@media print{
+  header,#classes,#rubriques,.no-print,body>button{display:none!important}
+  .wrap{max-width:none!important;width:auto!important;padding:0!important;margin:0!important}
+  body{margin:0!important}
+  p{white-space:normal!important}
+}
 </style></head><body>
 <!-- MORCEAU 1 : ECRAN ACCUEIL -->
 <div id="ecranAccueil">
