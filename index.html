@@ -3455,12 +3455,17 @@ setInterval(()=>{
         el.style.display="none";
     });
   }
-  if(!document.getElementById("btnWord")){
-    let b=document.createElement("button");
-    b.id="btnWord";b.textContent="W";b.title="Télécharger en Word";
-    b.style.cssText="position:fixed;right:14px;bottom:76px;z-index:9998;width:52px;height:52px;background:#1a56db;color:#fff;border:none;border-radius:50%;font-size:26px;font-weight:700;font-family:Georgia,serif;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer";
-    b.onclick=telechargerWord;
-    document.body.appendChild(b);
+if(!document.getElementById("btnWord")){
+      let b=document.createElement("button");
+      b.id="btnWord";b.textContent="W";b.title="Télécharger en Word";
+      b.style.cssText="position:fixed;right:14px;bottom:76px;z-index:9998;width:52px;height:52px;background:#1a56db;color:#fff;border:none;border-radius:50%;font-size:26px;font-weight:700;font-family:Georgia,serif;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer";
+      b.onclick=telechargerWord;
+      document.body.appendChild(b);
+    }
+    document.getElementById("btnWord").style.display="block";
+  }else{
+    let bw=document.getElementById("btnWord");
+    if(bw)bw.style.display="none";
   }
 },500);
 function _escXml(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
