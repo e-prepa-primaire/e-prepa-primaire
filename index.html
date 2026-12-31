@@ -2646,6 +2646,78 @@ function htmlEvaluations(){
   }
   return h;
 }
+const MOTIFS_MEMO=["Jours fériés","Session de formation","Conférence pédagogique","Réunions en CEB","Compositions harmonisées","Évaluations communes","Mariages et baptêmes","Funérailles et deuil","Maladie","Épidémie","Grève","Congé","Autre"];
+function disciplinesMemo(){let vues={},r=[];(rep[curCls]||[]).forEach(c=>{if(!vues[c[1]]){vues[c[1]]=1;r.push(c[1]);}});return r;}
+function perturbationsMemo(){
+  let motifs=motifsNonOuvres(),compte={};
+  Object.values(motifs).forEach(m=>{
+    if(m==="Jour férié")m="Jours fériés";
+    compte[m]=(compte[m]||0)+1;
+  });
+  return compte;
+}
+function htmlMemorandum(){
+  let d=lireRub("memorandum"),p=getProfil()||{};
+  let disc=disciplinesMemo(),pert=perturbationsMemo();
+  let totalPert=Object.values(pert).reduce((a,b)=>a+b,0);
+  let lignesDisc=disc.map((nom,i)=>
+    "<tr><td>"+nom+"</td>"
+    +"<td><input data-k='memo_lec"+i+"' value=\""+(d["memo_lec"+i]||"").replace(/"/g,"&quot;")+"\" style='width:100%;border:none' placeholder='Dernière leçon'></td>"
+    +"<td><input data-k='memo_taux"+i+"' type='number' min='0' max='100' value='"+(d["memo_taux"+i]||"")+"' style='width:64px;border:none;text-align:center' placeholder='%'></td></tr>"
+  ).join("");
+  let lignesPert=MOTIFS_MEMO.concat(Object.keys(pert).filter(m=>!MOTIFS_MEMO.includes(m)))
+    .map(m=>"<tr><td>"+m+"</td><td style='text-align:center'>"+(pert[m]||0)+"</td></tr>").join("");
+  let zone=(k,titre)=>"<h4>"+titre+"</h4><textarea data-k='"+k+"' rows='3' style='width:100%'>"+(d[k]||"")+"</textarea>";
+  return "<div style='padding:10px'>"
+    +"<h2 style='text-align:center'>MEMORANDUM, "+curCls+"</h2>"
+    +"<p>Date effective du démarrage des cours : <input data-k='memo_debut' type='date' value='"+(d.memo_debut||localStorage.getItem("ratio_debut")||"")+"'></p>"
+    +"<p>Date effective d’arrêt des cours : <input data-k='memo_arret' type='date' value='"+(d.memo_arret||"")+"'></p>"
+    +"<h3>État d’exécution du programme</h3>"
+    +"<table style='width:100%;border-collapse:collapse'><tr><th>Disciplines</th><th>Titre de la dernière leçon</th><th>Taux d’exécution</th></tr>"+lignesDisc+"</table>"
+    +"<h3>Perturbations constatées au cours de l’année</h3>"
+    +"<table style='width:100%;border-collapse:collapse'><tr><th>Perturbations</th><th>Nombre de jours</th></tr>"+lignesPert
+    +"<tr><td><b>TOTAL</b></td><td style='text-align:center'><b>"+totalPert+" jour(s), soit "+(totalPert/5).toFixed(1).replace(".",",")+" semaine(s)</b></td></tr></table>"
+    +"<p>Nombre de jours de classe : <input data-k='memo_jours' type='number' value='"+(d.memo_jours||"")+"' style='width:80px'> semaines : <input data-k='memo_semaines' type='number' value='"+(d.memo_semaines||"")+"' style='width:80px'></p>"
+    +"<button class='btn' style='width:100%;padding:13px;background:#6a1b9a;color:#fff;font-weight:700' onclick='proposerMemoGemini()'>✨ Proposer forces, faiblesses, conseils et recommandations (Gemini)</button>"
+    +zone("memo_forces","Forces de la classe")
+    +zone("memo_faiblesses","Faiblesses de la classe")
+    +zone("memo_conseils","Conseils (solutions préconisées)")
+    +zone("memo_recommandations","Recommandations")
+    +"<div style='display:flex;justify-content:space-between;margin-top:24px'><div><b>LE TITULAIRE</b><br>"+(p.nom||"")+"</div><div><b>LE DIRECTEUR</b></div></div>"
+    +"</div>";
+}
+async function proposerMemoGemini(){
+  let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
+  let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v)el.value=v;};
+  let disc=disciplinesMemo(),pert=perturbationsMemo();
+  let taux=disc.map((nom,i)=>({nom:nom,t:parseFloat(get("memo_taux"+i)),lec:get("memo_lec"+i)}));
+  let renseignes=taux.filter(o=>!isNaN(o.t));
+  if(renseignes.length<3){alert("Renseigne d’abord le taux d’exécution d’au moins 3 disciplines : c’est à partir de tes chiffres que la proposition sera rédigée.");return;}
+  if(get("memo_forces")&&!confirm("Remplacer les forces, faiblesses, conseils et recommandations actuels ?"))return;
+  let totalPert=Object.values(pert).reduce((a,b)=>a+b,0);
+  let eff=0;try{eff=getElevesFull(curCls).length;}catch(e){}
+  let secours={
+    forces:renseignes.filter(o=>o.t>=90).map(o=>"Programme exécuté à "+o.t+" % en "+o.nom.toLowerCase()+".").join("\n")||"Bonne progression générale du programme.",
+    faiblesses:renseignes.filter(o=>o.t<70).map(o=>"Retard en "+o.nom.toLowerCase()+" : "+o.t+" % seulement.").join("\n")||"Aucun retard majeur constaté.",
+    conseils:"Renforcer les disciplines en retard par des séances de rattrapage et un suivi rapproché des élèves en difficulté.",
+    recommandations:"Appui de la CEB pour le matériel didactique et le suivi pédagogique de proximité."
+  };
+  let b=secours;
+  try{
+    let txt="Tu es un conseiller pédagogique au Burkina Faso. Mémorandum de fin d’année, classe de "+curCls+", effectif "+(eff||"non renseigné")+" élèves. Taux d’exécution du programme : "
+      +renseignes.map(o=>o.nom+" "+o.t+" %"+(o.lec?" (dernière leçon : "+o.lec+")":"")).join(", ")
+      +". Perturbations : "+totalPert+" jour(s) au total"
+      +(totalPert?" ("+Object.entries(pert).map(e=>e[1]+" "+e[0].toLowerCase()).join(", ")+")":"")
+      +". Réponds uniquement en JSON avec les clés : forces, faiblesses, conseils, recommandations. Chacune : 3 points courts numérotés 1. 2. 3., un par ligne, en lien direct avec les chiffres ci-dessus, adaptés au niveau "+curCls+".";
+    let j=await appelGeminiJSON(txt);
+    if(j&&j.forces&&j.faiblesses)b=j;
+    else if(!j)alert("Pas de clé : remplissage de secours appliqué.");
+  }catch(e){alert("Gemini n’a pas répondu : "+e.message+". Remplissage de secours appliqué.");}
+  setF("memo_forces",b.forces);setF("memo_faiblesses",b.faiblesses);
+  setF("memo_conseils",b.conseils);setF("memo_recommandations",b.recommandations);
+  ajusterTout();
+  alert("Memorrandum rempli. Relis, adapte à ta classe, puis Enregistrer.");
+}
 function renderContent(){
 ecouterListePartagee();
 let data=load();
