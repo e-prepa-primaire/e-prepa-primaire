@@ -91,6 +91,27 @@ td,th{padding:2px 4px!important}
 table{font-size:12px!important}
 .certif{zoom:.8}
 }
+/* --- MODELE B : TUILES COLOREES + PANNEAU --- */
+#classes>div{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px}
+#classes .btn{margin:0;padding:14px 4px;border-radius:14px;color:#fff;font-size:12px;line-height:1.25;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#classes .btn:nth-child(1){background:#2e7d32}
+#classes .btn:nth-child(2){background:#1565c0}
+#classes .btn:nth-child(3){background:#ef6c00}
+#classes .btn:nth-child(4){background:#6a1b9a}
+#classes .btn:nth-child(5){background:#00838f}
+#classes .btn:nth-child(6){background:#c62828}
+#classes .btn:nth-child(7){background:#4527a0}
+#classes .btn:nth-child(8){background:#37474f}
+#classes .btn.active{outline:3px solid #111;outline-offset:2px}
+.grille-rubriques{grid-template-columns:1fr 1fr;gap:10px}
+.carte-rubrique{border:0;color:#fff;border-radius:14px;padding:16px 8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.carte-rubrique:nth-child(5n+1){background:#2e7d32}
+.carte-rubrique:nth-child(5n+2){background:#1565c0}
+.carte-rubrique:nth-child(5n+3){background:#ef6c00}
+.carte-rubrique:nth-child(5n+4){background:#6a1b9a}
+.carte-rubrique:nth-child(5n+5){background:#00838f}
+.carte-rubrique .numero{color:#fff;opacity:.85}
+.carte-rubrique.active{background:#111;outline:3px solid #ffb300;outline-offset:2px}  
 </style></head><body>
 <!-- MORCEAU 1 : ECRAN ACCUEIL -->
 <div id="ecranAccueil">
