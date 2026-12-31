@@ -2712,6 +2712,27 @@ function enregistrerMemo(){
   localStorage.setItem("eprepa5_"+curCls+"_memorandum",JSON.stringify(d));
   alert("Mémorandum enregistré pour "+curCls+".");
 }
+function normMemo(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+async function remplirDernieresLeconsMemo(forcer){
+  try{
+    let fiches=(await archive("readonly",s=>s.getAll())||[])
+      .filter(f=>f.classe===curCls&&f.titre)
+      .sort((a,b)=>b.date.localeCompare(a.date));
+    if(!fiches.length){if(forcer)alert("Aucune fiche archivée pour "+curCls+". Enregistre des fiches dans le Cahier de préparation, elles s’archivent toutes seules.");return;}
+    let trouvees=0;
+    disciplinesMemo().forEach((nom,i)=>{
+      let el=document.querySelector('[data-k="memo_lec'+i+'"]');
+      if(!el||(el.value.trim()&&!forcer))return;
+      let cible=normMemo(nom);
+      let f=fiches.find(x=>{
+        let m=normMemo(x.matiere),d=normMemo(x.discipline);
+        return m===cible||d===cible||(m&&cible.includes(m))||(m&&m.includes(cible));
+      });
+      if(f){el.value=f.titre;trouvees++;}
+    });
+    if(forcer)alert(trouvees+" dernière(s) leçon(s) détectée(s) depuis tes fiches archivées. Pense à Enregistrer.");
+  }catch(e){if(forcer)alert("Détection impossible : "+e.message);}
+}
 async function proposerMemoGemini(){
   let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
   let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v)el.value=v;};
@@ -2756,7 +2777,7 @@ if(curRub==="releve"){
   return;
 }
 
-if(curRub=="evaluations"){document.getElementById("content").innerHTML=htmlEvaluations();return;}if(curRub==="memorandum"){document.getElementById("content").innerHTML=htmlMemorandum();ajusterTout();return;}if(curRub==="proposition"){
+if(curRub=="evaluations"){document.getElementById("content").innerHTML=htmlEvaluations();return;}if(curRub==="memorandum"){document.getElementById("content").innerHTML=htmlMemorandum();ajusterTout();remplirDernieresLeconsMemo(false);return;}if(curRub==="proposition"){
   document.getElementById("content").innerHTML=htmlProposition(curCls||"CP1");
   return;
 }
