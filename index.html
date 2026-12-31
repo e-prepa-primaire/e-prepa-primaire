@@ -4337,8 +4337,8 @@ function genererCertificat(){
   let numero=consommerNumero("certificat"+c.modele);
   let corps=corpsCertificat(c.modele,e,numero,decision);
   let compact=c.modele===1
-    ?".certif{zoom:.8;padding:8px 12px!important;margin-bottom:6px}"
-     +".certif div{line-height:1.25!important}"
+    ".certif{zoom:.9;padding:8px 12px!important;margin-bottom:6px}"
+    +".certif div{line-height:1.25!important}"
      +".certif p{font-size:11pt!important;line-height:1.4!important;margin:6px 0!important}"
     :"";
   let stylePrint="<style>@media print{"
