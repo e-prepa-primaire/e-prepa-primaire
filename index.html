@@ -931,7 +931,7 @@ function marquerNonOuvre(){
     +'<h3 style="margin-top:0">📅 Jours sans classe</h3>'
     +'<p>Coche les congés, jours fériés et perturbations depuis la rentrée. Ils seront déduits du ratio et gardés pour les memoranda.</p>'
     +'<label>Motif des jours que je coche : <select id="motifNonOuvre" style="padding:8px;border-radius:8px">'
-    +'<option>Congé</option><option>Jour férié</option><option>Perturbation</option><option>Autre</option></select></label>';
+    +'<option>Congé</option><option>Jours fériés</option><option>Session de formation</option><option>Conférence pédagogique</option><option>Réunions en CEB</option><option>Compositions harmonisées</option><option>Évaluations communes</option><option>Mariages et baptêmes</option><option>Funérailles et deuil</option><option>Maladie</option><option>Épidémie</option><option>Grève</option><option>Autre</option></select></label>';
   mois.forEach(m=>{
     let nom=m.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
     h+='<h4 style="text-transform:capitalize;margin:16px 0 6px">'+nom+'</h4>'
