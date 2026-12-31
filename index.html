@@ -2702,8 +2702,15 @@ function htmlMemorandum(){
     +zone("memo_faiblesses","Faiblesses de la classe")
     +zone("memo_conseils","Conseils (solutions préconisées)")
     +zone("memo_recommandations","Recommandations")
+    +"<button class='btn' style='width:100%;padding:14px;margin-top:14px;background:#1a56db;color:#fff;font-weight:700' onclick='enregistrerMemo()'>💾 Enregistrer le mémorandum</button>"
     +"<div style='display:flex;justify-content:space-between;margin-top:24px'><div><b>LE TITULAIRE</b><br>"+(p.nom||"")+"</div><div><b>LE DIRECTEUR</b></div></div>"
     +"</div>";
+}
+function enregistrerMemo(){
+  let d=lireRub("memorandum");
+  document.querySelectorAll('[data-k^="memo_"]').forEach(el=>{d[el.dataset.k]=el.value;});
+  localStorage.setItem("eprepa5_"+curCls+"_memorandum",JSON.stringify(d));
+  alert("Mémorandum enregistré pour "+curCls+".");
 }
 async function proposerMemoGemini(){
   let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
