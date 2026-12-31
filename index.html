@@ -1415,17 +1415,42 @@ setInterval(()=>{
 const RUBS_DIR=[["repartition","1. Répartition mensuelle"],["emploi","2. Emploi du temps"],["cahier","3. Cahier de préparation"],["liste","4. Liste alphabétique des élèves"],["plan","5. Plan d'amélioration"],["releve","6. Cahier de relevés de notes"],["proposition","7. Proposition de fin d'année"],["evaluations","8. Évaluations : bilan et tableau synoptique"]];
 let _syncDocsDir={};
 function majVoyantSync(texte,couleur){
-  let p=getProfil();
-  if(!p||p.profil==="directeur")return;
   let v=document.getElementById("voyantSync");
+  let p=getProfil();
+  if(!p||p.profil==="directeur"){ if(v)v.style.display="none"; return; }
+  if(!document.getElementById("styleSync")){
+    let st=document.createElement("style");st.id="styleSync";
+    st.textContent="@keyframes pulseSync{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}";
+    document.head.appendChild(st);
+  }
   if(!v){
-    v=document.createElement("div");
+    v=document.createElement("button");
     v.id="voyantSync";
-    v.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;padding:10px;border-radius:12px;text-align:center;font-weight:bold;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)";
+    v.style.cssText="position:fixed;right:14px;bottom:136px;z-index:9998;width:52px;height:52px;background:#fff;border:none;border-radius:50%;font-size:28px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;padding:0";
+    v.innerHTML="☁<span id='badgeSync' style='position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;line-height:20px;text-align:center;border:2px solid #fff'></span>";
+    v.onclick=function(){
+      let m=document.getElementById("msgSync");
+      if(!m){
+        m=document.createElement("div");m.id="msgSync";
+        m.style.cssText="position:fixed;right:14px;bottom:196px;z-index:9999;max-width:75vw;padding:10px 14px;border-radius:12px;color:#fff;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.3)";
+        document.body.appendChild(m);
+      }
+      m.textContent=v.dataset.texte||"";
+      m.style.background=v.dataset.couleur||"#333";
+      m.style.display="block";
+      clearTimeout(window._tMsgSync);
+      window._tMsgSync=setTimeout(()=>{m.style.display="none";},4000);
+    };
     document.body.appendChild(v);
   }
-  v.textContent=texte;
-  v.style.background=couleur;
+  v.style.display="block";
+  v.dataset.texte=texte;
+  v.dataset.couleur=couleur;
+  v.style.color=couleur;
+  let b=document.getElementById("badgeSync");
+  b.style.background=couleur;
+  b.textContent=couleur==="#2e7d32"?"✓":(couleur==="#e65100"?"…":"!");
+  v.style.animation=couleur==="#e65100"?"pulseSync 1s infinite":"none";
 }
 window.addEventListener("offline",()=>majVoyantSync("🔴 Hors ligne : les documents partiront dès le retour d'internet","#b71c1c"));
 window.addEventListener("online",()=>majVoyantSync("🟠 Internet revenu : synchronisation en cours…","#e65100"));
