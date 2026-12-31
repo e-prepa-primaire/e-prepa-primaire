@@ -938,25 +938,6 @@ function basculerNonOuvre(iso,caseCochee){
   document.getElementById("recapNonOuvres").innerHTML="<b>Récapitulatif memoranda :</b> "
     +(Object.keys(parMotif).length?Object.entries(parMotif).map(e=>e[1]+" "+e[0].toLowerCase()).join(", "):"aucun jour coché");
 }
-function calculRatio(fiches){
-  let debut=localStorage.getItem("ratio_debut")||"";
-  if(!debut)return null;
-  let nonOuvres=new Set(joursNonOuvres());
-  let parJour=fichesParJour();
-  let attendues=0,jours=0,d=new Date(debut+"T12:00:00"),fin=new Date();
-  while(d<=fin){
-    let iso=d.toISOString().slice(0,10),j=d.getDay();
-    if(j>=1&&j<=5&&!nonOuvres.has(iso)){attendues+=parJour[j];jours++;}
-    d.setDate(d.getDate()+1);
-  }
-  let finIso=fin.toISOString().slice(0,10);
-  let preparees=fiches.filter(f=>f.classe===curCls&&f.date>=debut&&f.date<=finIso).length;
-  return {debut:debut,jours:jours,attendues:attendues,preparees:preparees,nonOuvres:nonOuvres.size,parJour:parJour,pct:attendues?Math.round(preparees*100/attendues):0};
-}
-function reglerDebut(){
-  let d=prompt("Date de rentrée (AAAA-MM-JJ) :",localStorage.getItem("ratio_debut")||"2026-10-01");
-  if(d){localStorage.setItem("ratio_debut",d);afficherTableauBord();}
-}
 function fichesParJour(){
   let emp=(typeof emplois!=="undefined"&&emplois[curCls])?emplois[curCls].main:[];
   let modifs={};try{modifs=JSON.parse(localStorage.getItem("eprepa5_"+curCls+"_emploi")||"{}");}catch(e){}
@@ -3313,9 +3294,6 @@ async function envoyerMessageDirecteurFirebase(nom, classe, message) {
     return false;
   }
 }
-
-// 4. Pour tester tout de suite : affiche le personnel dans la console
-chargerPersonnelFirebase().then(liste => console.log("Personnel Firebase:", liste));
 function harmoniserDates(){
   document.querySelectorAll('td').forEach(td=>{
     let t = td.textContent.trim();
