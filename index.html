@@ -793,6 +793,7 @@ async function archiverFiche(d){
     let date=d.c_date||new Date().toISOString().slice(0,10);
     let id=(curCls+"|"+date+"|"+(d.c_matiere||"")+"|"+d.c_titre).toUpperCase();
     await archive("readwrite",s=>s.put({id:id,classe:curCls,date:date,matiere:d.c_matiere||"",discipline:d.c_discipline||"",theme:d.c_theme||"",titre:d.c_titre,data:d,archiveLe:new Date().toISOString()}));
+    envoyerCompteurs();
     let toutes=await archive("readonly",s=>s.getAll())||[];
     alert("📚 Fiche archivée dans ta bibliothèque ("+toutes.length+" fiche(s) au total).");
   }catch(e){}
