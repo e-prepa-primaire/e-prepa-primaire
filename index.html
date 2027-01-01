@@ -2838,9 +2838,82 @@ async function proposerMemoGemini(){
   ajusterTout();
   alert("Memorrandum rempli. Relis, adapte à ta classe, puis Enregistrer.");
 }
+// ===== RUBRIQUE 10 : FICHES DE DEVOIRS =====
+function ligneItemDevoir(n){
+  return `<div class="item-devoir" style="display:flex;gap:6px;margin-bottom:6px;align-items:flex-start">
+    <b style="padding-top:8px">${n}.</b>
+    <textarea class="dev-item" rows="2" placeholder="Item ${n}" style="flex:1"></textarea>
+    <input class="dev-points" type="number" min="0" step="0.5" placeholder="pts" oninput="majTotalDevoir()" style="width:60px">
+    <button class="btn" onclick="this.parentElement.remove();renumeroterItems()">✕</button>
+  </div>`;
+}
+function htmlDevoirs(){
+  let auj=new Date().toISOString().slice(0,10);
+  return `<div class="note"><b>${curCls} - 10. Fiche de devoir</b><br>
+  <span id="compteurDevoirs">Devoirs du jour : …/2</span></div>
+  <table>
+    <tr><td style="text-align:left">Date :</td><td><input type="date" id="dev_date" value="${auj}" onchange="majCompteurDevoirs()"></td></tr>
+    <tr><td style="text-align:left">Matière :</td><td><input id="dev_matiere" placeholder="Lecture / Calcul..." oninput="majDisciplineDevoir(this.value)"></td></tr>
+    <tr><td style="text-align:left">Discipline :</td><td><input id="dev_discipline" readonly style="background:#f0f0f0"></td></tr>
+    <tr><td style="text-align:left">Notions :</td><td><textarea id="dev_notions" rows="2" placeholder="Notions évaluées"></textarea></td></tr>
+  </table>
+  <h3>Items <small>(total : <span id="dev_total">0</span> pts)</small></h3>
+  <div id="dev_items">${ligneItemDevoir(1)}${ligneItemDevoir(2)}${ligneItemDevoir(3)}</div>
+  <button class="btn" onclick="ajouterItemDevoir()">+ Ajouter un item</button>
+  <button class="btn save" onclick="enregistrerDevoir()">💾 Enregistrer le devoir</button>
+  <button class="btn print" onclick="window.print()">🖨️ Imprimer</button>`;
+}
+function majDisciplineDevoir(m){
+  let l=liaisonMatiere(m);
+  document.getElementById("dev_discipline").value=l.discipline||"";
+}
+function ajouterItemDevoir(){
+  let n=document.querySelectorAll(".item-devoir").length+1;
+  document.getElementById("dev_items").insertAdjacentHTML("beforeend",ligneItemDevoir(n));
+}
+function renumeroterItems(){
+  document.querySelectorAll(".item-devoir b").forEach((b,i)=>b.textContent=(i+1)+".");
+  majTotalDevoir();
+}
+function majTotalDevoir(){
+  let t=0;
+  document.querySelectorAll(".dev-points").forEach(i=>t+=parseFloat(i.value)||0);
+  document.getElementById("dev_total").textContent=t;
+}
+async function majCompteurDevoirs(){
+  let date=document.getElementById("dev_date").value;
+  let toutes=await archive("readonly",s=>s.getAll())||[];
+  let n=toutes.filter(f=>f.type==="devoir"&&f.classe===curCls&&f.date===date).length;
+  let el=document.getElementById("compteurDevoirs");
+  if(el)el.innerHTML="Devoirs du jour : <b>"+n+"/2</b>"+(n>=2?" ✅":"");
+}
+async function enregistrerDevoir(){
+  let date=document.getElementById("dev_date").value;
+  let matiere=document.getElementById("dev_matiere").value.trim();
+  let discipline=document.getElementById("dev_discipline").value.trim();
+  let notions=document.getElementById("dev_notions").value.trim();
+  let items=[];
+  document.querySelectorAll(".item-devoir").forEach(div=>{
+    let txt=div.querySelector(".dev-item").value.trim();
+    let pts=parseFloat(div.querySelector(".dev-points").value)||0;
+    if(txt)items.push({texte:txt,points:pts});
+  });
+  if(!matiere||!notions||!items.length){alert("Remplis la matière, les notions et au moins un item.");return;}
+  let total=items.reduce((s,i)=>s+i.points,0);
+  let id=(curCls+"|"+date+"|DEVOIR|"+Date.now()).toUpperCase();
+  await archive("readwrite",s=>s.put({
+    id:id,type:"devoir",classe:curCls,date:date,matiere:matiere,discipline:discipline,
+    theme:notions,titre:"Devoir "+matiere+" : "+notions,
+    data:{date:date,matiere:matiere,discipline:discipline,notions:notions,items:items,total:total},
+    archiveLe:new Date().toISOString()
+  }));
+  alert("✏️ Devoir archivé ("+items.length+" items, "+total+" pts).");
+  renderContent();
+}
 function renderContent(){
 ecouterListePartagee();
 let data=load();
+if(curRub==="devoirs"){document.getElementById("content").innerHTML=htmlDevoirs();majCompteurDevoirs();return;}
 if(curRub==="releve"){
   window._classeReleve=curCls||"CP1";
   window._triReleve=window._triReleve||1;
