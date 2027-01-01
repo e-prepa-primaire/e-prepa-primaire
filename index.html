@@ -2718,8 +2718,8 @@ async function remplirDernieresLeconsMemo(forcer){
     let fiches=(await archive("readonly",s=>s.getAll())||[])
       .filter(f=>f.classe===curCls&&f.titre)
       .sort((a,b)=>b.date.localeCompare(a.date));
-    if(!fiches.length){if(forcer)alert("Aucune fiche archivée pour "+curCls+". Enregistre des fiches dans le Cahier de préparation, elles s’archivent toutes seules.");return;}
-    let trouvees=0;
+    if(!fiches.length&&forcer)alert("Aucune fiche archivée pour "+curCls+". Les fiches attendues sont quand même calculées.");
+       let trouvees=0;
        let attendues=fichesAttenduesMemo();
     disciplinesMemo().forEach((nom,i)=>{
       let cible=normMemo(nom);
@@ -2732,7 +2732,7 @@ async function remplirDernieresLeconsMemo(forcer){
       let f=fiches.find(correspond);
       if(f){el.value=f.titre;trouvees++;}
     }); 
-    if(forcer)alert(trouvees+" dernière(s) leçon(s) détectée(s) depuis tes fiches archivées. Pense à Enregistrer.");
+    if(forcer&&fiches.length)alert(trouvees+" dernière(s) leçon(s) détectée(s) depuis tes fiches archivées. Pense à Enregistrer.");
   }catch(e){if(forcer)alert("Détection impossible : "+e.message);}
 }
 function remplirJoursClasseMemo(forcer){
