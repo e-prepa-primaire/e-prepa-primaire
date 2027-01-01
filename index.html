@@ -2727,7 +2727,7 @@ function canonMemo(s){
   let m=" "+normMemo(s)+" ";
   m=m.replace(/ (l1|l2|ei|nc|demarche) /g," ").trim();
   if(m.startsWith("app"))return "activites pratiques de productions";
-  if(m==="a p e"||m==="ape"||m.includes("activites physiques")||m.includes("animation sportive"))return "education physique et sportive";
+  if(m==="a p e"||m==="ape"||m==="eps"||m==="as"||m==="a s"||m.includes("activites physiques")||m.includes("animation sportive")||m.includes("education physique"))return "education physique et sportive";
   if(m.includes("tp sciences")||m.includes("maths tic")||m==="tic"||m==="tice")return "tice";
   if(m.includes("sciences")||m.includes("svt")||m.includes("exercices d observation")||m.includes("exercices sensoriels"))return "exercices sensoriels";
   if(m.includes("citoyennete")||m==="ecp")return "ecp";
