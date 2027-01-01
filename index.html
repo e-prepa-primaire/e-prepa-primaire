@@ -2720,12 +2720,13 @@ async function remplirDernieresLeconsMemo(forcer){
       .sort((a,b)=>b.date.localeCompare(a.date));
     if(!fiches.length){if(forcer)alert("Aucune fiche archivée pour "+curCls+". Enregistre des fiches dans le Cahier de préparation, elles s’archivent toutes seules.");return;}
     let trouvees=0;
-   disciplinesMemo().forEach((nom,i)=>{
+       let attendues=fichesAttenduesMemo();
+    disciplinesMemo().forEach((nom,i)=>{
       let cible=normMemo(nom);
       let correspond=x=>{let m=normMemo(x.matiere),d=normMemo(x.discipline);return m===cible||d===cible||(m&&cible.includes(m))||(m&&m.includes(cible));};
       let nb=fiches.filter(correspond).length;
       let et=document.querySelector('[data-k="memo_taux'+i+'"]');
-      if(et&&nb)et.placeholder=nb+" fiches";
+      if(et)et.placeholder=nb+"/"+attendues[i]+" fiches";
       let el=document.querySelector('[data-k="memo_lec'+i+'"]');
       if(!el||(el.value.trim()&&!forcer))return;
       let f=fiches.find(correspond);
