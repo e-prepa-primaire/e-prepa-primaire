@@ -2853,10 +2853,10 @@ function htmlDevoirs(){
   return `<div class="note"><b>${curCls} - 10. Fiche de devoir</b><br>
   <span id="compteurDevoirs">Devoirs du jour : …/2</span></div>
   <table>
-    <tr><td style="text-align:left">Date :</td><td><input type="date" id="dev_date" value="${auj}" onchange="majCompteurDevoirs()"></td></tr>
-    <tr><td style="text-align:left">Matière :</td><td><input id="dev_matiere" placeholder="Lecture / Calcul..." oninput="majDisciplineDevoir(this.value)"></td></tr>
-    <tr><td style="text-align:left">Discipline :</td><td><input id="dev_discipline" readonly style="background:#f0f0f0"></td></tr>
-    <tr><td style="text-align:left">Notions :</td><td><textarea id="dev_notions" rows="2" placeholder="Notions évaluées"></textarea></td></tr>
+  <tr><td style="text-align:left">Date :</td><td><input type="date" id="dev_date" value="${auj}" onchange="majCompteurDevoirs()"></td></tr>
+  <tr><td style="text-align:left">Discipline :</td><td><select id="dev_discipline" onchange="remplirMatieresDevoir()">${optionsDisciplinesDevoir()}</select></td></tr>
+  <tr><td style="text-align:left">Matière :</td><td><select id="dev_matiere"></select></td></tr>   
+  <tr><td style="text-align:left">Notions :</td><td><textarea id="dev_notions" rows="2" placeholder="Notions évaluées"></textarea></td></tr>
   </table>
   <h3>Items <small>(total : <span id="dev_total">0</span> pts)</small></h3>
   <div id="dev_items">${ligneItemDevoir(1)}${ligneItemDevoir(2)}${ligneItemDevoir(3)}</div>
@@ -2864,9 +2864,29 @@ function htmlDevoirs(){
   <button class="btn save" onclick="enregistrerDevoir()">💾 Enregistrer le devoir</button>
   <button class="btn print" onclick="window.print()">🖨️ Imprimer</button>`;
 }
-function majDisciplineDevoir(m){
-  let l=liaisonMatiere(m);
-  document.getElementById("dev_discipline").value=l.discipline||"";
+function matieresDevoir(){
+  // Matières de la classe, depuis la répartition, avec leur discipline
+  let vues={},liste=[];
+  (rep[curCls]||[]).forEach(c=>{
+    let matiere=c[1];
+    if(vues[matiere])return;
+    vues[matiere]=1;
+    let d=liaisonMatiere(matiere).discipline||matiere;
+    liste.push({matiere:matiere,discipline:d});
+  });
+  // Matières absentes de la répartition mais bien réelles en classe
+  if(curCls.startsWith("CP"))liste.push({matiere:"Copie",discipline:"Français"});
+  return liste;
+}
+function optionsDisciplinesDevoir(){
+  let discs=[...new Set(matieresDevoir().map(m=>m.discipline))];
+  return `<option value="">Choisir la discipline</option>`+discs.map(d=>`<option>${d}</option>`).join("");
+}
+function remplirMatieresDevoir(){
+  let disc=document.getElementById("dev_discipline").value;
+  let mats=matieresDevoir().filter(m=>m.discipline===disc);
+  document.getElementById("dev_matiere").innerHTML=
+    mats.map(m=>`<option>${m.matiere}</option>`).join("");
 }
 function ajouterItemDevoir(){
   let n=document.querySelectorAll(".item-devoir").length+1;
