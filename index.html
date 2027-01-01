@@ -2720,19 +2720,17 @@ async function remplirDernieresLeconsMemo(forcer){
       .sort((a,b)=>b.date.localeCompare(a.date));
     if(!fiches.length){if(forcer)alert("Aucune fiche archivée pour "+curCls+". Enregistre des fiches dans le Cahier de préparation, elles s’archivent toutes seules.");return;}
     let trouvees=0;
-    disciplinesMemo().forEach((nom,i)=>{
-      let el=document.querySelector('[data-k="memo_lec'+i+'"]');
-      if(!el||(el.value.trim()&&!forcer))return;
+   disciplinesMemo().forEach((nom,i)=>{
       let cible=normMemo(nom);
-      let f=fiches.find(x=>{
-        let m=normMemo(x.matiere),d=normMemo(x.discipline);
-        return m===cible||d===cible||(m&&cible.includes(m))||(m&&m.includes(cible));
-      });
-      if(f){el.value=f.titre;trouvees++;}
-      let nb=fiches.filter(x=>{let m=normMemo(x.matiere),dd=normMemo(x.discipline);return m===cible||dd===cible||(m&&cible.includes(m))||(m&&m.includes(cible));}).length;
+      let correspond=x=>{let m=normMemo(x.matiere),d=normMemo(x.discipline);return m===cible||d===cible||(m&&cible.includes(m))||(m&&m.includes(cible));};
+      let nb=fiches.filter(correspond).length;
       let et=document.querySelector('[data-k="memo_taux'+i+'"]');
       if(et&&nb)et.placeholder=nb+" fiches";
-    });
+      let el=document.querySelector('[data-k="memo_lec'+i+'"]');
+      if(!el||(el.value.trim()&&!forcer))return;
+      let f=fiches.find(correspond);
+      if(f){el.value=f.titre;trouvees++;}
+    }); 
     if(forcer)alert(trouvees+" dernière(s) leçon(s) détectée(s) depuis tes fiches archivées. Pense à Enregistrer.");
   }catch(e){if(forcer)alert("Détection impossible : "+e.message);}
 }
