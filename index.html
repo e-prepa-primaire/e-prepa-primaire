@@ -911,12 +911,16 @@ async function imprimerDossier(){
     +'<script>window.onload=function(){window.print();}<\/script></body></html>';
   w.document.write(h);w.document.close();
 }
-function motifsNonOuvres(){
+const MOTIFS_ECOLE=["Congé","Congés","Jours fériés","Grève","Épidémie","Compositions harmonisées","Évaluations communes","Conférence pédagogique","Session de formation","Réunions en CEB"];
+function lireMotifs(cle){
   try{
-    let v=JSON.parse(localStorage.getItem("joursNonOuvres")||"[]");
-    if(Array.isArray(v)){let o={};v.forEach(d=>o[d]="Congé");return o;}
+    let v=JSON.parse(localStorage.getItem(cle)||"{}");
+    if(Array.isArray(v)){let o={};v.forEach(d=>o[d]="Congés");return o;}
     return v||{};
   }catch(e){return {};}
+}
+function motifsNonOuvres(){
+  return Object.assign({},lireMotifs("joursNonOuvres"),lireMotifs("eprepa5_"+curCls+"_nonOuvres"));
 }
 function joursNonOuvres(){return Object.keys(motifsNonOuvres());}
 function marquerNonOuvre(){
@@ -960,13 +964,19 @@ function marquerNonOuvre(){
   document.body.appendChild(fond);
 }
 function basculerNonOuvre(iso,caseCochee){
-  let motifs=motifsNonOuvres();
-  if(caseCochee.checked)motifs[iso]=document.getElementById("motifNonOuvre").value;
-  else delete motifs[iso];
-  localStorage.setItem("joursNonOuvres",JSON.stringify(motifs));
+  let motif=document.getElementById("motifNonOuvre").value;
+  let cleEcole="joursNonOuvres",clePerso="eprepa5_"+curCls+"_nonOuvres";
+  let cle=MOTIFS_ECOLE.includes(motif)?cleEcole:clePerso;
+  let autre=cle===cleEcole?clePerso:cleEcole;
+  let store=lireMotifs(cle),storeAutre=lireMotifs(autre);
+  if(caseCochee.checked){store[iso]=motif;delete storeAutre[iso];}
+  else{delete store[iso];delete storeAutre[iso];}
+  localStorage.setItem(cle,JSON.stringify(store));
+  localStorage.setItem(autre,JSON.stringify(storeAutre));
   caseCochee.parentElement.style.background=caseCochee.checked?"#ffebee":"#fff";
-  let parMotif={};Object.values(motifs).forEach(m=>parMotif[m]=(parMotif[m]||0)+1);
-  document.getElementById("recapNonOuvres").innerHTML="<b>Récapitulatif memoranda :</b> "
+  let motifs=motifsNonOuvres(),parMotif={};
+  Object.values(motifs).forEach(m=>parMotif[m]=(parMotif[m]||0)+1);
+  document.getElementById("recapNonOuvres").innerHTML="<b>Récapitulatif memoranda ("+curCls+") :</b> "
     +(Object.keys(parMotif).length?Object.entries(parMotif).map(e=>e[1]+" "+e[0].toLowerCase()).join(", "):"aucun jour coché");
 }
 function fichesParJour(){
