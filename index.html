@@ -2989,6 +2989,23 @@ async function chargerSuiviMensuel(){
       compteurs[cl]=doc.exists?((doc.data().donnees||{})[mois]||{}):{};
     }catch(e){compteurs[cl]={};}
   }
+  let champ2=(k)=>`<input data-suivi="${k}" value="${(sauve[k]||"").replace(/"/g,"&quot;")}" oninput="sauverSuiviMensuel()" style="width:100%">`;
+  let plans={};
+  for(let cl of CLASSES_SUIVI)plans[cl]=await docPartagePAC(cl,"plan");
+  let num=(v)=>{let n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n;};
+  let lignesPAI=CLASSES_SUIVI.map(cl=>{
+    let pl=plans[cl]||{};
+    let disc=pl.plan_obj_disc||"";
+    let depart=num(pl.plan_obj_de);
+    let atteint=num(sauve["pai_atteint_"+cl]);
+    let ecart=(depart!==null&&atteint!==null)?(atteint-depart):"";
+    return `<tr><td><b>${cl}</b></td><td>${disc||"<i>plan non partagé</i>"}</td>
+    <td>${depart!==null?depart+" %":""}</td>
+    <td><input data-suivi="pai_atteint_${cl}" type="number" step="0.1" value="${sauve["pai_atteint_"+cl]||""}"
+      oninput="sauverSuiviMensuel();majEcartPAI('${cl}')" style="width:80px"> %</td>
+    <td id="pai_ecart_${cl}" style="font-weight:700;color:${ecart!==""&&ecart<0?"#c62828":"#2e7d32"}">${ecart!==""?ecart+" pts":""}</td>
+    <td>${champ2("pai_cause_"+cl)}</td><td>${champ2("pai_obs_"+cl)}</td></tr>`;
+  }).join("");
   let champ=(k)=>`<input data-suivi="${k}" value="${(sauve[k]||"").replace(/"/g,"&quot;")}" oninput="sauverSuiviMensuel()" style="width:100%">`;
   let lignes=(type,attendu)=>{
     return CLASSES_SUIVI.map(cl=>{
@@ -3005,6 +3022,14 @@ async function chargerSuiviMensuel(){
   <h3>Devoirs</h3>
   <div class="scroll"><table><tr><th>Classe</th><th>Nombre de devoirs possibles du mois</th><th>Nombre de devoirs réalisés</th><th>Écart</th><th>Causes/raisons de l'écart</th><th>Observations</th></tr>
   ${lignes("devoirs",jours*2)}</table></div>
+  <h3>Mise en œuvre du PAI/PAC</h3>
+  <div class="scroll"><table><tr><th>Classe</th><th>Disciplines</th><th>Taux de départ</th><th>Taux atteint</th><th>Écart</th><th>Causes/raisons de l'écart</th><th>Observations</th></tr>
+  ${lignesPAI}
+  <tr><td><b>PAC</b></td><td>${champ2("pac_disc")}</td>
+  <td><input data-suivi="pac_depart" type="number" step="0.1" value="${sauve.pac_depart||""}" oninput="sauverSuiviMensuel()" style="width:80px"> %</td>
+  <td><input data-suivi="pac_atteint" type="number" step="0.1" value="${sauve.pac_atteint||""}" oninput="sauverSuiviMensuel()" style="width:80px"> %</td>
+  <td></td><td>${champ2("pac_cause")}</td><td>${champ2("pac_obs")}</td></tr>
+  </table></div>  
   <h3>Analyse et appréciation du Directeur</h3>
   <textarea data-suivi="analyse" rows="5" style="width:100%" oninput="sauverSuiviMensuel()">${sauve.analyse||""}</textarea>
   <p><small>Les causes, observations et l'analyse s'enregistrent toutes seules sur cet appareil, mois par mois.</small></p>`;
@@ -3013,6 +3038,17 @@ function sauverSuiviMensuel(){
   let mois=document.getElementById("suivi_mois").value,d={};
   document.querySelectorAll("[data-suivi]").forEach(el=>d[el.dataset.suivi]=el.value);
   localStorage.setItem("suivi_"+mois,JSON.stringify(d));
+}
+function majEcartPAI(cl){
+  let inp=document.querySelector('[data-suivi="pai_atteint_'+cl+'"]');
+  let cellule=document.getElementById("pai_ecart_"+cl);
+  if(!inp||!cellule)return;
+  let depart=parseFloat(inp.closest("tr").children[2].textContent);
+  let atteint=parseFloat(inp.value);
+  if(isNaN(depart)||isNaN(atteint)){cellule.textContent="";return;}
+  let ecart=Math.round((atteint-depart)*10)/10;
+  cellule.textContent=ecart+" pts";
+  cellule.style.color=ecart<0?"#c62828":"#2e7d32";
 }
 function renderContent(){
 ecouterListePartagee();
