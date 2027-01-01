@@ -2722,7 +2722,27 @@ function enregistrerMemo(){
   localStorage.setItem("eprepa5_"+curCls+"_memorandum",JSON.stringify(d));
   alert("Mémorandum enregistré pour "+curCls+".");
 }
-function normMemo(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+function normMemo(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+function canonMemo(s){
+  let m=" "+normMemo(s)+" ";
+  m=m.replace(/ (l1|l2|ei|nc|demarche) /g," ").trim();
+  if(m.startsWith("app"))return "activites pratiques de productions";
+  if(m==="a p e"||m==="ape"||m.includes("activites physiques")||m.includes("animation sportive"))return "education physique et sportive";
+  if(m.includes("tp sciences")||m.includes("maths tic")||m==="tic"||m==="tice")return "tice";
+  if(m.includes("sciences")||m.includes("svt")||m.includes("exercices d observation")||m.includes("exercices sensoriels"))return "exercices sensoriels";
+  if(m.includes("citoyennete")||m==="ecp")return "ecp";
+  if(m.includes("elocution")||m.includes("causerie")||m.includes("nouvelles de la classe"))return "expression orale";
+  if(m.includes("compte rendu")||m.includes("redaction"))return "expression ecrite";
+  if(m.includes("ecriture inventee"))return "ecriture";
+  if(m.includes("lecture"))return "lecture";
+  if(m.includes("dictee"))return "orthographe";
+  if(m.includes("theatre")||m.includes("danse")||m.includes("chant")||m.includes("dessin")||m.includes("poesie")||m.includes("recitation")||m.includes("musique"))return "art et culture";
+  if(m.includes("systeme metrique"))return "systeme metrique";
+  if(m.includes("geometrie"))return "geometrie";
+  if(m.includes("mathematiques")||m.includes("calcul")||m.includes("exercices maths")||m.includes("problemes pratiques")||m.includes("remediation maths"))return "arithmetique";
+  if(m==="vocabulaire usuel")return "vocabulaire";
+  return m;
+}
 async function remplirDernieresLeconsMemo(forcer){
   try{
     let fiches=(await archive("readonly",s=>s.getAll())||[])
