@@ -802,7 +802,7 @@ async function listerFiches(){
   let q=(document.getElementById("ficheRecherche").value||"").toLowerCase();
   let toutes=await archive("readonly",s=>s.getAll())||[];
   toutes.sort((a,b)=>b.date.localeCompare(a.date));
-  let vues=toutes.filter(f=>!q||(f.titre+" "+f.matiere+" "+f.theme+" "+f.classe).toLowerCase().includes(q));
+  let vues=toutes.filter(f=>f.classe===curCls&&(!q||(f.titre+" "+f.matiere+" "+f.theme+" "+f.classe).toLowerCase().includes(q)));
   zone.innerHTML=vues.length?vues.map(f=>
     '<div style="border:1px solid #c5cae9;border-radius:10px;padding:10px;margin-bottom:8px;background:#fff">'
     +'<b>📄 '+f.titre.replace(/</g,"&lt;")+'</b><br>'
