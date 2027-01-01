@@ -2731,6 +2731,8 @@ function canonMemo(s){
   if(m.includes("tp sciences")||m.includes("maths tic")||m==="tic"||m==="tice")return "tice";
   if(m.includes("sciences")||m.includes("svt")||m.includes("exercices d observation")||m.includes("exercices sensoriels"))return "exercices sensoriels";
   if(m.includes("citoyennete")||m==="ecp")return "ecp";
+  if(m.includes("grammaire dans la langue")||m.includes("grammaire de la langue"))return "expression orale";
+  if(m.includes("etude de texte")||m.includes("etudes de texte"))return "expression ecrite";
   if(m.includes("elocution")||m.includes("causerie")||m.includes("nouvelles de la classe"))return "expression orale";
   if(m.includes("compte rendu")||m.includes("redaction"))return "expression ecrite";
   if(m.includes("ecriture inventee"))return "ecriture";
