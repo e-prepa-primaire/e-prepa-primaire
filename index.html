@@ -2887,6 +2887,7 @@ async function majCompteurDevoirs(){
   let n=toutes.filter(f=>f.type==="devoir"&&f.classe===curCls&&f.date===date).length;
   let el=document.getElementById("compteurDevoirs");
   if(el)el.innerHTML="Devoirs du jour : <b>"+n+"/2</b>"+(n>=2?" ✅":"");
+  envoyerCompteurs();
 }
 async function enregistrerDevoir(){
   let date=document.getElementById("dev_date").value;
