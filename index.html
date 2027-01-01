@@ -2954,6 +2954,66 @@ async function envoyerCompteurs(){
     modifieLe:new Date().toISOString()
   }).catch(e=>console.log("Envoi compteurs Firebase:",e));
 }
+// ===== SUIVI MENSUEL (DIRECTEUR) =====
+const CLASSES_SUIVI=["CP1","CP2","CE1","CE2","CM1","CM2"];
+function joursOuvrablesMois(mois){
+  let [a,m]=mois.split("-").map(Number);
+  let motifs=(typeof motifsNonOuvres==="function")?motifsNonOuvres():{};
+  let n=0,d=new Date(a,m-1,1);
+  while(d.getMonth()===m-1){
+    let iso=d.toISOString().slice(0,10),sem=d.getDay();
+    if(sem>=1&&sem<=5&&!motifs[iso])n++;
+    d.setDate(d.getDate()+1);
+  }
+  return n;
+}
+function htmlSuiviMensuel(){
+  let mois=window._moisSuivi||new Date().toISOString().slice(0,7);
+  return `<h2>🗓️ Outil de suivi des préparations, des devoirs et des PAI/PAC</h2>
+  <p>Rapport du mois de : <input type="month" id="suivi_mois" value="${mois}"
+    onchange="window._moisSuivi=this.value;renderMenuDirecteur()">
+  Jours ouvrables : <input type="number" id="suivi_jours" style="width:70px" value="${joursOuvrablesMois(mois)}"
+    onchange="chargerSuiviMensuel()"></p>
+  <div id="zoneSuivi"><p>Chargement des compteurs des classes…</p></div>`;
+}
+async function chargerSuiviMensuel(){
+  let p=getProfil(),mois=document.getElementById("suivi_mois").value;
+  let jours=parseInt(document.getElementById("suivi_jours").value)||0;
+  let sauve={};
+  try{sauve=JSON.parse(localStorage.getItem("suivi_"+mois))||{};}catch(e){}
+  let compteurs={};
+  for(let cl of CLASSES_SUIVI){
+    try{
+      let id=(p.code+"_"+cl+"_compteurs").replace(/\s+/g,"_");
+      let doc=await db.collection("classes_partagees").doc(id).get();
+      compteurs[cl]=doc.exists?((doc.data().donnees||{})[mois]||{}):{};
+    }catch(e){compteurs[cl]={};}
+  }
+  let champ=(k)=>`<input data-suivi="${k}" value="${(sauve[k]||"").replace(/"/g,"&quot;")}" oninput="sauverSuiviMensuel()" style="width:100%">`;
+  let lignes=(type,attendu)=>{
+    return CLASSES_SUIVI.map(cl=>{
+      let fait=compteurs[cl][type]||0,ecart=attendu-fait;
+      return `<tr><td><b>${cl}</b></td><td>${attendu}</td><td><b>${fait}</b></td>
+      <td style="color:${ecart>0?"#c62828":"#2e7d32"};font-weight:700">${ecart}</td>
+      <td>${champ(type+"_cause_"+cl)}</td><td>${champ(type+"_obs_"+cl)}</td></tr>`;
+    }).join("");
+  };
+  document.getElementById("zoneSuivi").innerHTML=`
+  <h3>Préparation de la classe</h3>
+  <div class="scroll"><table><tr><th>Classe</th><th>Nombre de jours ouvrables</th><th>Nombre de préparations</th><th>Écart</th><th>Causes/raisons de l'écart</th><th>Observations</th></tr>
+  ${lignes("preparations",jours)}</table></div>
+  <h3>Devoirs</h3>
+  <div class="scroll"><table><tr><th>Classe</th><th>Nombre de devoirs possibles du mois</th><th>Nombre de devoirs réalisés</th><th>Écart</th><th>Causes/raisons de l'écart</th><th>Observations</th></tr>
+  ${lignes("devoirs",jours*2)}</table></div>
+  <h3>Analyse et appréciation du Directeur</h3>
+  <textarea data-suivi="analyse" rows="5" style="width:100%" oninput="sauverSuiviMensuel()">${sauve.analyse||""}</textarea>
+  <p><small>Les causes, observations et l'analyse s'enregistrent toutes seules sur cet appareil, mois par mois.</small></p>`;
+}
+function sauverSuiviMensuel(){
+  let mois=document.getElementById("suivi_mois").value,d={};
+  document.querySelectorAll("[data-suivi]").forEach(el=>d[el.dataset.suivi]=el.value);
+  localStorage.setItem("suivi_"+mois,JSON.stringify(d));
+}
 function renderContent(){
 ecouterListePartagee();
 let data=load();
