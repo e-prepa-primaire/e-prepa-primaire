@@ -2756,7 +2756,7 @@ async function remplirDernieresLeconsMemo(forcer){
       let correspond=x=>{let m=normMemo(x.matiere),d=normMemo(x.discipline);return m===cible||d===cible||(m&&cible.includes(m))||(m&&m.includes(cible));};
       let nb=fiches.filter(correspond).length;
       let et=document.querySelector('[data-k="memo_taux'+i+'"]');
-      if(et)et.placeholder=nb+"/"+attendues[i]+" fiches";
+      if(et)et.placeholder=attendues[i]?nb+"/"+attendues[i]+" fiches":"hors emploi du temps";
       let el=document.querySelector('[data-k="memo_lec'+i+'"]');
       if(!el||(el.value.trim()&&!forcer))return;
       let f=fiches.find(correspond);
@@ -2794,10 +2794,10 @@ function fichesAttenduesMemo(){
     let iso=d.toISOString().slice(0,10),sem=d.getDay();
     if(sem>=1&&sem<=5&&!motifs[iso]){
       leconsPrevues(iso).forEach(matiere=>{
-        let m=normMemo(matiere);
-        let i=disciplines.findIndex(nom=>normMemo(nom)===m);
-        if(i<0)i=disciplines.findIndex(nom=>{let c=normMemo(nom);return m&&(c.includes(m)||m.includes(c));});
-        if(i>=0)att[i]++;
+    let m=canonMemo(matiere);
+    let i=disciplines.findIndex(nom=>canonMemo(nom)===m);
+    if(i<0)i=disciplines.findIndex(nom=>{let c=canonMemo(nom);return m&&(c.includes(m)||m.includes(c));});       
+    if(i>=0)att[i]++;
       });
     }
     d.setDate(d.getDate()+1);
