@@ -2696,7 +2696,7 @@ function htmlMemorandum(){
     +"<h3>Perturbations constatées au cours de l’année</h3>"
     +"<table style='width:100%;border-collapse:collapse'><tr><th>Perturbations</th><th>Nombre de jours</th></tr>"+lignesPert
     +"<tr><td><b>TOTAL</b></td><td style='text-align:center'><b>"+totalPert+" jour(s), soit "+(totalPert/5).toFixed(1).replace(".",",")+" semaine(s)</b></td></tr></table>"
-    +"<p>Nombre de jours de classe : <input data-k='memo_jours' type='number' value='"+(d.memo_jours||"")+"' style='width:80px'> semaines : <input data-k='memo_semaines' type='number' value='"+(d.memo_semaines||"")+"' style='width:80px'></p>"
+    +"<p>Nombre de jours de classe : <input data-k='memo_jours' type='number' value='"+(d.memo_jours||"")+"' style='width:80px'> semaines : <input data-k='memo_semaines' type='number' value='"+(d.memo_semaines||"")+"' style='width:80px'> <button class='btn no-print' onclick='remplirJoursClasseMemo(true)'>🧮 Calculer</button></p>"
     +"<button class='btn' style='width:100%;padding:13px;background:#6a1b9a;color:#fff;font-weight:700' onclick='proposerMemoGemini()'>✨ Proposer forces, faiblesses, conseils et recommandations (Gemini)</button>"
     +zone("memo_forces","Forces de la classe")
     +zone("memo_faiblesses","Faiblesses de la classe")
@@ -2729,9 +2729,29 @@ async function remplirDernieresLeconsMemo(forcer){
         return m===cible||d===cible||(m&&cible.includes(m))||(m&&m.includes(cible));
       });
       if(f){el.value=f.titre;trouvees++;}
+      let nb=fiches.filter(x=>{let m=normMemo(x.matiere),dd=normMemo(x.discipline);return m===cible||dd===cible||(m&&cible.includes(m))||(m&&m.includes(cible));}).length;
+      let et=document.querySelector('[data-k="memo_taux'+i+'"]');
+      if(et&&nb)et.placeholder=nb+" fiches";
     });
     if(forcer)alert(trouvees+" dernière(s) leçon(s) détectée(s) depuis tes fiches archivées. Pense à Enregistrer.");
   }catch(e){if(forcer)alert("Détection impossible : "+e.message);}
+}
+function remplirJoursClasseMemo(forcer){
+  let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value:"";};
+  let debut=get("memo_debut"),fin=get("memo_arret")||new Date().toISOString().slice(0,10);
+  if(!debut){if(forcer)alert("Renseigne d’abord la date effective du démarrage des cours.");return;}
+  if(get("memo_jours")&&!forcer)return;
+  let motifs=motifsNonOuvres(),jours=0;
+  let d=new Date(debut+"T12:00:00"),f=new Date(fin+"T12:00:00");
+  while(d<=f){
+    let iso=d.toISOString().slice(0,10),sem=d.getDay();
+    if(sem>=1&&sem<=5&&!motifs[iso])jours++;
+    d.setDate(d.getDate()+1);
+  }
+  let ej=document.querySelector('[data-k="memo_jours"]'),es=document.querySelector('[data-k="memo_semaines"]');
+  if(ej)ej.value=jours;
+  if(es)es.value=(jours/5).toFixed(1);
+  if(forcer)alert(jours+" jour(s) de classe, soit "+(jours/5).toFixed(1).replace(".",",")+" semaine(s), hors week-ends et jours non ouvrés cochés. Pense à Enregistrer.");
 }
 async function proposerMemoGemini(){
   let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
@@ -2777,7 +2797,7 @@ if(curRub==="releve"){
   return;
 }
 
-if(curRub=="evaluations"){document.getElementById("content").innerHTML=htmlEvaluations();return;}if(curRub==="memorandum"){document.getElementById("content").innerHTML=htmlMemorandum();ajusterTout();remplirDernieresLeconsMemo(false);return;}if(curRub==="proposition"){
+if(curRub=="evaluations"){document.getElementById("content").innerHTML=htmlEvaluations();return;}if(curRub==="memorandum"){document.getElementById("content").innerHTML=htmlMemorandum();ajusterTout();remplirDernieresLeconsMemo(false);return;}remplirDernieresLeconsMemo(false);remplirJoursClasseMemo(false);return;if(curRub==="proposition"){
   document.getElementById("content").innerHTML=htmlProposition(curCls||"CP1");
   return;
 }
