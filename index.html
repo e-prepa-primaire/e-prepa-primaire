@@ -2907,8 +2907,28 @@ async function enregistrerDevoir(){
     data:{date:date,matiere:matiere,discipline:discipline,notions:notions,items:items,total:total},
     archiveLe:new Date().toISOString()
   }));
+  envoyerCompteurs(); 
   alert("✏️ Devoir archivé ("+items.length+" items, "+total+" pts).");
   renderContent();
+}
+// ===== COMPTEURS ENVOYÉS AU DIRECTEUR =====
+async function envoyerCompteurs(){
+  let p=getProfil();
+  if(!p||!p.code||typeof db==="undefined")return;
+  let toutes=await archive("readonly",s=>s.getAll())||[];
+  let compteurs={};
+  toutes.filter(f=>f.classe===curCls&&f.date).forEach(f=>{
+    let mois=f.date.slice(0,7); // AAAA-MM
+    if(!compteurs[mois])compteurs[mois]={preparations:0,devoirs:0};
+    if(f.type==="devoir")compteurs[mois].devoirs++;
+    else compteurs[mois].preparations++;
+  });
+  let id=(p.code+"_"+curCls+"_compteurs").replace(/\s+/g,"_");
+  db.collection("classes_partagees").doc(id).set({
+    donnees:compteurs,code:p.code,classe:curCls,
+    modifiePar:(p.nom||"")+" ("+(p.statut||p.profil||"")+")",
+    modifieLe:new Date().toISOString()
+  }).catch(e=>console.log("Envoi compteurs Firebase:",e));
 }
 function renderContent(){
 ecouterListePartagee();
