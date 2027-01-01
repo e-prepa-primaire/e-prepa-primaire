@@ -557,7 +557,7 @@ function renderMenuDirecteur(){
   let c = compterPersonnel(p.code);
   let menu = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
     + '<button class="btn '+(vueDir==='dashboard'?'active':'')+'" onclick="vueDir=\'dashboard\';renderMenuDirecteur()">🏠 Tableau de bord</button>'
-    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco','certificats'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
+    + '<button class="btn '+(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco','certificats','suiviMensuel'].includes(vueDir)?'active':'')+'" onclick="vueDir=\'ecole\';renderMenuDirecteur()">🏫 Mon École</button>'
     + '<button class="btn '+(vueDir==='code'?'active':'')+'" onclick="vueDir=\'code\';renderMenuDirecteur()">🔑 Mon Code École</button>'
     + '<button class="btn '+(vueDir==='docs'?'active':'')+'" onclick="vueDir=\'docs\';renderMenuDirecteur()">📚 Mes documents</button>'
     + '<button class="btn '+(vueDir==='inbox'?'active':'')+'" onclick="vueDir=\'inbox\';renderMenuDirecteur()">📩 Boîte de réception</button>'
@@ -565,7 +565,7 @@ function renderMenuDirecteur(){
     + '</div>';
   document.getElementById('classes').innerHTML = menu;
   document.getElementById('rubriques').innerHTML = '';
-    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco','certificats'].includes(vueDir)){
+    if(['ecole','personnel','visiter','synthese','planCollectif','registreEns','registreEleves','inventaire','profilEcole','fichesSco','certificats','suiviMensuel'].includes(vueDir)){
     let sousEcole=[
       {id:'personnel',t:'Mon personnel',i:'👨‍🏫'},
       {id:'visiter',t:'Visiter une classe',i:'👀'},
@@ -576,7 +576,8 @@ function renderMenuDirecteur(){
       {id:'inventaire',t:"Registre d'inventaire du matériel",i:'📖'},
       {id:'fichesSco',t:'Fiches de scolarité',i:'🎓'},
       {id:'certificats',t:'Certificats de scolarité',i:'📜'},
-      {id:'profilEcole',t:"Profil école et en-tête officiel",i:'🏛️'}
+      {id:'profilEcole',t:"Profil école et en-tête officiel",i:'🏛️'},
+      {id:'suiviMensuel',t:'Suivi mensuel préparations et devoirs',i:'🗓️'},
     ];
     document.getElementById('rubriques').innerHTML="<h3>Mon École :</h3><div class='grille-rubriques'>"
       +sousEcole.map(s=>"<div class='carte-rubrique "+(s.id===vueDir?'active':'')+"' onclick=\"setSousEcole('"+s.id+"')\"><span class='icone'>"+s.i+"</span><span class='titre'>"+s.t+"</span></div>").join('')
@@ -585,6 +586,7 @@ function renderMenuDirecteur(){
   let h = '';
   if(vueDir==='ecole') h='<p style="color:#666">Choisis une rubrique de ton école ci-dessus.</p>';
   if(vueDir==='planCollectif') h='<h2>📈 Plan d\'amélioration collectif</h2><p>🚧 À construire : le plan de l\'école entière, alimenté par les plans des six classes.</p>';
+  if(vueDir==='suiviMensuel'){h=htmlSuiviMensuel();setTimeout(chargerSuiviMensuel,50);}
   if(vueDir==='dashboard'){
     h = '<h2>🏠 Tableau de bord Directeur</h2>'
       + '<div style="background:#e8f5e9;padding:14px;border-radius:12px"><b>'+p.nom+'</b><br>École : '+p.ecole+'<br>Code École : <b>'+p.code+'</b><br>WhatsApp : <b>'+p.whats+'</b> — <a href="'+waLink(p.whats,'Bonjour')+'" target="_blank">📲 Tester mon WhatsApp</a><br><br>Nombre de classes : 6 (CP1 à CM2)<br>Nombre d\'enseignants entrés : <b id="totalPersonnel">'+c.total+'</b></div>'
