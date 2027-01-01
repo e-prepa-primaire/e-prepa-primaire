@@ -2751,6 +2751,28 @@ function remplirJoursClasseMemo(forcer){
   if(es)es.value=(jours/5).toFixed(1);
   if(forcer)alert(jours+" jour(s) de classe, soit "+(jours/5).toFixed(1).replace(".",",")+" semaine(s), hors week-ends et jours non ouvrés cochés. Pense à Enregistrer.");
 }
+function fichesAttenduesMemo(){
+  let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value:"";};
+  let debut=get("memo_debut")||localStorage.getItem("ratio_debut")||"";
+  let fin=get("memo_arret")||new Date().toISOString().slice(0,10);
+  let disciplines=disciplinesMemo(),att=disciplines.map(()=>0);
+  if(!debut)return att;
+  let motifs=motifsNonOuvres();
+  let d=new Date(debut+"T12:00:00"),f=new Date(fin+"T12:00:00");
+  while(d<=f){
+    let iso=d.toISOString().slice(0,10),sem=d.getDay();
+    if(sem>=1&&sem<=5&&!motifs[iso]){
+      leconsPrevues(iso).forEach(matiere=>{
+        let m=normMemo(matiere);
+        let i=disciplines.findIndex(nom=>normMemo(nom)===m);
+        if(i<0)i=disciplines.findIndex(nom=>{let c=normMemo(nom);return m&&(c.includes(m)||m.includes(c));});
+        if(i>=0)att[i]++;
+      });
+    }
+    d.setDate(d.getDate()+1);
+  }
+  return att;
+}
 async function proposerMemoGemini(){
   let get=k=>{let el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():"";};
   let setF=(k,v)=>{let el=document.querySelector('[data-k="'+k+'"]');if(el&&v)el.value=v;};
