@@ -1272,7 +1272,7 @@ async function afficherInspectionDir(cl){
     let b=x.bilan||{};
     z.innerHTML="<h3>🧭 Tableau d'inspection, "+cl+"</h3>"
       +(b.nom?"<p><b>"+b.nom+"</b> ("+(b.statut||"?")+")</p>":"")
-      +(x.bilan
+      +(x.bilan?
         +l(b.joursEcoules&&b.prepCompletes>=b.joursEcoules,"Préparations : "+b.prepCompletes+" journée(s) complète(s) sur "+b.joursEcoules+" jour(s) ouvré(s) écoulé(s)")
         +l(b.emploiPerso,b.emploiPerso?"Emploi du temps personnalisé":"Emploi du temps : modèle par défaut, non personnalisé")
         +l(b.repartCases>0,b.repartCases>0?"Répartitions renseignées ("+b.repartCases+" case(s))":"Répartitions non renseignées")
