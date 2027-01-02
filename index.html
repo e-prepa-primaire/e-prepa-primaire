@@ -2971,10 +2971,10 @@ function htmlSuiviMensuel(){
   let mois=window._moisSuivi||new Date().toISOString().slice(0,7);
   return `<h2>🗓️ Outil de suivi des préparations, des devoirs et des PAI/PAC</h2>
   <p>Rapport du mois de : <input type="month" id="suivi_mois" value="${mois}"
-    <button class="btn print" onclick="imprimerSuiviMensuel()">🖨️ Imprimer le rapport</button>  
-    onchange="window._moisSuivi=this.value;renderMenuDirecteur()">
+    onchange="window._moisSuivi=this.value;renderMenuDirecteur()"><br>
   Jours ouvrables : <input type="number" id="suivi_jours" style="width:70px" value="${joursOuvrablesMois(mois)}"
-    onchange="chargerSuiviMensuel()"></p>
+    onchange="chargerSuiviMensuel()">
+  <button class="btn print" onclick="imprimerSuiviMensuel()">🖨️ Imprimer le rapport</button></p>
   <div id="zoneSuivi"><p>Chargement des compteurs des classes…</p></div>`;
 }
 async function chargerSuiviMensuel(){
