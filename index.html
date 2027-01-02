@@ -1014,7 +1014,7 @@ function calculRatio(fiches){
     d.setDate(d.getDate()+1);
   }
   let finIso=fin.toISOString().slice(0,10);
-  let preparees=fiches.filter(f=>f.classe===curCls&&f.date>=debut&&f.date<=finIso).length;
+  let prep=joursPreparesComplets(fiches,mois);
   return {debut:debut,jours:jours,attendues:attendues,preparees:preparees,nonOuvres:nonOuvres.size,parJour:parJour,pct:attendues?Math.round(preparees*100/attendues):0};
 }
 function reglerDebut(){
