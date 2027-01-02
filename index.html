@@ -1467,6 +1467,32 @@ function majVoyantSync(texte,couleur){
 }
 window.addEventListener("offline",()=>majVoyantSync("🔴 Hors ligne : les documents partiront dès le retour d'internet","#b71c1c"));
 window.addEventListener("online",()=>majVoyantSync("🟠 Internet revenu : synchronisation en cours…","#e65100"));
+function bilanVisite(p,fiches,abs){
+  let sauveCls=curCls;curCls=p.classe;
+  let ratio=null;try{ratio=calculRatio(fiches);}catch(e){}
+  let debut=localStorage.getItem("ratio_debut")||"2026-10-01";
+  let fichesPrep=fiches.filter(f=>f.type!=="devoir"&&f.date);
+  let completes=0,d=new Date(debut.slice(0,7)+"-01T12:00:00"),fin=new Date();
+  while(d<=fin){
+    completes+=joursPreparesComplets(fichesPrep,d.toISOString().slice(0,7));
+    d.setMonth(d.getMonth()+1);
+  }
+  let emploi={};try{emploi=JSON.parse(localStorage.getItem("eprepa5_"+p.classe+"_emploi")||"{}");}catch(e){}
+  let repart={};try{repart=JSON.parse(localStorage.getItem("eprepa5_"+p.classe+"_repartition")||"{}");}catch(e){}
+  let plan={};try{plan=JSON.parse(localStorage.getItem("eprepa5_"+p.classe+"_plan")||"{}");}catch(e){}
+  let joursEcoules=ratio?ratio.jours:0;
+  let joursAppel=Object.keys(abs).length;
+  curCls=sauveCls;
+  return {
+    nom:p.nom||"",statut:p.statut||p.profil||"",
+    prepCompletes:completes,joursEcoules:joursEcoules,
+    emploiPerso:Object.keys(emploi).length>0,
+    repartCases:Object.values(repart).filter(v=>String(v||"").trim()).length,
+    joursAppel:joursAppel,
+    appelPct:joursEcoules?Math.round(joursAppel*100/joursEcoules):0,
+    planDisc:plan.plan_obj_disc||"",planDepart:plan.plan_obj_de||""
+  };
+}
 async function synchroniserDocsEnseignant(){
   let p=getProfil();
   if(!p||p.profil==="directeur"||!p.code||!p.classe||typeof db==="undefined")return;
@@ -1502,11 +1528,11 @@ async function synchroniserDocsEnseignant(){
     await refAbs.set({donnees:fusion,code:p.code,classe:p.classe,
       modifiePar:p.nom||"",modifieLe:new Date().toISOString()});
     await db.collection("classes_partagees").doc((p.code+"_"+p.classe+"_inspection").replace(/\s+/g,"_"))
-      .set({donnees:{ficheJour:cah.c_date===auj?(cah.c_titre||""):"",appelFait:auj in abs,
-        absents:(abs[auj]||[]).length,joursAppel:Object.keys(abs).length,
-        fichesMois:fiches.filter(f=>f.date.slice(0,7)===auj.slice(0,7)).length,
-        fichesTotal:fiches.length,notes:notes},
-        code:p.code,classe:p.classe,modifiePar:p.nom||"",modifieLe:new Date().toISOString()});
+  .set({donnees:{ficheJour:cah.c_date===auj?(cah.c_titre||""):"",appelFait:auj in abs,
+  absents:(abs[auj]||[]).length,joursAppel:Object.keys(abs).length,
+  fichesMois:fiches.filter(f=>f.date.slice(0,7)===auj.slice(0,7)).length,
+  fichesTotal:fiches.length,notes:notes,bilan:bilanVisite(p,fiches,abs)},
+  code:p.code,classe:p.classe,modifiePar:p.nom||"",modifieLe:new Date().toISOString()});
   }catch(e){console.log("Sync inspection:",e);}
   let heure=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   if(erreurs)majVoyantSync("🔴 Échec de synchronisation ("+erreurs+") : vérifie internet, nouvel essai automatique","#b71c1c");
