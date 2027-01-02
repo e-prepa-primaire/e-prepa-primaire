@@ -1254,12 +1254,33 @@ setInterval(()=>{
   d.innerHTML='<button class="btn" style="width:100%;padding:14px;background:#6a1b9a;color:#fff;font-weight:700" onclick="envoyerDocumentVisa()">📤 Envoyer ce document au Directeur pour visa</button>';
   zone.prepend(d);
 },500);
+async function afficherBilanGeneralDir(){
+  let p=getProfil(),z=document.getElementById("visiteDir");
+  z.innerHTML="<p>Chargement des bilans…</p>";
+  let h="<h3>📊 Bilan des 6 classes</h3>";
+  for(let cl of ["CP1","CP2","CE1","CE2","CM1","CM2"]){
+    try{
+      let d=await db.collection("classes_partagees").doc((p.code+"_"+cl+"_inspection").replace(/\s+/g,"_")).get();
+      let b=d.exists?((d.data().donnees||{}).bilan||null):null;
+      if(!b){h+="<div style='border:2px solid #999;border-radius:10px;padding:10px;margin-bottom:8px'><b>"+cl+"</b> : pas encore synchronisé</div>";continue;}
+      let pct=b.joursEcoules?Math.round(b.prepCompletes*100/b.joursEcoules):0;
+      let couleur=(pct>=80&&b.appelPct>=80)?"#2e7d32":(pct>=50?"#e65100":"#c62828");
+      h+="<div style='border:2px solid "+couleur+";border-radius:10px;padding:10px;margin-bottom:8px'>"
+        +"<b>"+cl+"</b> · "+(b.nom||"?")+" ("+(b.statut||"?")+")<br>"
+        +"Préparations : <b>"+b.prepCompletes+"/"+b.joursEcoules+" ("+pct+" %)</b> · Appel : <b>"+b.appelPct+" %</b><br>"
+        +(b.emploiPerso?"✅":"⚠️")+" Emploi du temps · "+(b.repartCases>0?"✅":"⚠️")+" Répartitions · "+(b.planDisc?"✅":"⚠️")+" PAI"
+        +"</div>";
+    }catch(e){h+="<p>"+cl+" : erreur "+e.message+"</p>";}
+  }
+  z.innerHTML=h;
+}
 async function afficherVisiteDir(){
   let zone=document.getElementById("content");
   zone.innerHTML='<h2>👀 Visiter une classe</h2><p>Choisis une classe :</p>'
     +["CP1","CP2","CE1","CE2","CM1","CM2"].map(cl=>'<button class="btn" onclick="visiterClasseDir(\''+cl+'\')">'+cl+'</button>').join(" ")
+    +'<br><button class="btn" style="margin-top:8px;background:#1a56db;color:#fff;font-weight:700" onclick="afficherBilanGeneralDir()">📊 Bilan des 6 classes</button>'
     +'<div id="visiteDir" style="margin-top:14px"></div>';
-}
+    }
 async function afficherInspectionDir(cl){
   let p=getProfil(),z=document.getElementById("visiteDir");
   z.innerHTML="<p>Chargement depuis Firebase…</p>";
