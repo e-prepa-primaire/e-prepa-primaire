@@ -2971,6 +2971,7 @@ function htmlSuiviMensuel(){
   let mois=window._moisSuivi||new Date().toISOString().slice(0,7);
   return `<h2>🗓️ Outil de suivi des préparations, des devoirs et des PAI/PAC</h2>
   <p>Rapport du mois de : <input type="month" id="suivi_mois" value="${mois}"
+    <button class="btn print" onclick="imprimerSuiviMensuel()">🖨️ Imprimer le rapport</button>  
     onchange="window._moisSuivi=this.value;renderMenuDirecteur()">
   Jours ouvrables : <input type="number" id="suivi_jours" style="width:70px" value="${joursOuvrablesMois(mois)}"
     onchange="chargerSuiviMensuel()"></p>
@@ -3049,6 +3050,46 @@ function majEcartPAI(cl){
   let ecart=Math.round((atteint-depart)*10)/10;
   cellule.textContent=ecart+" pts";
   cellule.style.color=ecart<0?"#c62828":"#2e7d32";
+}
+function imprimerSuiviMensuel(){
+  sauverSuiviMensuel();
+  let mois=document.getElementById("suivi_mois").value;
+  let noms=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  let [a,m]=mois.split("-").map(Number);
+  let clone=document.getElementById("zoneSuivi").cloneNode(true);
+  clone.querySelectorAll("input").forEach(inp=>{
+    let s=document.createElement("span");
+    s.textContent=inp.value;
+    inp.replaceWith(s);
+  });
+  clone.querySelectorAll("textarea").forEach(t=>{
+    let d=document.createElement("div");
+    d.style.cssText="min-height:70px;white-space:pre-wrap";
+    d.textContent=t.value;
+    t.replaceWith(d);
+  });
+  clone.querySelectorAll(".scroll").forEach(d=>d.classList.remove("scroll"));
+  let titre="OUTIL DE SUIVI DES PRÉPARATIONS DE CLASSE, DE L'EXÉCUTION DES DEVOIRS ET DE LA MISE EN ŒUVRE DES PAI/PAC (DIRECTEUR D'ÉCOLE)";
+  let h="<!DOCTYPE html><html><head><meta charset='utf-8'><title>Suivi mensuel "+mois+"</title><style>"
+    +"@page{size:A4 landscape;margin:12mm}"
+    +"body{font-family:Arial,sans-serif;font-size:12px;color:#000}"
+    +"table{border-collapse:collapse;width:100%;margin-bottom:14px}"
+    +"th,td{border:1px solid #000;padding:5px;text-align:left;vertical-align:top}"
+    +"th{background:#eee;text-align:center}"
+    +"h3{background:#e8f5e9;padding:6px;margin:14px 0 6px}"
+    +"</style></head><body>"
+    +enteteOfficiel(titre,"suivi")
+    +"<p><b>Rapport du mois de "+noms[m-1]+" "+a+"</b> &nbsp; (jours ouvrables : "+document.getElementById("suivi_jours").value+")</p>"
+    +clone.innerHTML
+    +"<table style='border:none;margin-top:36px'><tr>"
+    +"<td style='border:none;width:33%'>Les titulaires des classes</td>"
+    +"<td style='border:none;width:33%;text-align:center'>Le Directeur de l'école</td>"
+    +"<td style='border:none;text-align:right'>Visa du CCEB</td></tr></table>"
+    +"<script>window.onload=function(){window.print();}<\/script></body></html>";
+  let w=window.open("","_blank");
+  if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
+  w.document.write(h);
+  w.document.close();
 }
 function renderContent(){
 ecouterListePartagee();
