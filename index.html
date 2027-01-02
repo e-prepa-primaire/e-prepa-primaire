@@ -2956,7 +2956,10 @@ async function envoyerCompteurs(){
     let mois=f.date.slice(0,7); // AAAA-MM
     if(!compteurs[mois])compteurs[mois]={preparations:0,devoirs:0};
     if(f.type==="devoir")compteurs[mois].devoirs++;
-    else compteurs[mois].preparations++;
+  });
+  let fichesPrep=toutes.filter(f=>f.classe===curCls&&f.type!=="devoir");
+  Object.keys(compteurs).forEach(mois=>{
+    compteurs[mois].preparations=joursPreparesComplets(fichesPrep,mois);
   });
   let id=(p.code+"_"+curCls+"_compteurs").replace(/\s+/g,"_");
   db.collection("classes_partagees").doc(id).set({
