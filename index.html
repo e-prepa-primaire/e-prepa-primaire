@@ -1269,7 +1269,16 @@ async function afficherInspectionDir(cl){
       +'<button class="btn" onclick="visiterClasseDir(\''+cl+'\')">⬅️ Retour</button>';return;}
     let x=d.data().donnees||{},n=x.notes||{};
     let l=(ok,t)=>"<p>"+(ok?"✅":"⚠️")+" "+t+"</p>";
+    let b=x.bilan||{};
     z.innerHTML="<h3>🧭 Tableau d'inspection, "+cl+"</h3>"
+      +(b.nom?"<p><b>"+b.nom+"</b> ("+(b.statut||"?")+")</p>":"")
+      +(x.bilan
+        +l(b.joursEcoules&&b.prepCompletes>=b.joursEcoules,"Préparations : "+b.prepCompletes+" journée(s) complète(s) sur "+b.joursEcoules+" jour(s) ouvré(s) écoulé(s)")
+        +l(b.emploiPerso,b.emploiPerso?"Emploi du temps personnalisé":"Emploi du temps : modèle par défaut, non personnalisé")
+        +l(b.repartCases>0,b.repartCases>0?"Répartitions renseignées ("+b.repartCases+" case(s))":"Répartitions non renseignées")
+        +l(b.appelPct>=80,"Appel "+(b.appelPct>=80?"régulier":"irrégulier")+" : "+b.joursAppel+" jour(s) validé(s), "+b.appelPct+" % des jours ouvrés")
+        +l(!!b.planDisc,b.planDisc?"PAI : "+b.planDisc+", taux de départ "+b.planDepart:"PAI non renseigné")
+        :"")
       +l(!!x.ficheJour,x.ficheJour?"Fiche du jour prête : "+x.ficheJour:"Aucune fiche datée d'aujourd'hui")
       +l(x.appelFait,x.appelFait?"Appel fait : "+x.absents+" absent(s)":"Appel pas encore fait aujourd'hui")
       +l(x.joursAppel>0,x.joursAppel+" jour(s) d'appel validé(s)")
