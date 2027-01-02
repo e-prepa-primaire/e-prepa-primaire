@@ -2935,6 +2935,17 @@ async function enregistrerDevoir(){
   alert("✏️ Devoir archivé ("+items.length+" items, "+total+" pts).");
   renderContent();
 }
+function joursPreparesComplets(fiches,mois){
+  let parJour={};
+  fiches.filter(f=>(f.date||"").startsWith(mois))
+    .forEach(f=>{parJour[f.date]=(parJour[f.date]||0)+1;});
+  let n=0;
+  Object.keys(parJour).forEach(d=>{
+    let prevues=leconsPrevues(d).length;
+    if(prevues>0&&parJour[d]>=prevues)n++;
+  });
+  return n;
+}
 // ===== COMPTEURS ENVOYÉS AU DIRECTEUR =====
 async function envoyerCompteurs(){
   let p=getProfil();
